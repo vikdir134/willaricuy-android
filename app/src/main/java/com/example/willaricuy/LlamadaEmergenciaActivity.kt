@@ -103,8 +103,9 @@ class LlamadaEmergenciaActivity : AppCompatActivity() {
 
         // Si ya hay una alerta vigente se reutiliza: el cronómetro sigue calculándose desde su creadaEn.
         val esNueva = intent.getBooleanExtra(EXTRA_ES_NUEVA, false)
-        alertaActual = alertasVigentes().firstOrNull() ?: if (esNueva && !esRecreacion) crearAlerta() else null
-        pendienteAbrirMarcador = esNueva && !esRecreacion && alertaActual != null
+        val existente = alertasVigentes().firstOrNull()
+        alertaActual = existente ?: if (esNueva && !esRecreacion) crearAlerta() else null
+        pendienteAbrirMarcador = existente == null && esNueva && !esRecreacion && alertaActual != null
     }
 
     private fun initListeners() {
