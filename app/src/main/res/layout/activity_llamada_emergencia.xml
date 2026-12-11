@@ -1,81 +1,271 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pantalla de llamada: sirve tanto para "Servicios de Emergencia" como para "Persona de confianza". -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/fondo">
+<!-- Panel de respaldo activo: la llamada ocurre en la app nativa de Teléfono; aquí solo hay acciones de apoyo. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo">
 
-    <LinearLayout android:id="@+id/contenidoPantalla" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout
+        android:id="@+id/contenidoPantalla"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:paddingStart="18dp" android:paddingEnd="18dp" android:paddingTop="12dp" android:gravity="center_vertical">
-            <ImageButton android:id="@+id/botonVolver" android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/fondo_ocultar" android:src="@drawable/ic_atras" android:contentDescription="@string/volver_inicio"/>
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:background="@drawable/fondo_pill_segura" android:orientation="horizontal" android:gravity="center" android:paddingTop="6dp" android:paddingBottom="6dp">
-                <View android:layout_width="8dp" android:layout_height="8dp" android:background="@drawable/ic_punto_verde" android:layout_marginEnd="6dp"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/segura" android:textColor="@color/turquesa_oscuro" android:textSize="12sp" android:fontFamily="@font/inter_bold"/>
+        <!-- Barra superior: volver, indicador de estado y Ocultar (Quick Escape). -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/emg_alto_barra_superior"
+            android:paddingStart="@dimen/emg_padding_pantalla"
+            android:paddingEnd="@dimen/emg_padding_pantalla"
+            android:paddingTop="@dimen/emg_espacio_medio"
+            android:gravity="center_vertical">
+
+            <ImageButton
+                android:id="@+id/botonVolver"
+                android:layout_width="@dimen/emg_boton_icono"
+                android:layout_height="@dimen/emg_boton_icono"
+                android:background="@drawable/fondo_ocultar"
+                android:src="@drawable/ic_atras"
+                android:contentDescription="@string/volver_inicio" />
+
+            <LinearLayout
+                android:id="@+id/indicadorEstado"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="@dimen/emg_espacio_pequeno"
+                android:layout_marginEnd="@dimen/emg_espacio_pequeno"
+                android:background="@drawable/fondo_aviso_coral"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:paddingTop="@dimen/emg_espacio_pequeno"
+                android:paddingBottom="@dimen/emg_espacio_pequeno">
+
+                <View
+                    android:id="@+id/puntoEstado"
+                    android:layout_width="@dimen/emg_punto_estado"
+                    android:layout_height="@dimen/emg_punto_estado"
+                    android:layout_marginEnd="@dimen/emg_espacio_pequeno"
+                    android:background="@drawable/fondo_circulo_coral" />
+
+                <TextView
+                    android:id="@+id/textoEstadoEmergencia"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_bold"
+                    android:text="@string/estado_emergencia_activa"
+                    android:textColor="@color/coral_oscuro"
+                    android:textSize="@dimen/emg_texto_pequeno" />
             </LinearLayout>
-            <Button android:id="@+id/botonOcultar" style="@style/BotonWillaricuy" android:layout_width="wrap_content" android:layout_height="44dp" android:minWidth="90dp" android:background="@drawable/fondo_ocultar" android:backgroundTint="@null" android:drawableStart="@drawable/ic_ocultar" android:drawablePadding="4dp" android:text="@string/ocultar" android:textSize="12sp" android:textColor="@color/coral_oscuro"/>
+
+            <Button
+                android:id="@+id/botonOcultar"
+                style="@style/BotonWillaricuy"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/emg_alto_boton_ocultar"
+                android:minWidth="@dimen/emg_ancho_minimo_ocultar"
+                android:background="@drawable/fondo_ocultar"
+                android:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_ocultar"
+                android:drawablePadding="@dimen/emg_espacio_minimo"
+                android:text="@string/ocultar"
+                android:textColor="@color/coral_oscuro"
+                android:textSize="@dimen/emg_texto_pequeno" />
         </LinearLayout>
 
-        <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:padding="@dimen/emg_padding_pantalla">
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false">
 
-                <FrameLayout android:layout_width="@dimen/emg_avatar_llamada" android:layout_height="@dimen/emg_avatar_llamada" android:layout_marginTop="18dp">
-                    <View android:id="@+id/anilloAvatar" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/anillo_avatar_coral"/>
-                    <View android:id="@+id/circuloAvatar" android:layout_width="92dp" android:layout_height="92dp" android:layout_gravity="center" android:background="@drawable/fondo_circulo_coral"/>
-                    <ImageView android:id="@+id/iconoAvatar" android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="center" android:src="@drawable/ic_telefono_blanco" android:importantForAccessibility="no"/>
-                    <TextView android:id="@+id/textoInicialAvatar" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:fontFamily="@font/nunito_extrabold" android:textColor="@color/blanco" android:textSize="34sp" android:visibility="gone"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:padding="@dimen/emg_padding_pantalla">
+
+                <!-- Avatar: ícono en modo Emergencia, inicial en modo Contacto. -->
+                <FrameLayout
+                    android:layout_width="@dimen/emg_avatar_llamada"
+                    android:layout_height="@dimen/emg_avatar_llamada"
+                    android:layout_marginTop="@dimen/emg_padding_pantalla">
+
+                    <View
+                        android:id="@+id/anilloAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/anillo_avatar_coral" />
+
+                    <View
+                        android:id="@+id/circuloAvatar"
+                        android:layout_width="@dimen/emg_avatar_circulo"
+                        android:layout_height="@dimen/emg_avatar_circulo"
+                        android:layout_gravity="center"
+                        android:background="@drawable/fondo_circulo_coral" />
+
+                    <ImageView
+                        android:id="@+id/iconoAvatar"
+                        android:layout_width="@dimen/emg_avatar_icono"
+                        android:layout_height="@dimen/emg_avatar_icono"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_telefono_blanco"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:id="@+id/textoInicialAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:fontFamily="@font/nunito_extrabold"
+                        android:textColor="@color/blanco"
+                        android:textSize="@dimen/emg_avatar_inicial_texto"
+                        android:visibility="gone" />
                 </FrameLayout>
 
-                <TextView android:id="@+id/textoEstadoLlamada" style="@style/TextoCuerpo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/llamando"/>
+                <TextView
+                    android:id="@+id/textoNombreLlamada"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/emg_espacio_normal"
+                    android:fontFamily="@font/nunito_extrabold"
+                    android:text="@string/servicios_emergencia_titulo"
+                    android:textColor="@color/texto"
+                    android:textSize="@dimen/emg_texto_titulo_llamada" />
 
-                <TextView android:id="@+id/textoNombreLlamada" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFamily="@font/nunito_extrabold" android:textColor="@color/texto" android:textSize="@dimen/emg_texto_titulo_llamada" android:text="@string/servicios_emergencia_titulo"/>
+                <TextView
+                    android:id="@+id/textoSubtituloLlamada"
+                    style="@style/TextoCuerpoChico"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/emg_espacio_minimo"
+                    android:text="@string/servicios_emergencia_subtitulo" />
 
-                <TextView android:id="@+id/textoSubtituloLlamada" style="@style/TextoCuerpoChico" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/servicios_emergencia_subtitulo"/>
+                <TextView
+                    android:id="@+id/textoCronometro"
+                    style="@style/TextoCuerpoChico"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/emg_espacio_minimo"
+                    tools:text="00:00" />
 
-                <TextView android:id="@+id/textoCronometro" style="@style/TextoCuerpoChico" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="00:00"/>
+                <!-- Acciones automáticas ya ejecutadas al iniciar la emergencia. -->
+                <LinearLayout
+                    android:id="@+id/contenedorChecks"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/emg_espacio_grande"
+                    android:background="@drawable/fondo_fila"
+                    android:padding="@dimen/emg_espacio_normal"
+                    android:orientation="vertical">
 
-                <!-- Nota de ubicación compartida (modo Emergencia) -->
-                <LinearLayout android:id="@+id/contenedorNotaUbicacion" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:background="@drawable/fondo_fila" android:padding="14dp" android:gravity="center_vertical" android:visibility="gone">
-                    <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_check_circulo" android:importantForAccessibility="no"/>
-                    <TextView style="@style/TextoCuerpoChico" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:text="@string/ubicacion_compartida_nota"/>
-                </LinearLayout>
-
-                <!-- Checks de confirmación (modo Contacto) -->
-                <LinearLayout android:id="@+id/contenedorChecks" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:background="@drawable/fondo_fila" android:padding="16dp" android:orientation="vertical" android:visibility="gone">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-                        <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_check_circulo" android:importantForAccessibility="no"/>
-                        <TextView style="@style/TextoCuerpo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:textColor="@color/texto" android:text="@string/check_ubicacion_enviada"/>
+                    <LinearLayout
+                        style="@style/FilaCheckLlamada"
+                        android:layout_marginBottom="@dimen/emg_espacio_pequeno">
+                        <ImageView
+                            android:layout_width="@dimen/emg_icono_check"
+                            android:layout_height="@dimen/emg_icono_check"
+                            android:src="@drawable/ic_check_circulo"
+                            android:importantForAccessibility="no" />
+                        <TextView
+                            style="@style/TextoCheckLlamada"
+                            android:text="@string/check_ubicacion_enviada" />
                     </LinearLayout>
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-                        <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_check_circulo" android:importantForAccessibility="no"/>
-                        <TextView style="@style/TextoCuerpo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:textColor="@color/texto" android:text="@string/check_notificacion_enviada"/>
+
+                    <LinearLayout
+                        style="@style/FilaCheckLlamada"
+                        android:layout_marginBottom="@dimen/emg_espacio_pequeno">
+                        <ImageView
+                            android:layout_width="@dimen/emg_icono_check"
+                            android:layout_height="@dimen/emg_icono_check"
+                            android:src="@drawable/ic_check_circulo"
+                            android:importantForAccessibility="no" />
+                        <TextView
+                            style="@style/TextoCheckLlamada"
+                            android:text="@string/check_notificacion_enviada" />
                     </LinearLayout>
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-                        <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_check_circulo" android:importantForAccessibility="no"/>
-                        <TextView style="@style/TextoCuerpo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:textColor="@color/texto" android:text="@string/check_alerta_enviada"/>
+
+                    <LinearLayout style="@style/FilaCheckLlamada">
+                        <ImageView
+                            android:layout_width="@dimen/emg_icono_check"
+                            android:layout_height="@dimen/emg_icono_check"
+                            android:src="@drawable/ic_check_circulo"
+                            android:importantForAccessibility="no" />
+                        <TextView
+                            style="@style/TextoCheckLlamada"
+                            android:text="@string/check_alerta_enviada" />
                     </LinearLayout>
                 </LinearLayout>
 
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:gravity="center" android:orientation="horizontal">
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-                    <ImageButton android:id="@+id/botonSilenciar" style="@style/BotonCircularLlamada" android:src="@drawable/ic_pin_mapa" android:tint="@color/turquesa_oscuro" android:contentDescription="@string/accion_ver_ubicacion"/>
-                    <TextView style="@style/TextoCuerpoChico" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/accion_ver_ubicacion"/>
-                </LinearLayout>
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-                    <ImageButton android:id="@+id/botonAltavoz" style="@style/BotonCircularLlamada" android:src="@drawable/ic_contactos" android:tint="@color/turquesa_oscuro" android:contentDescription="@string/accion_ver_contactos"/>
-                    <TextView android:id="@+id/textoBotonAltavoz" style="@style/TextoCuerpoChico" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/accion_ver_contactos"/>
-                </LinearLayout>
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-                    <ImageButton android:id="@+id/botonTercero" style="@style/BotonCircularLlamada" android:src="@drawable/ic_telefono_blanco" android:tint="@color/turquesa_oscuro" android:contentDescription="@string/accion_volver_marcar"/>
-                    <TextView android:id="@+id/textoBotonTercero" style="@style/TextoCuerpoChico" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/accion_volver_marcar"/>
-                </LinearLayout>
-            </LinearLayout>
+                <!-- Únicas 2 acciones operativas. El segundo botón cambia según el modo. -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/emg_espacio_xl"
+                    android:gravity="center"
+                    android:orientation="horizontal">
 
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/emg_espacio_grande"
+                        android:layout_marginEnd="@dimen/emg_espacio_grande"
+                        android:gravity="center"
+                        android:orientation="vertical">
+                        <ImageButton
+                            android:id="@+id/botonUbicacion"
+                            style="@style/BotonCircularLlamada"
+                            android:src="@drawable/ic_ubicacion_blanco"
+                            android:tint="@color/turquesa_oscuro"
+                            android:contentDescription="@string/accion_ver_ubicacion" />
+                        <TextView
+                            style="@style/TextoCuerpoChico"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/emg_espacio_pequeno"
+                            android:text="@string/accion_ver_ubicacion" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/emg_espacio_grande"
+                        android:layout_marginEnd="@dimen/emg_espacio_grande"
+                        android:gravity="center"
+                        android:orientation="vertical">
+                        <ImageButton
+                            android:id="@+id/botonAccionSecundaria"
+                            style="@style/BotonCircularLlamada"
+                            android:src="@drawable/ic_contactos"
+                            android:tint="@color/turquesa_oscuro"
+                            android:contentDescription="@string/accion_ver_contactos" />
+                        <TextView
+                            android:id="@+id/textoAccionSecundaria"
+                            style="@style/TextoCuerpoChico"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/emg_espacio_pequeno"
+                            android:text="@string/accion_ver_contactos" />
+                    </LinearLayout>
+                </LinearLayout>
             </LinearLayout>
         </ScrollView>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:paddingBottom="26dp" android:paddingTop="10dp">
-            <ImageButton android:id="@+id/botonColgar" android:layout_width="@dimen/emg_boton_colgar" android:layout_height="@dimen/emg_boton_colgar" android:background="@drawable/fondo_colgar" android:src="@drawable/ic_colgar" android:scaleType="center" android:elevation="3dp" android:contentDescription="@string/finalizar_alerta_salir"/>
-            <TextView android:id="@+id/textoBotonColgar" style="@style/TextoCuerpoChico" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/finalizar_alerta_salir"/>
-        </LinearLayout>
+        <!-- Botón inferior: coral mientras la alerta está activa; secundario cuando está detenida. -->
+        <Button
+            android:id="@+id/botonPrincipal"
+            style="@style/BotonWillaricuy"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/emg_alto_boton_principal"
+            android:layout_margin="@dimen/emg_padding_pantalla"
+            android:background="@drawable/fondo_boton_coral"
+            android:backgroundTint="@null"
+            android:text="@string/detener_emergencia"
+            android:textColor="@color/blanco" />
     </LinearLayout>
 
-    <include layout="@layout/vista_discreta"/>
+    <include layout="@layout/vista_discreta" />
 </FrameLayout>

@@ -57,6 +57,18 @@
         <item name="android:scaleType">center</item>
         <item name="android:elevation">2dp</item>
     </style>
+    <!-- Filas de la tarjeta de 3 checks del panel de respaldo (DRY: se repiten 3 veces). -->
+    <style name="FilaCheckLlamada">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+    <style name="TextoCheckLlamada" parent="TextoCuerpo">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">@dimen/emg_espacio_pequeno</item>
+        <item name="android:textColor">@color/texto</item>
+    </style>
     <style name="TarjetaOpcionEmergencia">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>

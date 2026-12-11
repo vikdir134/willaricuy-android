@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botón principal de alerta activa (Detener emergencia). coral_oscuro mantiene contraste con texto blanco. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/coral_oscuro"/>
+    <corners android:radius="@dimen/emg_radio_boton_principal"/>
+</shape>

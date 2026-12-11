@@ -42,12 +42,11 @@ class HistorialAdapter(private val onVerDetalle: (Alerta) -> Unit) :
         private val textoEstado: TextView = vista.findViewById(R.id.textoEstadoAlerta)
         private val textoFecha: TextView = vista.findViewById(R.id.textoFechaAlerta)
         private val textoDestinatarios: TextView = vista.findViewById(R.id.textoDestinatariosAlerta)
-        private val formatoFecha = SimpleDateFormat("dd MMM yyyy · HH:mm", Locale("es", "PE"))
 
         fun render(alerta: Alerta, onAction: (Alerta) -> Unit) {
             textoTipo.text = textoSegunTipo(alerta.tipo)
             textoEstado.text = textoSegunEstado(alerta.estado)
-            textoFecha.text = formatoFecha.format(Date(alerta.creadaEn))
+            textoFecha.text = formatearFecha(alerta.creadaEn)
             textoDestinatarios.text = contexto.getString(
                 R.string.destinatarios_formato,
                 alerta.destinatarios.size
@@ -55,6 +54,9 @@ class HistorialAdapter(private val onVerDetalle: (Alerta) -> Unit) :
             punto.setBackgroundResource(colorSegunTipo(alerta.tipo))
             itemView.setOnClickListener { onAction(alerta) }
         }
+
+        private fun formatearFecha(instanteMs: Long): String =
+            SimpleDateFormat(contexto.getString(R.string.formato_fecha_alerta), LOCALE_PERU).format(Date(instanteMs))
 
         private fun textoSegunTipo(tipo: TipoAlerta): String = when (tipo) {
             TipoAlerta.EMERGENCIA -> contexto.getString(R.string.tipo_alerta_emergencia)
@@ -75,6 +77,10 @@ class HistorialAdapter(private val onVerDetalle: (Alerta) -> Unit) :
             TipoAlerta.UBICACION -> R.drawable.fondo_circulo_turquesa
             TipoAlerta.CONTACTO -> R.drawable.fondo_circulo_azul
             TipoAlerta.COMUNITARIA -> R.drawable.fondo_circulo_salvia
+        }
+
+        private companion object {
+            val LOCALE_PERU = Locale("es", "PE")
         }
     }
 }

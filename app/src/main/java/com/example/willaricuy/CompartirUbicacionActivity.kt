@@ -4,12 +4,11 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -21,13 +20,14 @@ import com.example.willaricuy.emergencia.DestinatarioAdapter
 import com.example.willaricuy.emergencia.DestinatarioAlerta
 import com.example.willaricuy.emergencia.EstadoAlerta
 import com.example.willaricuy.emergencia.FabricaEmergencia
+import com.example.willaricuy.emergencia.NivelUbicacion
 import com.example.willaricuy.emergencia.PosicionUbicacion
 import com.example.willaricuy.emergencia.TipoAlerta
 import com.example.willaricuy.emergencia.integracion.QuickEscapeNavigator
+import com.example.willaricuy.emergencia.util.Cronometro
 import com.example.willaricuy.emergencia.util.MotivoFalloUbicacion
 import com.example.willaricuy.emergencia.util.UbicacionHelper
 import com.example.willaricuy.emergencia.util.UbicacionListener
-import java.util.Locale
 
 // Compartir ubicación en tiempo real hasta 24h, con estado por contacto y opción de detener.
 class CompartirUbicacionActivity : AppCompatActivity(), UbicacionListener {
@@ -35,29 +35,29 @@ class CompartirUbicacionActivity : AppCompatActivity(), UbicacionListener {
     private lateinit var contactoRepository: ContactoRepository
     private lateinit var alertaRepository: AlertaRepository
     private lateinit var ubicacionHelper: UbicacionHelper
+    private lateinit var cronometro: Cronometro
     private lateinit var listaDestinatarios: RecyclerView
     private lateinit var adapter: DestinatarioAdapter
     private var alertaActual: Alerta? = null
-    private var segundosTranscurridos = 0
 
     private var comparticionActiva = false
-    private val manejadorCronometro = Handler(Looper.getMainLooper())
 
-    private val tareaCronometro = object : Runnable {
-        override fun run() {
-            segundosTranscurridos++
-            findViewById<TextView>(R.id.textoCronometroUbicacion).text = formatearTiempo(segundosTranscurridos)
-            manejadorCronometro.postDelayed(this, MILISEGUNDOS_POR_SEGUNDO)
-        }
-    }
+    // Solo es true mientras la usuaria fue a registrar su primer contacto: es el único caso
+    // en que onResume() puede iniciar la compartición por sí solo.
+    private var esperandoPrimerContacto = false
+
+    // La usuaria pulsó "Detener compartición" (alerta CANCELADA). Se conserva al recrear la pantalla
+    // (por ejemplo al rotar) para que no se vuelva a activar el envío sin que ella lo pida.
+    private var detenidaManualmente = false
 
     private val solicitudPermisoUbicacion = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { concedido -> if (concedido) iniciarUbicacion() else mostrarSinPermiso() }
+    ) { concedido -> if (concedido) iniciarUbicacion() else mostrarEstadoGps(R.string.sin_permiso_ubicacion) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_compartir_ubicacion)
+        detenidaManualmente = savedInstanceState?.getBoolean(CLAVE_DETENIDA_MANUALMENTE) == true
         initUi()
         quickEscape.restaurarEstado(savedInstanceState)
     }
@@ -75,6 +75,9 @@ class CompartirUbicacionActivity : AppCompatActivity(), UbicacionListener {
         ubicacionHelper = UbicacionHelper(this)
         quickEscape = QuickEscapeNavigator(this)
         listaDestinatarios = findViewById(R.id.listaDestinatarios)
+        val textoCronometro = findViewById<TextView>(R.id.textoCronometroUbicacion)
+        textoCronometro.text = Cronometro.formatear(0L)
+        cronometro = Cronometro { textoCronometro.text = it }
         findViewById<TextView>(R.id.tituloEncabezado).setText(R.string.titulo_compartir_ubicacion)
         findViewById<View>(R.id.botonVolver).visibility = View.VISIBLE
     }
@@ -88,53 +91,55 @@ class CompartirUbicacionActivity : AppCompatActivity(), UbicacionListener {
         adapter = DestinatarioAdapter()
         listaDestinatarios.layoutManager = LinearLayoutManager(this)
         listaDestinatarios.adapter = adapter
-        iniciarComparticion()
+        if (detenidaManualmente && contactoRepository.obtenerTodos().isNotEmpty()) {
+            restaurarEstadoDetenido()
+        } else {
+            iniciarComparticion()
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        if (!comparticionActiva && alertaActual == null && contactoRepository.obtenerTodos().isNotEmpty()) {
+        if (esperandoPrimerContacto && contactoRepository.obtenerTodos().isNotEmpty()) {
             iniciarComparticion()
         }
     }
 
     private fun iniciarComparticion() {
         val contactos = contactoRepository.obtenerTodos()
-        val textoSinContactos = findViewById<View>(R.id.textoSinContactos)
-        val boton = findViewById<Button>(R.id.botonDetenerComparticion)
-        val textoVivo = findViewById<TextView>(R.id.textoEstadoVivo)
-        val textoVigencia = findViewById<TextView>(R.id.textoVigenciaUbicacion)
-
         if (contactos.isEmpty()) {
-            comparticionActiva = false
-            alertaActual = null
-            textoSinContactos.visibility = View.VISIBLE
-            listaDestinatarios.visibility = View.GONE
-            findViewById<View>(R.id.textoEstadoGps).visibility = View.GONE
-            textoVivo.setText(R.string.ubicacion_detenida_titulo)
-            textoVivo.setTextColor(ContextCompat.getColor(this, R.color.texto_secundario))
-            textoVigencia.setText(R.string.sin_contactos_para_compartir)
-            boton.setText(R.string.agregar_contacto_btn)
-            adapter.marcarDetenida(false)
-            adapter.actualizar(emptyList())
+            mostrarSinContactos()
             return
         }
-
+        esperandoPrimerContacto = false
+        detenidaManualmente = false
         comparticionActiva = true
-        segundosTranscurridos = 0
-        textoSinContactos.visibility = View.GONE
+        findViewById<View>(R.id.textoSinContactos).visibility = View.GONE
         listaDestinatarios.visibility = View.VISIBLE
         crearOReusarAlerta()
         adapter.marcarDetenida(false)
         adapter.actualizar(alertaActual?.destinatarios.orEmpty())
 
+        val textoVivo = findViewById<TextView>(R.id.textoEstadoVivo)
         textoVivo.setText(R.string.en_vivo)
         textoVivo.setTextColor(ContextCompat.getColor(this, R.color.coral_oscuro))
-        textoVigencia.setText(R.string.vigencia_ubicacion)
-        boton.setText(R.string.detener_comparticion)
-        manejadorCronometro.removeCallbacks(tareaCronometro)
-        manejadorCronometro.post(tareaCronometro)
+        findViewById<TextView>(R.id.textoVigenciaUbicacion).setText(R.string.vigencia_ubicacion)
+        findViewById<Button>(R.id.botonDetenerComparticion).setText(R.string.detener_comparticion)
+        alertaActual?.let { cronometro.iniciarDesde(it.creadaEn) }
         solicitarUbicacion()
+    }
+
+    private fun mostrarSinContactos() {
+        esperandoPrimerContacto = true
+        comparticionActiva = false
+        alertaActual = null
+        cronometro.detener()
+        findViewById<View>(R.id.textoSinContactos).visibility = View.VISIBLE
+        listaDestinatarios.visibility = View.GONE
+        findViewById<View>(R.id.textoEstadoGps).visibility = View.GONE
+        mostrarTextosDetenida(R.string.sin_contactos_para_compartir, R.string.agregar_contacto_btn)
+        adapter.marcarDetenida(false)
+        adapter.actualizar(emptyList())
     }
 
     private fun crearOReusarAlerta() {
@@ -150,7 +155,7 @@ class CompartirUbicacionActivity : AppCompatActivity(), UbicacionListener {
 
     private fun solicitarUbicacion() {
         val concedido = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
+                PackageManager.PERMISSION_GRANTED
         if (concedido) iniciarUbicacion() else solicitudPermisoUbicacion.launch(Manifest.permission.ACCESS_FINE_LOCATION)
     }
 
@@ -169,58 +174,65 @@ class CompartirUbicacionActivity : AppCompatActivity(), UbicacionListener {
 
     override fun alFallar(motivo: MotivoFalloUbicacion) {
         when (motivo) {
-            MotivoFalloUbicacion.SIN_PERMISO -> mostrarSinPermiso()
-            MotivoFalloUbicacion.SIN_PROVEEDOR, MotivoFalloUbicacion.ERROR -> mostrarSinPermiso()
+            MotivoFalloUbicacion.SIN_PERMISO -> mostrarEstadoGps(R.string.sin_permiso_ubicacion)
+            MotivoFalloUbicacion.SIN_PROVEEDOR -> mostrarEstadoGps(R.string.sin_proveedor_ubicacion)
+            MotivoFalloUbicacion.ERROR -> mostrarEstadoGps(R.string.error_ubicacion)
         }
     }
 
-    private fun mostrarSinPermiso() {
+    private fun mostrarEstadoGps(@StringRes mensaje: Int) {
         findViewById<TextView>(R.id.textoEstadoGps).apply {
             visibility = View.VISIBLE
-            setText(R.string.sin_permiso_ubicacion)
+            setText(mensaje)
         }
     }
 
     private fun detenerComparticion() {
         if (contactoRepository.obtenerTodos().isEmpty()) {
+            esperandoPrimerContacto = true
             startActivity(Intent(this, ContactosEmergenciaActivity::class.java))
             return
         }
-
-        val boton = findViewById<Button>(R.id.botonDetenerComparticion)
-        val textoVivo = findViewById<TextView>(R.id.textoEstadoVivo)
-        val textoVigencia = findViewById<TextView>(R.id.textoVigenciaUbicacion)
-
-        if (comparticionActiva) {
-            comparticionActiva = false
-            alertaActual?.let { alertaRepository.terminar(it, EstadoAlerta.CANCELADA) }
-            adapter.marcarDetenida(true)
-            ubicacionHelper.detener()
-            manejadorCronometro.removeCallbacks(tareaCronometro)
-
-            textoVivo.setText(R.string.ubicacion_detenida_titulo)
-            textoVivo.setTextColor(ContextCompat.getColor(this, R.color.texto_secundario))
-            textoVigencia.setText(R.string.ubicacion_detenida_aviso)
-            boton.setText(R.string.compartir_nuevamente)
-        } else {
-            iniciarComparticion()
-        }
+        if (comparticionActiva) detenerPorUsuaria() else iniciarComparticion()
     }
 
-    private fun formatearTiempo(segundos: Int): String {
-        val minutos = segundos / SEGUNDOS_POR_MINUTO
-        val restantes = segundos % SEGUNDOS_POR_MINUTO
-        return String.format(Locale.US, "%02d:%02d", minutos, restantes)
+    private fun detenerPorUsuaria() {
+        comparticionActiva = false
+        detenidaManualmente = true
+        alertaActual?.let { alertaRepository.terminar(it, EstadoAlerta.CANCELADA) }
+        ubicacionHelper.detener()
+        cronometro.detener()
+        adapter.marcarDetenida(true)
+        mostrarTextosDetenida(R.string.ubicacion_detenida_aviso, R.string.compartir_nuevamente)
+    }
+
+    // Pantalla recreada después de una detención manual: se muestra detenida, sin reiniciar el envío.
+    private fun restaurarEstadoDetenido() {
+        comparticionActiva = false
+        val destinatarios = contactoRepository.obtenerTodos()
+            .map { DestinatarioAlerta(it, NivelUbicacion.APROXIMADA) }
+        adapter.marcarDetenida(true)
+        adapter.actualizar(destinatarios)
+        mostrarTextosDetenida(R.string.ubicacion_detenida_aviso, R.string.compartir_nuevamente)
+    }
+
+    private fun mostrarTextosDetenida(@StringRes aviso: Int, @StringRes textoBoton: Int) {
+        val textoVivo = findViewById<TextView>(R.id.textoEstadoVivo)
+        textoVivo.setText(R.string.ubicacion_detenida_titulo)
+        textoVivo.setTextColor(ContextCompat.getColor(this, R.color.texto_secundario))
+        findViewById<TextView>(R.id.textoVigenciaUbicacion).setText(aviso)
+        findViewById<Button>(R.id.botonDetenerComparticion).setText(textoBoton)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         quickEscape.guardarEstado(outState)
+        outState.putBoolean(CLAVE_DETENIDA_MANUALMENTE, detenidaManualmente)
         super.onSaveInstanceState(outState)
     }
 
     override fun onDestroy() {
         ubicacionHelper.detener()
-        manejadorCronometro.removeCallbacks(tareaCronometro)
+        cronometro.detener()
         super.onDestroy()
     }
 
@@ -230,7 +242,6 @@ class CompartirUbicacionActivity : AppCompatActivity(), UbicacionListener {
     }
 
     companion object {
-        private const val SEGUNDOS_POR_MINUTO = 60
-        private const val MILISEGUNDOS_POR_SEGUNDO = 1000L
+        private const val CLAVE_DETENIDA_MANUALMENTE = "detenidaManualmente"
     }
 }

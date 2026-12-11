@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Fila de un DestinatarioAlerta dentro de la lista "Contactos notificados" de CompartirUbicacionActivity. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:gravity="center_vertical" android:orientation="horizontal">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:gravity="center_vertical" android:orientation="horizontal">
 
     <FrameLayout android:layout_width="36dp" android:layout_height="36dp">
         <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/fondo_circulo_turquesa"/>
-        <TextView android:id="@+id/textoInicialDestinatario" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:fontFamily="@font/inter_bold" android:textColor="@color/blanco" android:textSize="13sp" android:text="M"/>
+        <TextView android:id="@+id/textoInicialDestinatario" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:fontFamily="@font/inter_bold" android:textColor="@color/blanco" android:textSize="13sp" tools:text="M"/>
     </FrameLayout>
 
     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
-        <TextView android:id="@+id/textoNombreDestinatario" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/inter_bold" android:textColor="@color/texto" android:textSize="14sp" android:text="Mamá"/>
-        <TextView style="@style/TextoCuerpoChico" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Contacto de confianza"/>
+        <TextView android:id="@+id/textoNombreDestinatario" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/inter_bold" android:textColor="@color/texto" android:textSize="14sp" tools:text="Mamá"/>
+        <TextView style="@style/TextoCuerpoChico" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/rol_contacto_confianza"/>
     </LinearLayout>
 
-    <TextView android:id="@+id/textoEstadoDestinatario" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/inter_bold" android:textColor="@color/turquesa_oscuro" android:textSize="12sp" android:text="✓ Notificada"/>
+    <TextView android:id="@+id/textoEstadoDestinatario" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/inter_bold" android:textColor="@color/turquesa_oscuro" android:textSize="12sp" tools:text="✓ Notificada"/>
 </LinearLayout>

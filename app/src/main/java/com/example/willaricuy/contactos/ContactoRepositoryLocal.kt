@@ -16,22 +16,30 @@ class ContactoRepositoryLocal(
     override fun agregar(contacto: ContactoEmergencia) {
         val actuales = preferencias.obtenerContactos()
         validarTelefonoNoRepetido(actuales, contacto)
-        preferencias.guardarContactos(actuales + contacto)
+        if (contacto.esFavorito) actuales.forEach { it.esFavorito = false }
+        preferencias.guardarContactos(asegurarUnFavorito(actuales + contacto))
     }
 
     override fun actualizar(contacto: ContactoEmergencia) {
         val actuales = preferencias.obtenerContactos()
         require(actuales.any { it.id == contacto.id }) { "El contacto ya no existe." }
         validarTelefonoNoRepetido(actuales, contacto)
-        preferencias.guardarContactos(actuales.map { if (it.id == contacto.id) contacto else it })
+        val actualizados = actuales.map {
+            if (it.id == contacto.id) contacto
+            else it.apply { if (contacto.esFavorito) esFavorito = false }
+        }
+        preferencias.guardarContactos(asegurarUnFavorito(actualizados))
     }
 
-    override fun eliminar(id: String) =
-        preferencias.guardarContactos(preferencias.obtenerContactos().filter { it.id != id })
+    override fun eliminar(id: String) {
+        val restantes = preferencias.obtenerContactos().filter { it.id != id }
+        preferencias.guardarContactos(asegurarUnFavorito(restantes))
+    }
 
     override fun alternarFavorito(id: String) {
         val actuales = preferencias.obtenerContactos()
-        actuales.firstOrNull { it.id == id }?.let { it.esFavorito = !it.esFavorito }
+        if (actuales.none { it.id == id }) return
+        actuales.forEach { it.esFavorito = (it.id == id) }
         preferencias.guardarContactos(actuales)
     }
 
@@ -53,5 +61,12 @@ class ContactoRepositoryLocal(
     private fun validarTelefonoNoRepetido(actuales: List<ContactoEmergencia>, contacto: ContactoEmergencia) {
         val repetido = actuales.any { it.id != contacto.id && it.telefono == contacto.telefono }
         require(!repetido) { "Ya tienes un contacto con ese número." }
+    }
+
+    private fun asegurarUnFavorito(lista: List<ContactoEmergencia>): List<ContactoEmergencia> {
+        if (lista.isNotEmpty() && lista.none { it.esFavorito }) {
+            lista.first().esFavorito = true
+        }
+        return lista
     }
 }

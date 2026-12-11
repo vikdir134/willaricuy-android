@@ -101,15 +101,13 @@ class EmergenciaMenuActivity : AppCompatActivity() {
     }
 
     private fun iniciarLlamadaEmergencia() {
-        val contactos = contactoRepository.obtenerTodos()
-        val nivel = ubicacionHelper.nivelDisponible()
-        val destinatarios = contactos.map { DestinatarioAlerta(it, nivel) }
-        val alerta = Alerta.nueva(TipoAlerta.EMERGENCIA, destinatarios)
-        alertaRepository.crear(alerta, null)
         startActivity(Intent(this, LlamadaEmergenciaActivity::class.java).apply {
             putExtra(LlamadaEmergenciaActivity.EXTRA_MODO, LlamadaEmergenciaActivity.MODO_EMERGENCIA)
             putExtra(LlamadaEmergenciaActivity.EXTRA_ES_NUEVA, true)
         })
+        if (intent.getBooleanExtra(EXTRA_LLAMAR_EMERGENCIA, false)) {
+            finish()
+        }
     }
 
     private fun contactarPersonaDeConfianza() {
@@ -118,11 +116,9 @@ class EmergenciaMenuActivity : AppCompatActivity() {
             mostrarDialogoSinContactos()
             return
         }
-        val nivel = ubicacionHelper.nivelDisponible()
-        val alerta = Alerta.nueva(TipoAlerta.CONTACTO, listOf(DestinatarioAlerta(prioritario, nivel)))
-        alertaRepository.crear(alerta, null)
         startActivity(Intent(this, LlamadaEmergenciaActivity::class.java).apply {
             putExtra(LlamadaEmergenciaActivity.EXTRA_MODO, LlamadaEmergenciaActivity.MODO_CONTACTO)
+            putExtra(LlamadaEmergenciaActivity.EXTRA_CONTACTO_ID, prioritario.id)
             putExtra(LlamadaEmergenciaActivity.EXTRA_CONTACTO_NOMBRE, prioritario.nombre)
             putExtra(LlamadaEmergenciaActivity.EXTRA_CONTACTO_TELEFONO, prioritario.telefono)
             putExtra(LlamadaEmergenciaActivity.EXTRA_ES_NUEVA, true)

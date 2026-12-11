@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.recyclerview.widget.RecyclerView
 import com.example.willaricuy.R
 
@@ -31,7 +32,7 @@ class DestinatarioAdapter : RecyclerView.Adapter<DestinatarioAdapter.Destinatari
     }
 
     override fun onBindViewHolder(holder: DestinatarioViewHolder, posicion: Int) {
-        holder.render(destinatarios[posicion], comparticionDetenida) {}
+        holder.render(destinatarios[posicion], comparticionDetenida)
     }
 
     override fun getItemCount(): Int = destinatarios.size
@@ -41,25 +42,19 @@ class DestinatarioAdapter : RecyclerView.Adapter<DestinatarioAdapter.Destinatari
         private val textoNombre: TextView = vista.findViewById(R.id.textoNombreDestinatario)
         private val textoEstado: TextView = vista.findViewById(R.id.textoEstadoDestinatario)
 
-        fun render(
-            destinatario: DestinatarioAlerta,
-            detenida: Boolean,
-            onAction: (DestinatarioAlerta) -> Unit
-        ) {
+        fun render(destinatario: DestinatarioAlerta, detenida: Boolean) {
             textoInicial.text = destinatario.iniciales.take(1)
             textoNombre.text = destinatario.nombre
-            textoEstado.text = if (detenida && destinatario.estadoEnvio != EstadoEnvio.CONFIRMADO) {
-                itemView.context.getString(R.string.estado_cancelado_envio)
-            } else {
-                textoSegunEstado(destinatario.estadoEnvio)
-            }
+            textoEstado.setText(textoSegunEstado(destinatario.estadoEnvio, detenida))
         }
 
-        private fun textoSegunEstado(estado: EstadoEnvio): String = when (estado) {
-            EstadoEnvio.PENDIENTE -> "Enviando…"
-            EstadoEnvio.ACEPTADO_PROVEEDOR -> "Enviando…"
-            EstadoEnvio.CONFIRMADO -> "✓ Notificada"
-            EstadoEnvio.FALLIDO -> "✕ Sin confirmar"
+        // Una compartición detenida marca como "Cancelado" todo lo que aún no fue confirmado.
+        @StringRes
+        private fun textoSegunEstado(estado: EstadoEnvio, detenida: Boolean): Int = when {
+            detenida && estado != EstadoEnvio.CONFIRMADO -> R.string.estado_envio_cancelado
+            estado == EstadoEnvio.CONFIRMADO -> R.string.estado_envio_confirmado
+            estado == EstadoEnvio.FALLIDO -> R.string.estado_envio_fallido
+            else -> R.string.estado_envio_pendiente
         }
     }
 }
