@@ -2,16 +2,30 @@
 <!-- Medidas propias del Módulo 2 (Emergencia y Contactos). No se tocan dimens de otros módulos. -->
 <resources>
     <dimen name="emg_padding_pantalla">18dp</dimen>
+    <dimen name="emg_espacio_minimo">4dp</dimen>
     <dimen name="emg_espacio_pequeno">8dp</dimen>
     <dimen name="emg_espacio_medio">14dp</dimen>
+    <dimen name="emg_espacio_normal">16dp</dimen>
     <dimen name="emg_espacio_grande">22dp</dimen>
+    <dimen name="emg_espacio_xl">28dp</dimen>
     <dimen name="emg_radio_circulo_icono">48dp</dimen>
     <dimen name="emg_tamano_icono">22dp</dimen>
     <dimen name="emg_avatar_llamada">120dp</dimen>
-    <dimen name="emg_boton_colgar">68dp</dimen>
     <dimen name="emg_boton_circular_llamada">56dp</dimen>
     <dimen name="emg_alto_fila_contacto">78dp</dimen>
     <dimen name="emg_alto_mapa_simulado">190dp</dimen>
     <dimen name="emg_avatar_pequeno">44dp</dimen>
     <dimen name="emg_texto_titulo_llamada">19sp</dimen>
+    <dimen name="emg_alto_barra_superior">56dp</dimen>
+    <dimen name="emg_boton_icono">40dp</dimen>
+    <dimen name="emg_alto_boton_ocultar">44dp</dimen>
+    <dimen name="emg_ancho_minimo_ocultar">90dp</dimen>
+    <dimen name="emg_punto_estado">8dp</dimen>
+    <dimen name="emg_texto_pequeno">12sp</dimen>
+    <dimen name="emg_avatar_circulo">92dp</dimen>
+    <dimen name="emg_avatar_icono">36dp</dimen>
+    <dimen name="emg_avatar_inicial_texto">34sp</dimen>
+    <dimen name="emg_icono_check">16dp</dimen>
+    <dimen name="emg_alto_boton_principal">52dp</dimen>
+    <dimen name="emg_radio_boton_principal">18dp</dimen>
 </resources>

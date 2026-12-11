@@ -2,15 +2,16 @@ package com.example.willaricuy
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.View
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import com.example.willaricuy.contactos.ContactoRepository
 import com.example.willaricuy.emergencia.Alerta
 import com.example.willaricuy.emergencia.AlertaRepository
 import com.example.willaricuy.emergencia.DestinatarioAlerta
@@ -19,45 +20,59 @@ import com.example.willaricuy.emergencia.FabricaEmergencia
 import com.example.willaricuy.emergencia.NivelUbicacion
 import com.example.willaricuy.emergencia.TipoAlerta
 import com.example.willaricuy.emergencia.integracion.QuickEscapeNavigator
+import com.example.willaricuy.emergencia.util.Cronometro
 import com.example.willaricuy.emergencia.util.LlamadaHelper
-import java.util.Locale
+import com.example.willaricuy.emergencia.util.UbicacionHelper
 
-// Panel de respaldo activo durante la llamada: MODO_EMERGENCIA (105) o MODO_CONTACTO.
+// Panel de respaldo activo mientras la usuaria llama desde la app nativa de Teléfono.
+// MODO_EMERGENCIA (105): acciones Ubicación + Contactos. MODO_CONTACTO: Ubicación + Mensaje (WhatsApp).
 class LlamadaEmergenciaActivity : AppCompatActivity() {
     private lateinit var quickEscape: QuickEscapeNavigator
-    private lateinit var llamadaHelper: LlamadaHelper
     private lateinit var alertaRepository: AlertaRepository
+    private lateinit var contactoRepository: ContactoRepository
+    private lateinit var cronometro: Cronometro
     private lateinit var modo: String
-    private var numeroDestino: String = ""
-    private var nombreDestino: String = ""
-    private var segundosTranscurridos = 0
-    private var alertaActivaActual: Alerta? = null
-    private var alertaFinalizada = false
-    private var pendienteAbrirMarcador = false
 
-    private val manejadorCronometro = Handler(Looper.getMainLooper())
-    private val tareaCronometro = object : Runnable {
-        override fun run() {
-            if (alertaFinalizada) return
-            segundosTranscurridos++
-            findViewById<TextView>(R.id.textoCronometro).text = formatearTiempo(segundosTranscurridos)
-            manejadorCronometro.postDelayed(this, MILISEGUNDOS_POR_SEGUNDO)
-        }
-    }
+    private lateinit var indicadorEstado: View
+    private lateinit var puntoEstado: View
+    private lateinit var textoEstadoEmergencia: TextView
+    private lateinit var textoCronometro: TextView
+    private lateinit var botonPrincipal: Button
+    private lateinit var botonAccionSecundaria: ImageButton
+    private lateinit var textoAccionSecundaria: TextView
+
+    private var nombreDestino = ""
+    private var numeroDestino = ""
+    private var alertaActual: Alerta? = null
+    private var pendienteAbrirMarcador = false
+    private var esRecreacion = false
+
+    private val tipoAlerta: TipoAlerta
+        get() = if (modo == MODO_CONTACTO) TipoAlerta.CONTACTO else TipoAlerta.EMERGENCIA
+
+    private val emergenciaActiva: Boolean
+        get() = alertaActual?.estaVigente() == true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_llamada_emergencia)
+        esRecreacion = savedInstanceState != null
         initUi()
         quickEscape.restaurarEstado(savedInstanceState)
     }
 
     override fun onStart() {
         super.onStart()
-        if (pendienteAbrirMarcador && numeroDestino.isNotBlank()) {
+        renderEstado()
+        if (pendienteAbrirMarcador) {
             pendienteAbrirMarcador = false
-            llamadaHelper.abrirMarcador(numeroDestino)
+            abrirMarcador()
         }
+    }
+
+    override fun onStop() {
+        cronometro.detener()
+        super.onStop()
     }
 
     private fun initUi() {
@@ -69,72 +84,34 @@ class LlamadaEmergenciaActivity : AppCompatActivity() {
     private fun initVariables() {
         val fabrica = FabricaEmergencia.obtener(this)
         alertaRepository = fabrica.alertas()
+        contactoRepository = fabrica.contactos()
         quickEscape = QuickEscapeNavigator(this)
-        llamadaHelper = LlamadaHelper(this)
+
+        indicadorEstado = findViewById(R.id.indicadorEstado)
+        puntoEstado = findViewById(R.id.puntoEstado)
+        textoEstadoEmergencia = findViewById(R.id.textoEstadoEmergencia)
+        textoCronometro = findViewById(R.id.textoCronometro)
+        botonPrincipal = findViewById(R.id.botonPrincipal)
+        botonAccionSecundaria = findViewById(R.id.botonAccionSecundaria)
+        textoAccionSecundaria = findViewById(R.id.textoAccionSecundaria)
+        textoCronometro.text = Cronometro.formatear(0L)
+        cronometro = Cronometro { textoCronometro.text = it }
+
         modo = intent.getStringExtra(EXTRA_MODO) ?: MODO_EMERGENCIA
-        val esNuevaDesdeMenu = intent.getBooleanExtra(EXTRA_ES_NUEVA, false)
-        val tipoEsperado = if (modo == MODO_CONTACTO) TipoAlerta.CONTACTO else TipoAlerta.EMERGENCIA
-        val existente = alertaRepository.obtenerActiva()?.takeIf { it.tipo == tipoEsperado && it.estaVigente() }
-
-        val alertaEnCurso = existente ?: if (esNuevaDesdeMenu) {
-            alertaRepository.obtenerActiva()?.takeIf { it.tipo == tipoEsperado && it.estaVigente() }
-                ?: crearYRegistrarAlerta(tipoEsperado)
-        } else {
-            null
-        }
-        alertaActivaActual = alertaEnCurso
-        alertaFinalizada = alertaEnCurso == null || alertaEnCurso.estado != EstadoAlerta.ACTIVA
-
-        segundosTranscurridos = if (alertaEnCurso != null) {
-            ((System.currentTimeMillis() - alertaEnCurso.creadaEn) / MILISEGUNDOS_POR_SEGUNDO)
-                .toInt()
-                .coerceAtLeast(0)
-        } else {
-            0
-        }
-        findViewById<TextView>(R.id.textoCronometro).text = formatearTiempo(segundosTranscurridos)
-
+        require(modo == MODO_EMERGENCIA || modo == MODO_CONTACTO) { "Modo de llamada desconocido: $modo" }
         configurarSegunModo()
-        pendienteAbrirMarcador = esNuevaDesdeMenu && alertaEnCurso != null
-        if (!alertaFinalizada) {
-            manejadorCronometro.removeCallbacks(tareaCronometro)
-            manejadorCronometro.postDelayed(tareaCronometro, MILISEGUNDOS_POR_SEGUNDO)
-        }
-    }
 
-    private fun crearYRegistrarAlerta(tipo: TipoAlerta): Alerta {
-        val fabrica = FabricaEmergencia.obtener(this)
-        val contactos = fabrica.contactos().obtenerTodos()
-        val nivel = NivelUbicacion.APROXIMADA
-        val destinatarios = if (tipo == TipoAlerta.CONTACTO) {
-            val idContacto = intent.getStringExtra(EXTRA_CONTACTO_ID).orEmpty()
-            val nombre = intent.getStringExtra(EXTRA_CONTACTO_NOMBRE).orEmpty()
-            val telefono = intent.getStringExtra(EXTRA_CONTACTO_TELEFONO).orEmpty()
-            if (telefono.isNotBlank()) {
-                listOf(
-                    DestinatarioAlerta(
-                        idContacto.ifBlank { telefono },
-                        nombre.ifBlank { telefono },
-                        telefono,
-                        nivelUbicacion = nivel
-                    )
-                )
-            } else {
-                emptyList()
-            }
-        } else {
-            contactos.map { contacto -> DestinatarioAlerta(contacto, nivel) }
-        }
-        return alertaRepository.crear(Alerta.nueva(tipo, destinatarios), null)
+        // Si ya hay una alerta vigente se reutiliza: el cronómetro sigue calculándose desde su creadaEn.
+        val esNueva = intent.getBooleanExtra(EXTRA_ES_NUEVA, false)
+        alertaActual = alertasVigentes().firstOrNull() ?: if (esNueva && !esRecreacion) crearAlerta() else null
+        pendienteAbrirMarcador = esNueva && !esRecreacion && alertaActual != null
     }
 
     private fun initListeners() {
         findViewById<ImageButton>(R.id.botonVolver).setOnClickListener { finish() }
-        findViewById<Button>(R.id.botonOcultar).setOnClickListener { quickEscape.mostrar() }
-        findViewById<ImageButton>(R.id.botonColgar).setOnClickListener { accionBotonPrincipalInferior() }
-        findViewById<ImageButton>(R.id.botonSilenciar).setOnClickListener { abrirUbicacionCompartida() }
-        findViewById<ImageButton>(R.id.botonAltavoz).setOnClickListener { accionBotonSegundo() }
-        findViewById<ImageButton>(R.id.botonTercero).setOnClickListener { volverAMarcar() }
+        findViewById<ImageButton>(R.id.botonUbicacion).setOnClickListener { abrirUbicacionCompartida() }
+        botonAccionSecundaria.setOnClickListener { accionSecundaria() }
+        botonPrincipal.setOnClickListener { accionBotonPrincipal() }
     }
 
     // Esta pantalla no usa listas; se conserva el método por el patrón initUi() del curso.
@@ -152,17 +129,9 @@ class LlamadaEmergenciaActivity : AppCompatActivity() {
         numeroDestino = getString(R.string.numero_emergencia)
         findViewById<TextView>(R.id.textoNombreLlamada).text = nombreDestino
         findViewById<TextView>(R.id.textoSubtituloLlamada).setText(R.string.servicios_emergencia_subtitulo)
-        findViewById<View>(R.id.contenedorNotaUbicacion).visibility = View.VISIBLE
-        findViewById<View>(R.id.contenedorChecks).visibility = View.GONE
-
-        findViewById<ImageButton>(R.id.botonAltavoz).setImageResource(R.drawable.ic_contactos)
-        findViewById<TextView>(R.id.textoBotonAltavoz).setText(R.string.accion_ver_contactos)
-
-        findViewById<ImageButton>(R.id.botonTercero).setImageResource(R.drawable.ic_telefono_blanco)
-        findViewById<TextView>(R.id.textoBotonTercero).setText(R.string.accion_volver_marcar)
-
-        findViewById<ImageView>(R.id.iconoAvatar).visibility = View.VISIBLE
-        findViewById<TextView>(R.id.textoInicialAvatar).visibility = View.GONE
+        botonAccionSecundaria.setImageResource(R.drawable.ic_contactos)
+        botonAccionSecundaria.contentDescription = getString(R.string.accion_ver_contactos)
+        textoAccionSecundaria.setText(R.string.accion_ver_contactos)
     }
 
     private fun configurarModoContacto() {
@@ -170,8 +139,6 @@ class LlamadaEmergenciaActivity : AppCompatActivity() {
         numeroDestino = intent.getStringExtra(EXTRA_CONTACTO_TELEFONO) ?: ""
         findViewById<TextView>(R.id.textoNombreLlamada).text = nombreDestino
         findViewById<TextView>(R.id.textoSubtituloLlamada).text = numeroDestino
-        findViewById<View>(R.id.contenedorNotaUbicacion).visibility = View.GONE
-        findViewById<View>(R.id.contenedorChecks).visibility = View.VISIBLE
         findViewById<View>(R.id.anilloAvatar).setBackgroundResource(R.drawable.anillo_avatar_azul)
         findViewById<View>(R.id.circuloAvatar).setBackgroundResource(R.drawable.fondo_circulo_azul)
         findViewById<ImageView>(R.id.iconoAvatar).visibility = View.GONE
@@ -179,89 +146,129 @@ class LlamadaEmergenciaActivity : AppCompatActivity() {
             visibility = View.VISIBLE
             text = nombreDestino.take(1).uppercase()
         }
-
-        findViewById<ImageButton>(R.id.botonAltavoz).setImageResource(R.drawable.ic_mensaje)
-        findViewById<TextView>(R.id.textoBotonAltavoz).setText(R.string.mensaje_boton)
-
-        findViewById<ImageButton>(R.id.botonTercero).setImageResource(R.drawable.ic_telefono_blanco)
-        findViewById<TextView>(R.id.textoBotonTercero).setText(R.string.accion_volver_marcar)
+        botonAccionSecundaria.setImageResource(R.drawable.ic_mensaje)
+        botonAccionSecundaria.contentDescription = getString(R.string.mensaje_boton)
+        textoAccionSecundaria.setText(R.string.mensaje_boton)
     }
+
+    // ---- Alertas ----
+
+    // El almacén local solo guarda una alerta "activa" (otra pantalla puede desplazarla),
+    // por eso también se buscan en el historial local las que sigan vigentes.
+    // Primero la más reciente: es la alerta en curso; las más viejas serían restos de intentos anteriores.
+    private fun alertasVigentes(): List<Alerta> =
+        (listOfNotNull(alertaRepository.obtenerActiva()) + alertaRepository.obtenerHistorial())
+            .filter { it.tipo == tipoAlerta && it.estaVigente() && esDeEsteDestino(it) }
+            .distinctBy { it.id }
+            .sortedByDescending { it.creadaEn }
+
+    private fun esDeEsteDestino(alerta: Alerta): Boolean =
+        modo == MODO_EMERGENCIA || alerta.destinatarios.any { it.telefono == numeroDestino }
+
+    private fun crearAlerta(): Alerta {
+        val nivel = UbicacionHelper(this).nivelDisponible()
+        val destinatarios = when (modo) {
+            MODO_CONTACTO -> destinatarioDelContacto(nivel)
+            else -> contactoRepository.obtenerTodos().map { DestinatarioAlerta(it, nivel) }
+        }
+        return alertaRepository.crear(Alerta.nueva(tipoAlerta, destinatarios), null)
+    }
+
+    private fun destinatarioDelContacto(nivel: NivelUbicacion): List<DestinatarioAlerta> {
+        if (numeroDestino.isBlank()) return emptyList()
+        val idContacto = intent.getStringExtra(EXTRA_CONTACTO_ID)?.takeIf { it.isNotBlank() } ?: numeroDestino
+        return listOf(
+            DestinatarioAlerta(idContacto, nombreDestino.ifBlank { numeroDestino }, numeroDestino, nivelUbicacion = nivel)
+        )
+    }
+
+    // ---- Acciones ----
 
     private fun abrirUbicacionCompartida() {
         startActivity(Intent(this, CompartirUbicacionActivity::class.java))
     }
 
-    private fun accionBotonSegundo() {
+    private fun accionSecundaria() {
         when (modo) {
             MODO_EMERGENCIA -> startActivity(Intent(this, ContactosEmergenciaActivity::class.java))
-            MODO_CONTACTO -> {
-                if (numeroDestino.isNotBlank()) {
-                    llamadaHelper.abrirMensaje(numeroDestino, getString(R.string.texto_sms_emergencia, ""))
-                }
-            }
+            MODO_CONTACTO -> abrirWhatsApp()
         }
     }
 
-    private fun volverAMarcar() {
-        if (numeroDestino.isNotBlank()) llamadaHelper.abrirMarcador(numeroDestino)
+    private fun abrirWhatsApp() {
+        val abierto = LlamadaHelper.abrirWhatsApp(this, numeroDestino, getString(R.string.mensaje_pedir_ayuda))
+        if (!abierto) Toast.makeText(this, R.string.error_sin_mensajeria, Toast.LENGTH_LONG).show()
     }
 
-    private fun accionBotonPrincipalInferior() {
-        val alerta = alertaActivaActual ?: alertaRepository.obtenerActiva()?.takeIf { it.estaVigente() }
-        if (alertaFinalizada || alerta == null) {
-            reactivarContacto()
-            return
-        }
+    private fun abrirMarcador() {
+        val abierto = LlamadaHelper.abrirMarcador(this, numeroDestino)
+        if (!abierto) Toast.makeText(this, R.string.error_sin_marcador, Toast.LENGTH_LONG).show()
+    }
+
+    private fun accionBotonPrincipal() {
+        if (emergenciaActiva) confirmarDetencion() else iniciarNuevaEmergencia()
+    }
+
+    private fun confirmarDetencion() {
         AlertDialog.Builder(this)
-            .setTitle(R.string.confirmar_finalizar_titulo)
-            .setMessage(R.string.confirmar_finalizar_mensaje)
-            .setPositiveButton(R.string.si_finalizar) { _, _ -> confirmarFinalizacion() }
+            .setTitle(R.string.confirmar_detener_titulo)
+            .setMessage(R.string.confirmar_detener_mensaje)
+            .setPositiveButton(R.string.si_detener) { _, _ -> detenerEmergencia() }
             .setNegativeButton(R.string.seguir_aqui, null)
             .show()
     }
 
-    private fun confirmarFinalizacion() {
-        alertaFinalizada = true
-        manejadorCronometro.removeCallbacks(tareaCronometro)
-        val alerta = alertaActivaActual ?: alertaRepository.obtenerActiva()
-        if (alerta != null && alerta.estado == EstadoAlerta.ACTIVA) {
-            alertaRepository.terminar(alerta, EstadoAlerta.FINALIZADA)
-        }
-        alertaActivaActual = null
-        findViewById<TextView>(R.id.textoEstadoLlamada).setText(R.string.alerta_finalizada_estado)
-        findViewById<TextView>(R.id.textoBotonColgar).setText(R.string.volver_a_contactar)
-        findViewById<ImageButton>(R.id.botonColgar).setBackgroundResource(R.drawable.fondo_circulo_turquesa)
+    // Finaliza la alerta en curso y cualquier otra vigente del mismo tipo, para que no "reviva" al volver.
+    private fun detenerEmergencia() {
+        (listOfNotNull(alertaActual) + alertasVigentes())
+            .distinctBy { it.id }
+            .forEach { alertaRepository.terminar(it, EstadoAlerta.FINALIZADA) }
+        renderEstado()
     }
 
-    private fun reactivarContacto() {
-        val tipoEsperado = if (modo == MODO_CONTACTO) TipoAlerta.CONTACTO else TipoAlerta.EMERGENCIA
-        val nuevaAlerta = crearYRegistrarAlerta(tipoEsperado)
-        alertaActivaActual = nuevaAlerta
-        alertaFinalizada = false
-        segundosTranscurridos = 0
-        findViewById<TextView>(R.id.textoCronometro).text = formatearTiempo(segundosTranscurridos)
-        findViewById<TextView>(R.id.textoEstadoLlamada).setText(R.string.llamando)
-        findViewById<TextView>(R.id.textoBotonColgar).setText(R.string.finalizar_alerta_salir)
-        findViewById<ImageButton>(R.id.botonColgar).setBackgroundResource(R.drawable.fondo_colgar)
-        manejadorCronometro.removeCallbacks(tareaCronometro)
-        manejadorCronometro.postDelayed(tareaCronometro, MILISEGUNDOS_POR_SEGUNDO)
-        volverAMarcar()
+    // Crea una alerta nueva (cronómetro en 00:00) y relanza el marcador nativo.
+    private fun iniciarNuevaEmergencia() {
+        alertaActual = crearAlerta()
+        renderEstado()
+        abrirMarcador()
     }
 
-    private fun formatearTiempo(segundos: Int): String {
-        val minutos = segundos / SEGUNDOS_POR_MINUTO
-        val restantes = segundos % SEGUNDOS_POR_MINUTO
-        return String.format(Locale.US, "%02d:%02d", minutos, restantes)
+    // ---- Presentación del estado ----
+
+    private fun renderEstado() {
+        if (emergenciaActiva) renderEmergenciaActiva() else renderEmergenciaDetenida()
+    }
+
+    private fun renderEmergenciaActiva() {
+        alertaActual?.let { cronometro.iniciarDesde(it.creadaEn) }
+        textoEstadoEmergencia.setText(R.string.estado_emergencia_activa)
+        textoEstadoEmergencia.setTextColor(ContextCompat.getColor(this, R.color.coral_oscuro))
+        indicadorEstado.setBackgroundResource(R.drawable.fondo_aviso_coral)
+        puntoEstado.setBackgroundResource(R.drawable.fondo_circulo_coral)
+        botonPrincipal.setText(R.string.detener_emergencia)
+        botonPrincipal.setTextColor(ContextCompat.getColor(this, R.color.blanco))
+        botonPrincipal.setBackgroundResource(R.drawable.fondo_boton_coral)
+    }
+
+    private fun renderEmergenciaDetenida() {
+        cronometro.detener()
+        textoEstadoEmergencia.setText(R.string.estado_emergencia_detenida)
+        textoEstadoEmergencia.setTextColor(ContextCompat.getColor(this, R.color.turquesa_oscuro))
+        indicadorEstado.setBackgroundResource(R.drawable.fondo_pill_segura)
+        puntoEstado.setBackgroundResource(R.drawable.ic_punto_verde)
+        botonPrincipal.setText(textoBotonDetenido())
+        botonPrincipal.setTextColor(ContextCompat.getColor(this, R.color.turquesa_oscuro))
+        botonPrincipal.setBackgroundResource(R.drawable.fondo_boton_detener)
+    }
+
+    private fun textoBotonDetenido(): Int = when (modo) {
+        MODO_CONTACTO -> R.string.contactar_nuevamente
+        else -> R.string.llamar_a_emergencias
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         quickEscape.guardarEstado(outState)
         super.onSaveInstanceState(outState)
-    }
-
-    override fun onDestroy() {
-        manejadorCronometro.removeCallbacks(tareaCronometro)
-        super.onDestroy()
     }
 
     @Deprecated("Se conserva este manejo de Atrás para seguir el ejemplo del curso.")
@@ -277,7 +284,5 @@ class LlamadaEmergenciaActivity : AppCompatActivity() {
         const val EXTRA_ES_NUEVA = "extraEsAlertaNueva"
         const val MODO_EMERGENCIA = "EMERGENCIA"
         const val MODO_CONTACTO = "CONTACTO"
-        private const val SEGUNDOS_POR_MINUTO = 60
-        private const val MILISEGUNDOS_POR_SEGUNDO = 1000L
     }
 }
