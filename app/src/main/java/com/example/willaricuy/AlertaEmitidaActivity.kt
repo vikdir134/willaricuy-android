@@ -23,6 +23,7 @@ class AlertaEmitidaActivity : PantallaAlertasActivity() {
     private val gps by lazy { UbicacionComunitaria(this) }
     private val relojGps = Handler(Looper.getMainLooper())
     private var enVivo = false
+    private var iniciada: String? = null
     private val permisos = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (gps.tienePermiso() && !quickEscape.estaVisible()) iniciarActualizacion()
         else Toast.makeText(this, R.string.sin_permiso_ubicacion, Toast.LENGTH_LONG).show()
@@ -51,6 +52,7 @@ class AlertaEmitidaActivity : PantallaAlertasActivity() {
     private fun iniciarActualizacion() {
         val id = idAlerta ?: return
         if (quickEscape.estaVisible() || isFinishing || isDestroyed) return
+        if (!gps.tienePermiso()) return detenerActualizacion()
         enVivo = true
         botonVivo.setText(R.string.mapa_detener)
         gps.obtener { posicion ->
@@ -73,6 +75,7 @@ class AlertaEmitidaActivity : PantallaAlertasActivity() {
 
     override fun limpiarContenido() {
         super.limpiarContenido()
+        if (enVivo) iniciada = null
         detenerActualizacion()
         botonVivo.visibility = View.GONE
         mapa.limpiar()
@@ -95,11 +98,16 @@ class AlertaEmitidaActivity : PantallaAlertasActivity() {
             mapa.limpiar()
             if (!activada) return
         } else {
-            mapa.mostrar(PuntoMapa(alerta.latitud, alerta.longitud, false), alerta.ayudantes)
+            mapa.mostrar(PuntoMapa(alerta.latitud, alerta.longitud, false), alerta.ayudantes,
+                precisa = alerta.encuentro, hora = alerta.actualizadaEn)
+            if (alerta.encuentro && iniciada != alerta.id && gps.tienePermiso()) {
+                iniciada = alerta.id
+                iniciarActualizacion()
+            }
             mostrarAccion(botonVivo, if (enVivo) R.string.mapa_detener else R.string.mapa_iniciar) {
                 if (enVivo) detenerActualizacion() else confirmarActualizacion()
             }
-            mostrarAccion(accionPrincipal, R.string.mapa_emergencia_ver) { abrirMapa(alerta.id) }
+            mostrarAccion(accionPrincipal, R.string.mapa_emergencia_ver) { abrirMapa(alerta.id, enVivo) }
         }
         mostrarAccion(accionSecundaria, R.string.alerta_cancelar_envio) { confirmarCancelacion(alerta.id) }
     }

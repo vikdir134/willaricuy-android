@@ -1,6 +1,8 @@
 package com.example.willaricuy.alertas
 
 import android.location.Location
+import android.content.Context
+import com.example.willaricuy.R
 import com.example.willaricuy.BuildConfig
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -21,13 +23,38 @@ internal object ServiciosCercanos {
     // Consultar una celda redondeada cubre el radio visible sin enviar la posición GPS.
     fun celda(p: PuntoMapa) = PuntoMapa(round(p.latitud * 100) / 100, round(p.longitud * 100) / 100, true)
 
+    // Cache corta solo en memoria. No persistimos el historial de las zonas consultadas.
+    private data class Consulta(val fecha: Long, val datos: List<ServicioCercano>)
+    private val cache = linkedMapOf<PuntoMapa, Consulta>()
+    private var locales: List<ServicioCercano>? = null
+
+    @Synchronized fun guardados(zona: PuntoMapa): List<ServicioCercano>? =
+        cache[zona]?.takeIf { android.os.SystemClock.elapsedRealtime() - it.fecha < 1_800_000 }?.datos
+
+    @Synchronized fun respaldo(contexto: Context): List<ServicioCercano> {
+        locales?.let { return it }
+        val archivo = contexto.resources.openRawResource(R.raw.centros_lima).bufferedReader().use { it.readText() }
+        val filas = JSONObject(archivo).getJSONArray("centros")
+        return List(filas.length()) {
+            val fila = filas.getJSONArray(it)
+            ServicioCercano(PuntoMapa(fila.getDouble(0), fila.getDouble(1), false),
+                fila.getString(2) == "hospital", fila.getString(3))
+        }.also { locales = it }
+    }
+
     fun consultar(zona: PuntoMapa): List<ServicioCercano> {
-        return try {
-            consultar(zona, "overpass.kumi.systems")
+        guardados(zona)?.let { return it }
+        val datos = try {
+            consultar(zona, "overpass-api.de")
         } catch (error: Exception) {
             if (Thread.currentThread().isInterrupted) throw error
-            consultar(zona, "overpass-api.de")
+            consultar(zona, "overpass.private.coffee")
         }
+        synchronized(this) {
+            if (cache.size >= 12) cache.remove(cache.keys.first())
+            cache[zona] = Consulta(android.os.SystemClock.elapsedRealtime(), datos)
+        }
+        return datos
     }
 
     private fun consultar(zona: PuntoMapa, servidor: String): List<ServicioCercano> {
@@ -51,9 +78,13 @@ internal object ServiciosCercanos {
                 val centro = elemento.optJSONObject("center") ?: elemento
                 val etiquetas = elemento.optJSONObject("tags") ?: return@mapNotNull null
                 if (!centro.has("lat") || !centro.has("lon")) return@mapNotNull null
+                val nombre = etiquetas.optString("name").take(90)
+                val hospital = etiquetas.optString("amenity") == "hospital"
+                // Muchos puestos de serenazgo también están clasificados como police.
+                if (!nombre.contains(if (hospital) "hospital" else "comisar", ignoreCase = true)) return@mapNotNull null
                 ServicioCercano(
                     PuntoMapa(centro.getDouble("lat"), centro.getDouble("lon"), false),
-                    etiquetas.optString("amenity") == "hospital", etiquetas.optString("name").take(90)
+                    hospital, nombre
                 )
             }
         } finally {

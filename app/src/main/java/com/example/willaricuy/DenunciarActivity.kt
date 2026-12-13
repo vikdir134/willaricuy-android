@@ -19,7 +19,6 @@ class DenunciarActivity : AppCompatActivity() {
 
         findViewById<ImageButton>(R.id.botonVolver).setOnClickListener { finish() }
         findViewById<Button>(R.id.botonOcultar).setOnClickListener { vistaDiscreta.mostrar() }
-        findViewById<Button>(R.id.botonCancelarDenuncia).setOnClickListener { finish() }
 
         findViewById<Button>(R.id.botonIrPortalOficial).setOnClickListener {
             abrirServicio(RepositorioOrientacion.URL_DENUNCIA)

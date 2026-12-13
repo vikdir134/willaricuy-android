@@ -10,7 +10,7 @@
                 <EditText android:id="@+id/cuentaCorreo" style="@style/CampoFormularioEmergencia" android:hint="Correo electrónico" android:inputType="textEmailAddress" android:maxLength="254"/>
                 <EditText android:id="@+id/cuentaClave" style="@style/CampoFormularioEmergencia" android:hint="Contraseña" android:inputType="textPassword" android:maxLength="128" android:saveEnabled="false"/>
                 <TextView android:id="@+id/cuentaRequisito" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:text="Mínimo 10 caracteres (máximo 128)." android:textColor="@color/turquesa_oscuro" android:textSize="13sp" android:layout_marginTop="4dp"/>
+                    android:text="Mínimo 10 caracteres" android:textColor="@color/turquesa_oscuro" android:textSize="13sp" android:layout_marginTop="4dp"/>
                 <EditText android:id="@+id/cuentaConfirmar" style="@style/CampoFormularioEmergencia" android:hint="Confirmar contraseña" android:inputType="textPassword" android:maxLength="128" android:saveEnabled="false"/>
                 <CheckBox android:id="@+id/cuentaRespaldo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Autorizo almacenar una copia de los contactos de emergencia en el servidor. Puedo revocarlo desde Perfil." android:checked="false"/>
                 <ProgressBar android:id="@+id/cuentaProgreso" android:layout_width="32dp" android:layout_height="32dp" android:layout_gravity="center_horizontal" android:visibility="gone"/>

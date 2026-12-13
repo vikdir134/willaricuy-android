@@ -5,10 +5,10 @@ Aplicación Android de acompañamiento y ayuda ante situaciones de violencia, de
 ## Funciones actuales
 
 - Inicio con **Emergencia**, **Pedir ayuda** y acceso a la bandeja de alertas. La navegación principal reúne **Inicio**, **Guía** y **Perfil**.
-- Emisión, recepción y cancelación de alertas comunitarias. El mapa muestra tu ubicación, comisarías y hospitales cercanos. Los receptores pueden aceptar, ver la zona aproximada y elegir si comparten su zona. Los avisos llegan a la bandeja de la app y a Android mediante FCM cuando está configurado.
+- Emisión, recepción y cancelación de alertas comunitarias. El mapa muestra tu ubicación, comisarías y hospitales cercanos. Al aceptar y compartir GPS en una alerta nueva, ambas partes pueden consultar sus últimos puntos mientras el permiso siga vigente. Los avisos llegan a la bandeja de la app y a Android mediante FCM cuando está configurado.
 - Foro anónimo en **Guía** para cuentas registradas, con publicaciones revisadas y mapa de calor por distrito. Se puede ampliar el mapa y abrir las cinco publicaciones más recientes de cada zona. El equipo revisor recibe la referencia y la foto adjunta.
 - Orientación, información, guía de denuncia, Línea 100, preguntas frecuentes y ayuda profesional.
-- Cuenta, perfil y preferencias de privacidad, notificaciones e idioma. Configuración inicial opcional con contactos, PIN local y respaldo voluntario.
+- Cuenta, perfil y preferencias de privacidad y notificaciones. Configuración inicial opcional con contactos, PIN local y respaldo voluntario.
 - Opción **Ocultar**, que muestra una vista discreta con fecha y hora.
 
 Se puede entrar como invitado, consultar orientación y emitir una alerta. El foro, la ayuda profesional y el respaldo voluntario usan la cuenta de Perfil. Para recibir alertas, la sesión se verifica con Google desde Participación y el servidor vincula el dispositivo con el modelo 2.1 de PostgreSQL. Los aprobadores revisan el foro y los profesionales responden desde su bandeja. Consulta la [configuración del equipo y el chat](backend/README.md#equipo-y-conversaciones). Las llamadas y el envío de ubicación por WhatsApp o SMS se confirman en la aplicación externa.
@@ -38,7 +38,7 @@ El foro compartido usa la misma `API_COMUNITARIA_URL`. La sección [Foro y revis
 
 ### Configuración del equipo
 
-El repositorio incluye el código, las migraciones 002 a 007 y `backend/.env.example`. Si solo compilas Android, necesitas el archivo `app/google-services.json` del proyecto Firebase para FCM y `API_COMUNITARIA_URL` para conectar con la API. Pon la URL en `willaricuy.local.properties` y recompila. Para la demostración en Render se necesita también `DEMO_ACCESS_KEY` en el mismo archivo privado al compilar la variante `debug`. No compartas la clave ni el APK fuera del equipo de prueba.
+El repositorio incluye el código, las migraciones 002 a 008 y `backend/.env.example`. Si solo compilas Android, necesitas el archivo `app/google-services.json` del proyecto Firebase para FCM y `API_COMUNITARIA_URL` para conectar con la API. Pon la URL en `willaricuy.local.properties` y recompila. Para la demostración en Render se necesita también `DEMO_ACCESS_KEY` en el mismo archivo privado al compilar la variante `debug`. No compartas la clave ni el APK fuera del equipo de prueba.
 
 Si cada integrante firma su APK con la clave de depuración de su equipo, registra cada SHA-1 en la misma app Android de Firebase para la verificación con Google. Usa `.\\gradlew.bat :app:signingReport` para obtenerla. Descarga nuevamente `google-services.json` después de agregar la huella. Para las pruebas con FCM usa un teléfono con Google Play Services o un emulador con una imagen de Google Play.
 
@@ -58,7 +58,7 @@ Git ignora `google-services.json`, `willaricuy.local.properties`, `local.propert
    & $adb -d install -r app/build/outputs/apk/debug/app-debug.apk
    ```
 
-4. Abre Willaricuy y prueba el acceso de Perfil, la bandeja y el mapa. Para probar FCM usa dos instalaciones en un entorno aislado, por ejemplo un teléfono receptor y un emulador emisor. En el receptor, marca alertas en **Perfil → Notificaciones**, abre **Recepción cercana** y activa la participación durante 15 minutos con una cuenta de Google que coincida con su correo en Willaricuy. Permite el GPS preciso y las notificaciones. Simula en el emulador una ubicación a menos de 1 km del receptor y comprueba los avisos en primer y segundo plano. Comprueba que el receptor pueda aceptar y ver la zona aproximada en el mapa. Cancela la alerta al terminar. Si la participación vence, vuelve a activarla.
+4. Abre Willaricuy y prueba el acceso de Perfil, la bandeja y el mapa. Para probar FCM usa dos instalaciones en un entorno aislado, por ejemplo un teléfono receptor y un emulador emisor. En el receptor, marca alertas en **Perfil → Notificaciones**, abre **Recepción cercana** y activa la participación durante 15 minutos con una cuenta de Google que coincida con su correo en Willaricuy. Permite el GPS preciso y las notificaciones. Simula en el emulador una ubicación a menos de 1 km del receptor y comprueba los avisos en primer y segundo plano. En ambos dispositivos instala la versión 1.3. Confirma **Aceptar y compartir** y comprueba los puntos en ambos mapas. Revisa la hora de la última actualización. Para actualizar los puntos mantén abiertas la pantalla de alerta del emisor y el mapa del receptor. Al retirar el permiso comprueba que desaparecen los puntos precisos. Cancela la alerta al terminar. Si la participación vence, vuelve a activarla.
 
 La conexión por USB necesita que la API de ese equipo siga activa. Para usar la app desde teléfonos sin USB ni acceso al equipo de desarrollo, compílala con la URL HTTPS de un backend accesible para el equipo.
 

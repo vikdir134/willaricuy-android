@@ -25,7 +25,7 @@ class RepositorioAlertasComunitarias private constructor(private val contexto: C
     }
 
     fun emitir(posicion: PosicionUbicacion, idSolicitud: String): AlertaComunitaria {
-        val cuerpo = coordenadas(posicion).put("id", idSolicitud)
+        val cuerpo = coordenadas(posicion).put("id", idSolicitud).put("encuentro", true)
         val token = instalacion.token()
         val respuesta = api.post(ALERTAS, cuerpo, token)
         // Solo el invitado vencido recibe 410. Una revocación o suspensión conserva el bloqueo.
@@ -46,8 +46,9 @@ class RepositorioAlertasComunitarias private constructor(private val contexto: C
     fun detalle(id: String): AlertaComunitaria =
         consultarAlerta { api.get(rutaAlerta(id), it) }
 
-    fun responder(id: String, aceptar: Boolean): AlertaComunitaria {
+    fun responder(id: String, aceptar: Boolean, punto: PosicionUbicacion? = null): AlertaComunitaria {
         val cuerpo = JSONObject().put("respuesta", if (aceptar) "ACEPTADA" else "RECHAZADA")
+        if (aceptar && punto != null) cuerpo.put("punto", coordenadas(punto))
         val respuesta = api.put("${rutaAlerta(id)}/respuesta", cuerpo, instalacion.token())
         return leerAlerta(validar(respuesta).objeto())
     }
@@ -115,11 +116,14 @@ class RepositorioAlertasComunitarias private constructor(private val contexto: C
         respuesta = if (alerta.isNull("respuesta")) null else alerta.getString("respuesta"),
         destinatarios = if (alerta.isNull("destinatarios")) null else alerta.getInt("destinatarios"),
         aceptadas = if (alerta.isNull("aceptadas")) null else alerta.getInt("aceptadas"),
+        encuentro = alerta.optBoolean("encuentro"),
+        gpsMutuo = alerta.optBoolean("gpsMutuo"),
+        actualizadaEn = alerta.optString("actualizadaEn"),
         comparteZona = alerta.optBoolean("comparteZona"),
         ayudantes = alerta.optJSONArray("ayudantes")?.let { zonas ->
             List(zonas.length()) {
                 val zona = zonas.getJSONObject(it)
-                ZonaAyuda(zona.getDouble("latitud"), zona.getDouble("longitud"))
+                ZonaAyuda(zona.getDouble("latitud"), zona.getDouble("longitud"), zona.optString("actualizadaEn"))
             }
         }.orEmpty()
     )

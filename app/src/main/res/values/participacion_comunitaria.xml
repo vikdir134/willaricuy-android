@@ -5,7 +5,7 @@
     <string name="comunidad_verificar">Verificar con Google</string>
     <string name="comunidad_error_google">Verificación incompleta. Elige la cuenta de Google con el correo de tu perfil.</string>
     <string name="comunidad_participacion_subtitulo">Recibir alertas cercanas</string>
-    <string name="comunidad_participacion_explicacion">Para recibir avisos a 1 km, verifica en Google el correo de tu perfil y permite las notificaciones y la ubicación precisa. Tu zona aproximada se usa durante 15 minutos. Puedes renovar o detener la recepción. Acepta una solicitud para ver su zona.</string>
+    <string name="comunidad_participacion_explicacion">Para recibir avisos a 1 km, verifica en Google el correo de tu perfil y permite las notificaciones y la ubicación precisa. Tu zona aproximada se usa durante 15 minutos. Puedes renovar o detener la recepción. Si aceptas ayudar y compartir tu GPS, ambos podrán ver sus ubicaciones durante la alerta.</string>
     <string name="comunidad_participacion_activa">Recepción activa · %1$d min restantes. Mantén la ubicación actualizada si te desplazas.</string>
     <string name="comunidad_participacion_inactiva">Tu disponibilidad está desactivada.</string>
     <string name="comunidad_activar_participacion">Recibir alertas por 15 minutos</string>
@@ -22,8 +22,8 @@
     <string name="comunidad_ubicacion_no_disponible">Se necesita una ubicación reciente con un margen de hasta 100 m. Revisa el GPS y vuelve a intentarlo.</string>
     <string name="comunidad_buscando_ubicacion">Buscando una ubicación reciente…</string>
     <string name="comunidad_confirmar_envio">Enviar alerta comunitaria</string>
-    <string name="comunidad_confirmar_envio_mensaje">El servidor usará tu ubicación precisa para buscar personas a 1 km. Solo quienes acepten ayudar verán tu zona aproximada. El mapa consulta tu zona en OpenStreetMap. La alerta dura hasta una hora y puedes cancelarla antes.</string>
+    <string name="comunidad_confirmar_envio_mensaje">Se buscarán personas a 1 km. Solo quienes acepten ayudar y compartir su GPS contigo verán tu punto GPS. Se actualizará con la alerta abierta. Al salir se conserva la última posición. Puedes cancelar en cualquier momento. Dura hasta una hora. El mapa consulta la zona en OpenStreetMap.</string>
     <string name="comunidad_emitiendo">Enviando alerta…</string>
-    <string name="comunidad_sin_token">No se obtuvo el registro de Firebase. Revisa internet y los Servicios de Google Play y vuelve a intentarlo.</string>
+    <string name="comunidad_sin_token">Firebase no completó el registro tras varios intentos. Comprueba los Servicios de Google Play o prueba con otra red.</string>
     <string name="comunidad_avisos_ajustes">Habilita las alertas en Perfil y en los ajustes de notificaciones de Android.</string>
 </resources>

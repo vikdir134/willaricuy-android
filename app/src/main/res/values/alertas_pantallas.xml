@@ -47,4 +47,6 @@
     <string name="mapa_emergencia_sin_app">No hay una aplicación disponible para abrir el mapa.</string>
     <string name="mapa_emergencia_atribucion">© Colaboradores de OpenStreetMap</string>
     <string name="mapa_emergencia_ver">Ver mapa</string>
+    <string name="gps_retirar">Dejar de compartir mi GPS</string>
+    <string name="gps_reanudar">Compartir mi GPS</string>
 </resources>

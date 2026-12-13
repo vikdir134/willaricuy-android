@@ -45,8 +45,8 @@ android {
         applicationId "com.example.willaricuy"
         minSdk 21
         targetSdk 33
-        versionCode 3
-        versionName "1.2"
+        versionCode 4
+        versionName "1.3"
         // URL base HTTPS del backend (vacía = modo simulado local). Nunca credenciales de BD.
         buildConfigField "String", "API_BASE_URL", "\"\""
         buildConfigField 'String', 'API_COMUNITARIA_URL', groovy.json.JsonOutput.toJson(apiComunitaria)

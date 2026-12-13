@@ -10,13 +10,17 @@ data class AlertaComunitaria(
     val respuesta: String?,
     val destinatarios: Int?,
     val aceptadas: Int?,
+    val encuentro: Boolean = false,
+    val gpsMutuo: Boolean = false,
+    val actualizadaEn: String = "",
     val comparteZona: Boolean = false,
     val ayudantes: List<ZonaAyuda> = emptyList()
 )
 
 data class ZonaAyuda(
     val latitud: Double,
-    val longitud: Double
+    val longitud: Double,
+    val actualizadaEn: String = ""
 )
 
 object ExtrasAlerta {

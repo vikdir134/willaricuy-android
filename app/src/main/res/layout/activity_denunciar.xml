@@ -130,17 +130,6 @@
                 android:backgroundTint="@null"
                 android:text="@string/btn_chat_orientacion"
                 android:textColor="@color/turquesa_oscuro"/>
-            <!-- Botón "Cancelar" -->
-            <Button
-                android:id="@+id/botonCancelarDenuncia"
-                style="@style/BotonWillaricuy"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:background="@drawable/boton_borde_turquesa"
-                android:backgroundTint="@null"
-                android:text="@string/cancelar"
-                android:textColor="@color/turquesa_oscuro"
-                android:textSize="15sp" />
 
         </LinearLayout>
         </ScrollView>

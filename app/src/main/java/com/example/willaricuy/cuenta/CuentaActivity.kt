@@ -76,7 +76,7 @@ class CuentaActivity : AppCompatActivity() {
         val respaldo = findViewById<CheckBox>(R.id.cuentaRespaldo).isChecked
         if (modo != LOGIN && alias.length !in 2..40) { mensaje("El alias debe tener entre 2 y 40 caracteres."); return }
         if (modo != PERFIL && (!android.util.Patterns.EMAIL_ADDRESS.matcher(correo).matches() || clave.length !in 10..128)) {
-            mensaje("Revisa el correo y usa una contraseña de 10 a 128 caracteres."); return
+            mensaje("Revisa el correo y usa una contraseña de al menos 10 caracteres."); return
         }
         if (modo == REGISTRO && clave != texto(R.id.cuentaConfirmar)) { mensaje("Las contraseñas no coinciden."); return }
         ocupado = true

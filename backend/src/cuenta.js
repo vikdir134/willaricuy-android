@@ -52,7 +52,7 @@ export async function manejarCuenta(solicitud, respuesta, ruta, metodo, leerJson
         limitar(solicitud.socket.remoteAddress);
         const datos = await leerJson(solicitud);
         const correo = correoNormalizado(datos.correo);
-        if (!correo || !claveValida(datos.clave)) throw new ErrorApi(400, 'Revisa el correo y la contraseña (10 a 128 caracteres).');
+        if (!correo || !claveValida(datos.clave)) throw new ErrorApi(400, 'Revisa el correo y usa una contraseña de al menos 10 caracteres.');
         if (ruta.endsWith('/registro')) {
             if (!aliasValido(datos.alias) || typeof datos.respaldoContactos !== 'boolean') throw new ErrorApi(400, 'Revisa el alias y el consentimiento de respaldo.');
             const claveHash = await conDerivacion(() => hashClave(datos.clave));

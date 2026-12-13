@@ -227,8 +227,8 @@ abstract class PantallaAlertasActivity : AppCompatActivity() {
         boton.setOnClickListener { accion() }
     }
 
-    protected fun abrirMapa(id: String) {
-        startActivity(Intent(this, MapaEmergenciaActivity::class.java).putExtra(ExtrasAlerta.ID, id))
+    protected fun abrirMapa(id: String, actualizarGps: Boolean = false) {
+        startActivity(Intent(this, MapaEmergenciaActivity::class.java).putExtra(ExtrasAlerta.ID, id).putExtra("actualizarGps", actualizarGps))
     }
 
     private fun mostrarMensaje(recurso: Int) {
@@ -265,6 +265,6 @@ abstract class PantallaAlertasActivity : AppCompatActivity() {
     }
 
     private companion object {
-        const val INTERVALO_REVISAR = 20_000L
+        const val INTERVALO_REVISAR = 5_000L
     }
 }

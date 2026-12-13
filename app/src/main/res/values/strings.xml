@@ -21,8 +21,6 @@
     <string name="contactos">Contactos de emergencia</string>
     <string name="privacidad">Privacidad</string>
     <string name="notificaciones">Notificaciones</string>
-    <string name="idioma">Idioma</string>
-    <string name="idioma_elegido">Idioma · %1$s</string>
     <string name="quick_escape">Quick Escape</string>
     <string name="acerca">Acerca de Willaricuy</string>
     <string name="centro_ayuda">Centro de ayuda</string>
@@ -43,11 +41,6 @@
         <item>Alertas de emergencia</item>
         <item>Actividad del foro</item>
         <item>Recordatorios de bienestar</item>
-    </string-array>
-    <string-array name="opciones_idioma">
-        <item>Español</item>
-        <item>Quechua</item>
-        <item>English</item>
     </string-array>
     <string name="emoji_emergencia">🚨</string>
     <string name="emoji_comunidad">🫂</string>

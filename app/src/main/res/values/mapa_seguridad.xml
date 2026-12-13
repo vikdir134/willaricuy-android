@@ -15,7 +15,7 @@
     <string name="mapa_conteo">%1$s\n%2$s</string>
     <string name="mapa_iniciar">Actualizar ubicación en vivo</string>
     <string name="mapa_detener">Pausar actualización en vivo</string>
-    <string name="mapa_detalle_vivo">Mientras tengas esta pantalla abierta, se actualizará tu ubicación cada 20 segundos. Quienes aceptaron solo verán tu zona aproximada. Al salir quedará la última posición hasta que termine la alerta.</string>
+    <string name="mapa_detalle_vivo">Mientras tengas esta pantalla abierta, se actualizará tu ubicación cada 20 segundos. Quienes acepten compartir su GPS en una alerta con GPS mutuo podrán ver tu punto. En las alertas anteriores se verá la zona aproximada. Al salir quedará la última posición hasta que termine la alerta.</string>
     <string name="mapa_actualizacion_error">No se pudo actualizar el GPS. Se conserva la última posición.</string>
     <string name="aviso_interno">Solicitud de ayuda cercana · Ver</string>
     <string name="aviso_cerrar">Descartar aviso</string>

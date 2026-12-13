@@ -37,25 +37,18 @@
                     android:layout_height="wrap_content"
                     android:visibility="gone" />
 
-                <ImageView
-                    android:id="@+id/imagenMapaEmergencia"
+                <com.example.willaricuy.alertas.PanelSeguridad
+                    android:id="@+id/mapaSeguridad"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/emg_espacio_medio"
-                    android:adjustViewBounds="true"
-                    android:background="@drawable/fondo_fila"
-                    android:clipToOutline="true"
-                    android:scaleType="fitCenter"
                     android:visibility="gone" />
 
-                <TextView
-                    android:id="@+id/atribucionMapaEmergencia"
-                    style="@style/TextoCuerpoChico"
+                <Button
+                    android:id="@+id/botonRetirarGps"
+                    style="@style/BotonWillaricuy"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="end|center_vertical"
-                    android:minHeight="48dp"
-                    android:text="@string/mapa_emergencia_atribucion"
+                    android:text="@string/gps_retirar"
                     android:textColor="@color/turquesa_oscuro"
                     android:visibility="gone" />
 

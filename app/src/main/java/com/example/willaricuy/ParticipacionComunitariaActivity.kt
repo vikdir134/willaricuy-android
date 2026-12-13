@@ -43,6 +43,8 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
     private lateinit var ubicacion: UbicacionComunitaria
     private var buscandoUbicacion = false
     private var enviando = false
+    private var registrando = false
+    private var intento = 0
     private var verificacion: CancellationSignal? = null
     private val reloj = Handler(Looper.getMainLooper())
     private val alVencerParticipacion = Runnable { actualizarPantalla() }
@@ -82,7 +84,7 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         actualizarPantalla()
-        if (instalacion.participacionVigente() && !enviando && !buscandoUbicacion) consultarEstado()
+        if (instalacion.participacionVigente() && !enviando && !registrando && !buscandoUbicacion) consultarEstado()
     }
 
     private fun confirmarActivacion() {
@@ -196,25 +198,38 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
     }
 
     private fun activar() {
-        buscandoUbicacion = true
+        if (registrando || buscandoUbicacion || enviando) return
+        val actual = ++intento
+        registrando = true
         actualizarPantalla()
-        ubicacion.obtener { posicion ->
-            buscandoUbicacion = false
-            if (posicion == null) {
-                actualizarPantalla()
-                mostrarMensaje(R.string.comunidad_ubicacion_no_disponible)
-            } else {
-                enviando = true
-                actualizarPantalla()
-                NotificacionesComunitarias.obtenerToken(this) { token ->
-                    enviando = false
-                    if (isFinishing || isDestroyed) return@obtenerToken
-                    actualizarPantalla()
-                    if (!quickEscape.estaVisible() && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-                        if (token.isNullOrBlank()) mostrarMensaje(R.string.comunidad_sin_token)
-                        else cambiarParticipacion(posicion, token)
-                    }
+        NotificacionesComunitarias.obtenerToken(this) { token ->
+            if (actual != intento || isFinishing || isDestroyed) return@obtenerToken
+            registrando = false
+            actualizarPantalla()
+            if (quickEscape.estaVisible() || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return@obtenerToken
+            if (token.isNullOrBlank()) {
+                val disponible = com.google.android.gms.common.GoogleApiAvailabilityLight.getInstance()
+                    .isGooglePlayServicesAvailable(this) == com.google.android.gms.common.ConnectionResult.SUCCESS
+                val mensaje = when {
+                    !NotificacionesComunitarias.permitidas(this) -> getString(R.string.comunidad_avisos_ajustes)
+                    !disponible -> "Instala o actualiza los Servicios de Google Play para recibir avisos."
+                    else -> getString(R.string.comunidad_sin_token)
                 }
+                AlertDialog.Builder(this).setTitle("Recepción sin activar").setMessage(mensaje)
+                    .setNegativeButton(R.string.cancelar, null)
+                    .setPositiveButton("Reintentar") { _, _ -> pedirPermisoAvisos() }.show()
+                return@obtenerToken
+            }
+            // El GPS se obtiene al final para que no caduque mientras se registra Firebase.
+            buscandoUbicacion = true
+            actualizarPantalla()
+            ubicacion.obtener { posicion ->
+                if (actual != intento || isFinishing || isDestroyed) return@obtener
+                buscandoUbicacion = false
+                actualizarPantalla()
+                if (quickEscape.estaVisible()) return@obtener
+                if (posicion == null) mostrarMensaje(R.string.comunidad_ubicacion_no_disponible)
+                else cambiarParticipacion(posicion, token)
             }
         }
     }
@@ -258,8 +273,9 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
             reloj.postDelayed(alVencerParticipacion, minOf(restante, 30_000L))
         }
 
-        val ocupado = buscandoUbicacion || enviando
+        val ocupado = buscandoUbicacion || enviando || registrando
         findViewById<TextView>(R.id.textoEstadoParticipacion).text = when {
+            registrando -> "Conectando con Firebase… Puede demorar hasta 70 segundos."
             buscandoUbicacion -> getString(R.string.comunidad_buscando_ubicacion)
             enviando -> getString(R.string.comunidad_guardando_participacion)
             vigente && !NotificacionesComunitarias.permitidas(this) -> getString(R.string.comunidad_avisos_no_disponibles)
@@ -283,6 +299,8 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
     private fun mostrarMensaje(recurso: Int) = Toast.makeText(this, recurso, Toast.LENGTH_LONG).show()
 
     private fun cancelarBusqueda() {
+        intento++
+        registrando = false
         ubicacion.cancelar()
         buscandoUbicacion = false
         actualizarPantalla()
@@ -291,7 +309,7 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
         reloj.removeCallbacks(alVencerParticipacion)
-        if (buscandoUbicacion) cancelarBusqueda()
+        if (buscandoUbicacion || registrando) cancelarBusqueda()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

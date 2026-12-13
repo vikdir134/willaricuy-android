@@ -36,18 +36,33 @@ internal object NotificacionesComunitarias {
             alTerminar(null)
             return
         }
-        val solicitud = runCatching { FirebaseMessaging.getInstance().token }.getOrNull()
-            ?: return alTerminar(null)
         val reloj = android.os.Handler(android.os.Looper.getMainLooper())
         var terminado = false
-        val vencer = Runnable { terminado = true; alTerminar(null) }
-        reloj.postDelayed(vencer, 25000)
-        solicitud.addOnCompleteListener { resultado ->
-            if (!terminado) {
-                reloj.removeCallbacks(vencer)
-                alTerminar(if (resultado.isSuccessful && permitidas(aplicacion)) resultado.result else null)
+        fun terminar(valor: String?) {
+            if (terminado) return
+            terminado = true
+            reloj.removeCallbacksAndMessages(null)
+            alTerminar(valor)
+        }
+        // Una instalación nueva puede seguir registrándose después de 25 segundos.
+        // Reintentar errores transitorios sin invalidar el token ni duplicar la activación.
+        fun intentar(numero: Int) {
+            if (terminado || !permitidas(aplicacion)) return terminar(null)
+            val solicitud = runCatching { FirebaseMessaging.getInstance().token }.getOrNull()
+                ?: return terminar(null)
+            solicitud.addOnCompleteListener { resultado ->
+                if (terminado) return@addOnCompleteListener
+                val token = if (resultado.isSuccessful) resultado.result else null
+                when {
+                    !permitidas(aplicacion) -> terminar(null)
+                    !token.isNullOrBlank() -> terminar(token)
+                    numero < 2 -> reloj.postDelayed({ intentar(numero + 1) }, 2500L * (numero + 1))
+                    else -> terminar(null)
+                }
             }
         }
+        reloj.postDelayed({ terminar(null) }, 70000L)
+        intentar(0)
     }
 
     fun sincronizarPermiso(contexto: Context) {

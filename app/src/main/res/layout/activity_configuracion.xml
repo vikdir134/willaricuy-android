@@ -39,10 +39,6 @@
                     <ImageView android:layout_width="44dp" android:layout_height="44dp" android:padding="11dp" android:background="@drawable/fondo_icono" android:src="@drawable/ic_notificaciones" android:importantForAccessibility="no"/>
                     <TextView android:id="@+id/textoNotificaciones" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="14dp" android:fontFamily="@font/inter_bold" android:textColor="@color/texto" android:textSize="14sp" android:text="@string/notificaciones"/>
                 </LinearLayout>
-                <LinearLayout android:id="@+id/filaIdioma" style="@style/FilaConfiguracion">
-                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:padding="11dp" android:background="@drawable/fondo_icono" android:src="@drawable/ic_idioma" android:importantForAccessibility="no"/>
-                    <TextView android:id="@+id/textoIdioma" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="14dp" android:fontFamily="@font/inter_bold" android:textColor="@color/texto" android:textSize="14sp" android:text="@string/idioma"/>
-                </LinearLayout>
                 <LinearLayout android:id="@+id/filaQuickEscape" style="@style/FilaConfiguracion">
                     <ImageView android:layout_width="44dp" android:layout_height="44dp" android:padding="11dp" android:background="@drawable/fondo_icono" android:src="@drawable/ic_escudo" android:importantForAccessibility="no"/>
                     <TextView android:id="@+id/textoQuickEscape" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="14dp" android:fontFamily="@font/inter_bold" android:textColor="@color/texto" android:textSize="14sp" android:text="@string/quick_escape"/>

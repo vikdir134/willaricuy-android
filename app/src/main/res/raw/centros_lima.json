@@ -1,0 +1,1176 @@
+{
+ "fuente": "© Colaboradores de OpenStreetMap, ODbL 1.0, https://www.openstreetmap.org/copyright",
+ "fecha": "2026-12-13T21:50:43Z",
+ "centros": [
+  [
+   -12.0298427,
+   -77.0896429,
+   "hospital",
+   "Hospital de la Solidaridad"
+  ],
+  [
+   -12.0599094,
+   -77.0028465,
+   "police",
+   "Comisaría PNP San Pedro"
+  ],
+  [
+   -12.3370718,
+   -76.824492,
+   "police",
+   "Comisaría PNP Punta Hermosa"
+  ],
+  [
+   -12.0511519,
+   -77.0235552,
+   "police",
+   "Comisaría PNP San Andrés"
+  ],
+  [
+   -12.0439324,
+   -77.1046701,
+   "police",
+   "Comisaría de Dulanto"
+  ],
+  [
+   -12.3997156,
+   -76.7730033,
+   "police",
+   "Comisaría Santa María del Mar"
+  ],
+  [
+   -12.0144401,
+   -77.0965055,
+   "police",
+   "Comisaría J. Ingunza V."
+  ],
+  [
+   -11.8307931,
+   -77.1219903,
+   "police",
+   "Comisaria Villa la Reyes"
+  ],
+  [
+   -12.0102215,
+   -77.0333708,
+   "police",
+   "Comisaría Flor de Amancaes"
+  ],
+  [
+   -12.013052,
+   -76.9967578,
+   "police",
+   "Auxilio Policial Rapido azcarruz alto. Comisaría Zarate"
+  ],
+  [
+   -12.0367972,
+   -77.0755569,
+   "police",
+   "Comisaría Mirones Bajo"
+  ],
+  [
+   -12.2077457,
+   -76.906522,
+   "police",
+   "Comisaría de Jose Galvez"
+  ],
+  [
+   -11.9585671,
+   -76.990319,
+   "hospital",
+   "SISOL Salud Centro Médico Trabajadores Hospital del Niño"
+  ],
+  [
+   -12.1694379,
+   -76.9287312,
+   "police",
+   "Comisaría Nueva Esperanza"
+  ],
+  [
+   -12.2736549,
+   -76.8692608,
+   "police",
+   "Comisaría PNP Lurín"
+  ],
+  [
+   -12.104502,
+   -77.0571457,
+   "police",
+   "Comisaría PNP Orrantía del Mar"
+  ],
+  [
+   -12.2276147,
+   -76.8584401,
+   "police",
+   "Comisaría PNP Pachacámac"
+  ],
+  [
+   -12.0629304,
+   -77.0259361,
+   "police",
+   "Comisaría PNP La Victoria"
+  ],
+  [
+   -12.2194759,
+   -76.9180365,
+   "police",
+   "Comisaría Nuevo Progreso"
+  ],
+  [
+   -12.0122811,
+   -76.8272907,
+   "police",
+   "Comisaría Huaycám"
+  ],
+  [
+   -12.078364,
+   -77.0398924,
+   "hospital",
+   "Hospital Nacional Edgardo Rebagliati Martins"
+  ],
+  [
+   -12.0972266,
+   -77.0655498,
+   "hospital",
+   "Hospital Víctor Larco Herrera"
+  ],
+  [
+   -12.0595788,
+   -77.022335,
+   "hospital",
+   "Hospital Nacional Guillermo Almenara Irigoyen"
+  ],
+  [
+   -12.039231,
+   -77.0873037,
+   "police",
+   "Comisaría de Carmen de la Legua - Reynoso"
+  ],
+  [
+   -12.0723555,
+   -77.0610282,
+   "hospital",
+   "Hospital Santa Rosa"
+  ],
+  [
+   -11.9141196,
+   -77.0376892,
+   "hospital",
+   "Hospital Nacional Sergio E. Bernales"
+  ],
+  [
+   -11.9431649,
+   -77.0572333,
+   "hospital",
+   "Hospital Marino Molina Scippa"
+  ],
+  [
+   -11.9840743,
+   -77.0151118,
+   "police",
+   "Comisaría PNP Santa Elizabeth"
+  ],
+  [
+   -11.9685031,
+   -76.9956352,
+   "hospital",
+   "Hospital EsSalud Diaz Ufano"
+  ],
+  [
+   -12.0618216,
+   -76.9455002,
+   "hospital",
+   "Hospital Carlos Alcántara Butterfield"
+  ],
+  [
+   -11.9754524,
+   -76.995964,
+   "police",
+   "Comisaría PNP Canto Rey"
+  ],
+  [
+   -11.9522494,
+   -76.9916795,
+   "police",
+   "Comisaría PNP Bayovar"
+  ],
+  [
+   -12.0558833,
+   -77.0154142,
+   "hospital",
+   "Hospital Nacional Dos de Mayo"
+  ],
+  [
+   -12.2115835,
+   -76.9318382,
+   "hospital",
+   "Hospital Uldarico Roca Fernández"
+  ],
+  [
+   -12.042609,
+   -77.098662,
+   "hospital",
+   "Hospital San José del Callao"
+  ],
+  [
+   -12.1610982,
+   -76.9582593,
+   "hospital",
+   "Hospital María Auxiliadora"
+  ],
+  [
+   -12.1055507,
+   -76.9989349,
+   "police",
+   "Comisaría PNP San Borja"
+  ],
+  [
+   -12.0495517,
+   -77.0446197,
+   "hospital",
+   "Hospital Nacional Arzobispo Loayza"
+  ],
+  [
+   -12.0862779,
+   -77.0612312,
+   "hospital",
+   "Hospital Central Militar Coronel Luis Arias Schreiber"
+  ],
+  [
+   -11.8624589,
+   -77.0793473,
+   "hospital",
+   "Hospital Carlos Ianfranco La Hoz de Puente Piedra"
+  ],
+  [
+   -12.0269295,
+   -77.0012924,
+   "police",
+   "Comisaría PNP Zárate"
+  ],
+  [
+   -12.1441317,
+   -77.0058183,
+   "hospital",
+   "Hospital Municipal de Surco"
+  ],
+  [
+   -11.9662322,
+   -77.003619,
+   "hospital",
+   "Hospital de San Juan de Lurigancho"
+  ],
+  [
+   -12.0849729,
+   -77.0599318,
+   "hospital",
+   "Hospital Nacional PNP Luis N. Saenz"
+  ],
+  [
+   -12.0683954,
+   -77.15788,
+   "police",
+   "Comisaría la Punta"
+  ],
+  [
+   -12.0601307,
+   -77.0725276,
+   "police",
+   "Comisaría PNP Palomino"
+  ],
+  [
+   -12.0255364,
+   -77.0557893,
+   "police",
+   "Comisaría PNP San Martín de Porres"
+  ],
+  [
+   -12.0166092,
+   -76.8841868,
+   "police",
+   "Comisaría PNP Santa Clara"
+  ],
+  [
+   -12.0218565,
+   -77.0553445,
+   "hospital",
+   "Hospital Nacional Cayetano Heredia"
+  ],
+  [
+   -12.2126584,
+   -76.9384053,
+   "police",
+   "Comisaría PNP de la Familia Villa El Salvador"
+  ],
+  [
+   -11.7758857,
+   -77.1693767,
+   "police",
+   "Comisaría PNP Ancón"
+  ],
+  [
+   -12.0261584,
+   -76.9195064,
+   "police",
+   "Comisaría PNP Vitarte"
+  ],
+  [
+   -12.075666,
+   -76.9887815,
+   "police",
+   "Comisaría PNP Salamanca"
+  ],
+  [
+   -12.1463261,
+   -77.022564,
+   "police",
+   "Comisaría PNP Barranco"
+  ],
+  [
+   -12.067027,
+   -77.0531094,
+   "police",
+   "Comisaría PNP Breña"
+  ],
+  [
+   -11.854029,
+   -77.0377958,
+   "police",
+   "Comisaría PNP Carabayllo"
+  ],
+  [
+   -11.8746366,
+   -77.0157893,
+   "police",
+   "Comisaría PNP El Progreso"
+  ],
+  [
+   -11.9017948,
+   -77.0323367,
+   "police",
+   "Comisaría PNP Santa Isabel"
+  ],
+  [
+   -12.1157391,
+   -76.8128615,
+   "police",
+   "Comisaría de Cieneguilla"
+  ],
+  [
+   -11.9129766,
+   -77.0103792,
+   "police",
+   "Comisaría PNP de la familia Comas Collique"
+  ],
+  [
+   -11.9444057,
+   -77.0662845,
+   "police",
+   "Comisaría PNP Santa Luzmila"
+  ],
+  [
+   -11.9552324,
+   -77.0525662,
+   "police",
+   "Comisaría PNP Túpac Amaru"
+  ],
+  [
+   -11.9349512,
+   -77.0458428,
+   "police",
+   "Comisaría PNP La Pascana"
+  ],
+  [
+   -11.9130804,
+   -77.0161997,
+   "police",
+   "Comisaría PNP Comas Collique"
+  ],
+  [
+   -11.9474565,
+   -77.0599981,
+   "police",
+   "Comisaría PNP Universitaria"
+  ],
+  [
+   -11.976986,
+   -76.7653791,
+   "police",
+   "Comisaría PNP Chaclacayo"
+  ],
+  [
+   -12.1907049,
+   -76.9576565,
+   "police",
+   "Comisaría PNP Laderas de Villa"
+  ],
+  [
+   -12.1857271,
+   -77.0080373,
+   "police",
+   "Comisaría PNP Villa Chorrillos"
+  ],
+  [
+   -12.1703823,
+   -77.0234004,
+   "police",
+   "Comisaría PNP Chorrillos"
+  ],
+  [
+   -12.1920177,
+   -76.9799462,
+   "police",
+   "Comisaría PNP Chorrillos Mateo Pumacahua"
+  ],
+  [
+   -12.1940127,
+   -77.0205957,
+   "police",
+   "Comisaría PNP San Genaro"
+  ],
+  [
+   -12.0414494,
+   -76.9888105,
+   "police",
+   "Comisaría PNP Villa Hermosa"
+  ],
+  [
+   -12.0494792,
+   -76.9976401,
+   "police",
+   "Comisaría PNP El Agustino"
+  ],
+  [
+   -12.0567565,
+   -77.0078901,
+   "police",
+   "Comisaría PNP San Cayetano"
+  ],
+  [
+   -12.0644224,
+   -77.0076753,
+   "police",
+   "Comisaría PNP San Cosme"
+  ],
+  [
+   -11.9918951,
+   -77.0508361,
+   "police",
+   "Comisaría PNP de la familia Independencia"
+  ],
+  [
+   -11.9718337,
+   -77.04391,
+   "police",
+   "Comisaría PNP Payet"
+  ],
+  [
+   -11.9806456,
+   -77.0489204,
+   "police",
+   "Comisaría PNP Tahuantinsuyo"
+  ],
+  [
+   -11.9962082,
+   -77.0546472,
+   "police",
+   "Comisaría PNP Independencia"
+  ],
+  [
+   -12.0136937,
+   -77.0491887,
+   "police",
+   "Comisaría PNP La Unificada"
+  ],
+  [
+   -12.0709279,
+   -77.0475797,
+   "police",
+   "Comisaría PNP Jesús María"
+  ],
+  [
+   -12.0724207,
+   -76.955145,
+   "police",
+   "Comisaría PNP Santa Felicia"
+  ],
+  [
+   -12.0773365,
+   -76.9165797,
+   "police",
+   "Comisaría PNP La Molina"
+  ],
+  [
+   -12.0714149,
+   -77.0099445,
+   "police",
+   "Comisaría PNP La Victoria Apolo"
+  ],
+  [
+   -12.0578249,
+   -77.0342059,
+   "police",
+   "Comisaría PNP de la familia Bertha Gonzales Posada Eyzaguirre"
+  ],
+  [
+   -12.0512226,
+   -77.0674651,
+   "police",
+   "Comisaría PNP Mirones Alto"
+  ],
+  [
+   -12.0580557,
+   -77.0341333,
+   "police",
+   "Comisaría PNP Cotabambas"
+  ],
+  [
+   -12.0688523,
+   -77.0352972,
+   "police",
+   "Comisaría PNP Petit Thouars"
+  ],
+  [
+   -12.0513857,
+   -77.0819589,
+   "police",
+   "Comisaría PNP Unidad Vecinal Nº 3"
+  ],
+  [
+   -12.0383551,
+   -77.0532014,
+   "police",
+   "Comisaría PNP Conde de la Vega"
+  ],
+  [
+   -12.0413644,
+   -77.0392485,
+   "police",
+   "Comisaría Monserrate"
+  ],
+  [
+   -12.0567652,
+   -77.0410719,
+   "police",
+   "Comisaría PNP Alfonso Ugarte"
+  ],
+  [
+   -12.0833274,
+   -77.0271535,
+   "police",
+   "Comisaría PNP Lince"
+  ],
+  [
+   -11.970573,
+   -77.078039,
+   "police",
+   "Comisaría PNP Laura Caller Iberico"
+  ],
+  [
+   -11.9346387,
+   -77.0778376,
+   "police",
+   "Comisaría PNP Los Olivos Pro"
+  ],
+  [
+   -12.0148434,
+   -76.9374069,
+   "police",
+   "Comisaría PNP Lurigancho - Huachipa"
+  ],
+  [
+   -12.0878315,
+   -77.0731811,
+   "police",
+   "Comisaría PNP Magdalena"
+  ],
+  [
+   -12.1149034,
+   -77.0108825,
+   "police",
+   "Comisaría PNP San Antonio de Miraflores"
+  ],
+  [
+   -12.1147749,
+   -77.0279365,
+   "police",
+   "Comisaría PNP Miraflores"
+  ],
+  [
+   -12.1161847,
+   -76.869781,
+   "police",
+   "Comisaría PNP Manchay"
+  ],
+  [
+   -12.0770404,
+   -77.0654186,
+   "police",
+   "Comisaría PNP Pueblo Libre"
+  ],
+  [
+   -11.8278696,
+   -77.1177263,
+   "police",
+   "Comisaría PNP Zapallal"
+  ],
+  [
+   -11.8661978,
+   -77.0778079,
+   "police",
+   "Comisaría PNP Puente Piedra"
+  ],
+  [
+   -11.9361093,
+   -77.0941738,
+   "police",
+   "Comisaría PNP La Ensenada"
+  ],
+  [
+   -12.3641449,
+   -76.7957121,
+   "police",
+   "Comisaría PNP Punta Negra"
+  ],
+  [
+   -12.0397065,
+   -77.0177567,
+   "police",
+   "Comisaría PNP Piedra Liza"
+  ],
+  [
+   -12.0396895,
+   -77.0278982,
+   "police",
+   "Comisaría PNP Rímac"
+  ],
+  [
+   -12.0283703,
+   -77.0300204,
+   "police",
+   "Comisaría PNP El Manzano"
+  ],
+  [
+   -12.0242401,
+   -77.0279723,
+   "police",
+   "Comisaría PNP Rímac Ciudad y Campo"
+  ],
+  [
+   -12.3874943,
+   -76.7774642,
+   "police",
+   "Comisaría PNP San Bartolo"
+  ],
+  [
+   -12.387306,
+   -76.7776378,
+   "police",
+   "Comisaría PNP de protección de carreteras San Bartolo"
+  ],
+  [
+   -12.1083471,
+   -76.9832942,
+   "police",
+   "Comisaría PNP Chacarilla del Estanque"
+  ],
+  [
+   -12.0950971,
+   -77.032258,
+   "police",
+   "Comisaría PNP San Isidro"
+  ],
+  [
+   -11.9757602,
+   -76.9957509,
+   "police",
+   "Comisaría PNP de la familia Canto Rey"
+  ],
+  [
+   -11.9939682,
+   -77.0068816,
+   "police",
+   "Comisaría PNP La Huayrona"
+  ],
+  [
+   -11.9492964,
+   -76.9808249,
+   "police",
+   "Comisaría PNP San Juan de Lurigancho Mariscal Cáceres"
+  ],
+  [
+   -11.9445418,
+   -76.9883825,
+   "police",
+   "Comisaría PNP 10 de Octubre"
+  ],
+  [
+   -12.1312059,
+   -76.9578358,
+   "police",
+   "Comisaría PNP Pamplona Alta II"
+  ],
+  [
+   -12.1665983,
+   -76.9663547,
+   "police",
+   "Comisaría PNP de La Mujer San Juan de Miraflores"
+  ],
+  [
+   -12.0730871,
+   -76.9993062,
+   "police",
+   "Comisaría PNP San Luis"
+  ],
+  [
+   -12.0647346,
+   -76.997334,
+   "police",
+   "Comisaría PNP Yerbateros"
+  ],
+  [
+   -12.0308691,
+   -77.0701028,
+   "police",
+   "Comisaría PNP Barboncito"
+  ],
+  [
+   -12.0204279,
+   -77.0854313,
+   "police",
+   "Comisaría PNP Condevilla Señor"
+  ],
+  [
+   -12.0696442,
+   -77.0928105,
+   "police",
+   "Comisaría PNP San Miguel Maranga"
+  ],
+  [
+   -12.0894964,
+   -77.0878704,
+   "police",
+   "Comisaría PNP San Miguel"
+  ],
+  [
+   -12.0447848,
+   -76.9765723,
+   "police",
+   "Comisaría PNP Santa Anita"
+  ],
+  [
+   -11.7925187,
+   -77.1479715,
+   "police",
+   "Comisaría PNP de protección de carreteras Santa Rosa"
+  ],
+  [
+   -11.7966525,
+   -77.17091,
+   "police",
+   "Comisaría PNP Santa Rosa"
+  ],
+  [
+   -12.0947842,
+   -76.9735113,
+   "police",
+   "Comisaría PNP Monterrico"
+  ],
+  [
+   -12.1453911,
+   -77.0030978,
+   "police",
+   "Comisaría PNP Santiago de Surco"
+  ],
+  [
+   -12.1648931,
+   -76.9967495,
+   "police",
+   "Comisaría PNP Sagitario"
+  ],
+  [
+   -12.1186123,
+   -77.0223016,
+   "police",
+   "Comisaría PNP Surquillo"
+  ],
+  [
+   -12.2129603,
+   -76.9379392,
+   "police",
+   "Comisaría PNP Villa El Salvador"
+  ],
+  [
+   -12.2300848,
+   -76.9230434,
+   "police",
+   "Comisaría PNP Urbanización Pachacámac"
+  ],
+  [
+   -12.2001303,
+   -76.928083,
+   "police",
+   "Comisaría PNP San Francisco Tablada de Lurín"
+  ],
+  [
+   -12.165941,
+   -76.9476786,
+   "police",
+   "Comisaría PNP Villa María del Triunfo"
+  ],
+  [
+   -12.20775,
+   -76.9065189,
+   "police",
+   "Comisaría PNP José Galvez"
+  ],
+  [
+   -12.1495411,
+   -76.950317,
+   "police",
+   "Comisaría PNP José Carlos Mariátegui"
+  ],
+  [
+   -12.0154571,
+   -76.8203254,
+   "hospital",
+   "Hospital Huaycán"
+  ],
+  [
+   -12.0263522,
+   -76.919855,
+   "hospital",
+   "Hospital Vitarte"
+  ],
+  [
+   -12.1775909,
+   -76.940798,
+   "hospital",
+   "Hospital Guillermo Kaelín de la Fuente"
+  ],
+  [
+   -12.2320835,
+   -76.9348658,
+   "hospital",
+   "Hospital de Emergencias Villa El Salvador"
+  ],
+  [
+   -12.045808,
+   -76.9459986,
+   "hospital",
+   "Hospital Hermilio Valdizán"
+  ],
+  [
+   -12.0611174,
+   -77.1453422,
+   "police",
+   "Comisaría La Familia Callao"
+  ],
+  [
+   -12.0351778,
+   -77.0338268,
+   "hospital",
+   "Hospital Augusto B. Leguía"
+  ],
+  [
+   -12.1479973,
+   -76.9839532,
+   "hospital",
+   "Hospital Municipal Surco Salud"
+  ],
+  [
+   -11.8855408,
+   -77.1257929,
+   "hospital",
+   "Hospital Chalaco II"
+  ],
+  [
+   -11.8285743,
+   -77.1199428,
+   "hospital",
+   "Hospital Chalaco III"
+  ],
+  [
+   -12.0412612,
+   -76.992577,
+   "hospital",
+   "Hospital Nacional Hipólito Unanue"
+  ],
+  [
+   -12.0483235,
+   -77.1077104,
+   "hospital",
+   "Hospital Alberto Leopoldo Barton Thompson"
+  ],
+  [
+   -12.2339053,
+   -76.9076418,
+   "police",
+   "Comisaría PNP Villa Alejandro"
+  ],
+  [
+   -12.0631792,
+   -77.1331135,
+   "hospital",
+   "Hospital de Rehabilitación"
+  ],
+  [
+   -12.1133097,
+   -77.0281371,
+   "hospital",
+   "Hospital III Suarez Angamos"
+  ],
+  [
+   -12.1038117,
+   -77.029928,
+   "hospital",
+   "Hospital Central FAP"
+  ],
+  [
+   -12.0587576,
+   -77.089862,
+   "hospital",
+   "Hospital Centro Médico Naval"
+  ],
+  [
+   -12.0542463,
+   -77.0508605,
+   "police",
+   "Comisaría Chacra Colorada"
+  ],
+  [
+   -12.0588893,
+   -77.0310513,
+   "hospital",
+   "Hospital de Emergencias Grau"
+  ],
+  [
+   -11.8724109,
+   -77.1256845,
+   "hospital",
+   "Hospital de Ventanilla"
+  ],
+  [
+   -12.0612644,
+   -77.1253057,
+   "police",
+   "Comisaría de Bellavista"
+  ],
+  [
+   -11.87287,
+   -77.126117,
+   "police",
+   "Comisaría Distrital de Ventanilla"
+  ],
+  [
+   -12.1579946,
+   -76.9753641,
+   "police",
+   "Comisaría PNP San Juan de Miraflores"
+  ],
+  [
+   -12.0306442,
+   -77.090178,
+   "hospital",
+   "Hospital de la Solidaridad"
+  ],
+  [
+   -12.0242414,
+   -77.0957125,
+   "police",
+   "Comisaría Bocanegra"
+  ],
+  [
+   -12.0155894,
+   -77.0978726,
+   "hospital",
+   "Hospital Luis Negreiros Vega"
+  ],
+  [
+   -12.0200432,
+   -77.1027558,
+   "hospital",
+   "Hospital Chalaco"
+  ],
+  [
+   -12.1481558,
+   -76.9661797,
+   "police",
+   "Comisaría PNP Pamplona I"
+  ],
+  [
+   -12.0516147,
+   -77.0111962,
+   "police",
+   "Comisaría PNP de la familia El Agustino"
+  ],
+  [
+   -12.2530718,
+   -76.8981356,
+   "police",
+   "DIVINCRI - Comisario de Lurín"
+  ],
+  [
+   -12.0259705,
+   -76.9173553,
+   "hospital",
+   "Hospital de Lima Este - Vitarte"
+  ],
+  [
+   -12.0270597,
+   -76.9237198,
+   "hospital",
+   "Hospital Essalud II Vitarte"
+  ],
+  [
+   -12.0497716,
+   -77.0418067,
+   "hospital",
+   "Hospital Nacional Docente Madre Niño San Bartolome"
+  ],
+  [
+   -12.0584042,
+   -77.0214361,
+   "hospital",
+   "Hospital Especializado de Emergencias Pediatricas"
+  ],
+  [
+   -11.9254826,
+   -76.9615787,
+   "police",
+   "Comisaría PNP San Antonio Jicamarca"
+  ],
+  [
+   -12.0454468,
+   -76.9472387,
+   "hospital",
+   "Hospital Jorge Voto Bernales"
+  ],
+  [
+   -12.0237127,
+   -77.1343684,
+   "police",
+   "Comisaría Sarita Colonia"
+  ],
+  [
+   -11.9751693,
+   -77.0023163,
+   "hospital",
+   "Hospital Municipal de San Juan de Lurigancho"
+  ],
+  [
+   -11.9785916,
+   -77.123092,
+   "police",
+   "Comisaría de Oquendo"
+  ],
+  [
+   -12.0701617,
+   -77.1261659,
+   "police",
+   "Comisaría de La Perla"
+  ],
+  [
+   -12.1281002,
+   -77.0177417,
+   "hospital",
+   "Hospital José Casimiro Ulloa"
+  ],
+  [
+   -12.0642727,
+   -77.1218635,
+   "hospital",
+   "Hospital Nacional Alberto Sabogal Sologuren"
+  ],
+  [
+   -12.0632677,
+   -77.1241176,
+   "hospital",
+   "Hospital Nacional Daniel Alcides Carrión"
+  ],
+  [
+   -12.0271872,
+   -77.0150518,
+   "police",
+   "Comisaría Caja de Agua"
+  ],
+  [
+   -12.0510636,
+   -77.0086657,
+   "police",
+   "Comisaría PNP Santoyo"
+  ],
+  [
+   -12.1147439,
+   -76.9369779,
+   "police",
+   "Comisaría La Praderas"
+  ],
+  [
+   -12.1619921,
+   -77.0199832,
+   "hospital",
+   "Hospital Militar Geriátrico"
+  ],
+  [
+   -12.0374938,
+   -77.0969721,
+   "police",
+   "Comisaría Playa Rímac"
+  ],
+  [
+   -11.8544784,
+   -77.1231569,
+   "police",
+   "Comisaría de Mi Perú"
+  ],
+  [
+   -12.0868606,
+   -77.0806031,
+   "hospital",
+   "Hospital Geriátrico San José"
+  ],
+  [
+   -11.9448227,
+   -77.1342022,
+   "police",
+   "Comisaria PNP Marquez"
+  ],
+  [
+   -12.026077,
+   -77.1045172,
+   "police",
+   "Comisaría PNP Aeropuerto"
+  ],
+  [
+   -12.0057914,
+   -77.0478461,
+   "police",
+   "Comisaría PNP La Unificada"
+  ],
+  [
+   -12.0848068,
+   -77.0591135,
+   "hospital",
+   "Hospital Nacional PNP Luis N. Saenz"
+  ],
+  [
+   -12.0380954,
+   -77.1132636,
+   "police",
+   "Comisaría PNP Aeropuerto Internacional Jorge Chávez"
+  ],
+  [
+   -12.1634684,
+   -76.9697483,
+   "hospital",
+   "Hospital de Especialidades Quirurgicas San Juan de Miraflores"
+  ],
+  [
+   -11.9805232,
+   -76.9438656,
+   "police",
+   "Comisaría PNP Jicarmarca"
+  ]
+ ]
+}
