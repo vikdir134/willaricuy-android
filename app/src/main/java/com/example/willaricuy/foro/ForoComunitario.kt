@@ -57,11 +57,32 @@ internal class ForoComunitario(private val contexto: Context) {
                 mensaje = publicacion.getString("mensaje"),
                 distrito = publicacion.getString("distrito"),
                 fecha = publicacion.getLong("fecha"),
+                abrazos = publicacion.optInt("abrazos"),
+                abrazoEnviado = publicacion.optBoolean("abrazoEnviado"),
+                cantidadComentarios = publicacion.optInt("cantidadComentarios"),
                 propia = publicacion.getBoolean("propia"),
                 estado = EstadoForo.valueOf(publicacion.getString("estado")),
                 aviso = publicacion.getString("tipo") == "AVISO"
             )
         }
+    }
+
+    private fun ruta(id: String) = "/api/foro/publicaciones/${java.util.UUID.fromString(id)}"
+
+    fun abrazo(id: String, activo: Boolean) {
+        val token = tokenRequerido()
+        validar(respuestaAutenticada(token, api.put(ruta(id) + "/abrazo", JSONObject().put("activo", activo), token)))
+    }
+
+    fun comentarios(id: String): List<String> {
+        val token = tokenRequerido()
+        return arreglo(respuestaAutenticada(token, api.get(ruta(id) + "/comentarios", token))) { it.getString("texto") }
+    }
+
+    fun comentar(id: String, texto: String, solicitud: String) {
+        val token = tokenRequerido()
+        val datos = JSONObject().put("texto", texto).put("solicitud", solicitud)
+        validar(respuestaAutenticada(token, api.post(ruta(id) + "/comentarios", datos, token)))
     }
 
     fun distritos(): List<DistritoForo> {

@@ -106,10 +106,11 @@
     <string name="emoji_pregunta">\?</string>
 
     <!-- Pantalla DENUNCIAR -->
-    <string name="denunciar_aviso_titulo">Elige el portal del MIMP o Chat 100 para consultar las opciones de orientación y denuncia.</string>
-    <string name="denunciar_aviso_prototipo">El enlace se abrirá en el navegador. Willaricuy no presenta la denuncia por ti.</string>
+    <string name="denunciar_aviso_titulo">¿Quieres denunciar o recibir orientación?</string>
+    <string name="denunciar_aviso_prototipo">La Central Única de Denuncias del Ministerio del Interior permite presentar una denuncia. Chat 100 ofrece orientación y no registra denuncias. Ambos servicios se abren en el navegador.</string>
     <string name="sin_navegador">No se encontró un navegador. Puedes consultar %1$s en otro dispositivo.</string>
-    <string name="btn_ir_portal_oficial">Ir al portal oficial</string>
+    <string name="btn_ir_portal_oficial">Denunciar en el portal del Mininter</string>
+    <string name="btn_chat_orientacion">Orientación por Chat 100</string>
 
     <!-- Pantalla AYUDA PROFESIONAL -->
     <string name="ayuda_prof_subtitulo">Psicología, asesoría legal y trabajo social</string>
@@ -129,8 +130,8 @@
     <string name="canales_atencion_subtitulo">Existen líneas gratuitas y de atención inmediata a las que puedes acudir.</string>
     <string name="canal_linea100_titulo">Línea 100</string>
     <string name="canal_linea100_desc">Servicio telefónico gratuito del MIMP (Ministerio de la Mujer). Brinda contención psicológica, orientación legal y apoyo de emergencia las 24 horas.</string>
-    <string name="canal_chat100_titulo">Chat 100</string>
-    <string name="canal_chat100_desc">Servicio por internet, privado y confidencial, para reportar y recibir orientación en tiempo real (puedes buscarlo en Google como \"Chat 100 MIMP\").</string>
+    <string name="canal_chat100_titulo">Chat 100 · Orientación</string>
+    <string name="canal_chat100_desc">Consulta de orientación confidencial en línea. Para presentar una denuncia, ve a Guía y elige Denunciar.</string>
     <string name="canal_pnp_titulo">Policía Nacional del Perú (105)</string>
     <string name="canal_pnp_desc">Para emergencias inmediatas o para acudir a la comisaría más cercana a sentar la denuncia.</string>
     <string name="canal_cem_titulo">Centros Emergencia Mujer (CEM)</string>

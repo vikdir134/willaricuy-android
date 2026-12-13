@@ -46,9 +46,8 @@ class NotificacionesAlertasService : FirebaseMessagingService() {
             .setContentText(getString(R.string.comunidad_notificacion_texto))
             .setContentIntent(accion)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setDefaults(0)
-            .setSilent(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(Notification.DEFAULT_ALL)
             .setAutoCancel(true)
             .build()
 
@@ -57,12 +56,12 @@ class NotificacionesAlertasService : FirebaseMessagingService() {
 
     private fun crearCanal() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val canal = NotificationChannel(CANAL, getString(R.string.comunidad_notificacion_titulo), NotificationManager.IMPORTANCE_LOW)
+        val canal = NotificationChannel(CANAL, getString(R.string.comunidad_notificacion_titulo), NotificationManager.IMPORTANCE_HIGH)
         canal.lockscreenVisibility = Notification.VISIBILITY_PRIVATE
         getSystemService(NotificationManager::class.java).createNotificationChannel(canal)
     }
 
     companion object {
-        private const val CANAL = "avisos_comunitarios"
+        internal const val CANAL = "avisos_comunitarios"
     }
 }

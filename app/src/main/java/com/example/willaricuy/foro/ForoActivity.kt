@@ -7,6 +7,8 @@ import android.text.InputType
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.ArrayAdapter
+import android.widget.Spinner
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -39,6 +41,7 @@ class ForoActivity : AppCompatActivity() {
     private val tareas = TareasForo(this)
     private var compartidas = emptyList<PublicacionForo>()
     private var usuarioMostrado: String? = null
+    private val enviandoAbrazo = mutableSetOf<String>()
     private var versionCarga = 0
     private var filtro = FiltroForo.TODOS
 
@@ -62,10 +65,7 @@ class ForoActivity : AppCompatActivity() {
 
         configurarEncabezado()
         adaptador = PublicacionesForoAdapter(
-            alDarAbrazo = { publicacion ->
-                repositorio.alternarAbrazo(publicacion.id)
-                mostrarPublicaciones()
-            },
+            alDarAbrazo = ::alternarAbrazo,
             alVerComentarios = ::abrirComentarios
         )
         lista = findViewById(R.id.listaForo)
@@ -136,7 +136,8 @@ class ForoActivity : AppCompatActivity() {
         val carga = ++versionCarga
         val usuarioSolicitante = foro.usuario
         if (usuarioMostrado != usuarioSolicitante) {
-            compartidas = compartidas.filter { it.estado == EstadoForo.APROBADA }.map { it.copy(propia = false) }
+            compartidas = emptyList()
+            repositorio = RepositorioForo(this)
             mostrarPublicaciones()
         }
         actualizar.isEnabled = false
@@ -240,34 +241,61 @@ class ForoActivity : AppCompatActivity() {
         else -> R.string.foro_vacio
     }
 
-    private fun elegirDistrito() {
-        val campo = EditText(this).apply {
-            setHint(R.string.foro_distrito)
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
-            filters = arrayOf(InputFilter.LengthFilter(60))
-            setText(repositorio.miDistrito)
-        }
-        val dialogo = AlertDialog.Builder(this)
-            .setTitle(R.string.foro_elegir_distrito)
-            .setMessage(R.string.foro_distrito_ayuda)
-            .setView(conMargen(campo))
-            .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.foro_guardar, null)
-            .show()
-        dialogo.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            val distrito = campo.text.toString().trim()
-            if (distrito.isEmpty()) {
-                campo.error = getString(R.string.foro_distrito_falta)
-                return@setOnClickListener
-            }
-            repositorio.miDistrito = distrito
-            mostrarPublicaciones(volverAlInicio = true)
-            dialogo.dismiss()
+    private fun alternarAbrazo(publicacion: PublicacionForo) {
+        if (!verificarCuenta() || !enviandoAbrazo.add(publicacion.id)) return
+        tareas.ejecutar({ foro.abrazo(publicacion.id, !publicacion.abrazoEnviado) }) { resultado ->
+            enviandoAbrazo.remove(publicacion.id)
+            if (!verificarCuenta()) return@ejecutar
+            resultado.onSuccess { cargarPublicaciones() }
+                .onFailure { informacion.text = it.mensajeForo(this) }
         }
     }
 
-    private fun abrirComentarios(publicacion: PublicacionForo) {
-        buscador.clearFocus()
+    private var abriendo = false
+    private fun <T> cargarDialogo(operacion: () -> T, mostrar: (T) -> Unit) {
+        val usuario = foro.usuario ?: return
+        if (abriendo) return
+        abriendo = true
+        informacion.setText(R.string.foro_cargando)
+        tareas.ejecutar(operacion) { resultado ->
+            abriendo = false
+            if (!verificarCuenta() || foro.usuario != usuario) return@ejecutar
+            informacion.setText(R.string.foro_consultar)
+            if (vistaDiscreta.estaVisible() || !hasWindowFocus()) return@ejecutar
+            resultado.onSuccess(mostrar).onFailure { informacion.text = it.mensajeForo(this) }
+        }
+    }
+
+    private fun elegirDistrito() = cargarDialogo(foro::distritos) { distritos ->
+        if (distritos.isEmpty()) {
+            informacion.setText(R.string.foro_mapa_sin_resultados)
+            return@cargarDialogo
+        }
+        val opciones = distritos.sortedBy { normalizarBusquedaForo(it.nombre) }
+        val selector = Spinner(this, Spinner.MODE_DROPDOWN).apply {
+            adapter = ArrayAdapter(this@ForoActivity, android.R.layout.simple_spinner_item, opciones).apply {
+                setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            }
+            setSelection(opciones.indexOfFirst { it.nombre == repositorio.miDistrito }.coerceAtLeast(0))
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.foro_elegir_distrito)
+            .setMessage(R.string.foro_distrito_ayuda)
+            .setView(conMargen(selector))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.foro_guardar) { _, _ ->
+                repositorio.miDistrito = opciones[selector.selectedItemPosition].nombre
+                mostrarPublicaciones(volverAlInicio = true)
+            }.show()
+    }
+
+    private fun abrirComentarios(publicacion: PublicacionForo) =
+        cargarDialogo({ foro.comentarios(publicacion.id) }) { mensajes ->
+            mostrarComentarios(publicacion, mensajes)
+        }
+
+    private fun mostrarComentarios(publicacion: PublicacionForo, mensajes: List<String>) {
+        var intento: Pair<String, String>? = null
         val campo = EditText(this).apply {
             setHint(R.string.foro_texto_comentario)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
@@ -275,7 +303,7 @@ class ForoActivity : AppCompatActivity() {
             filters = arrayOf(InputFilter.LengthFilter(400))
             maxLines = 4
         }
-        val comentarios = publicacion.comentarios.joinToString("\n\n")
+        val comentarios = mensajes.joinToString("\n\n")
             .ifEmpty { getString(R.string.foro_comentarios_vacios) }
         val dialogo = AlertDialog.Builder(this)
             .setTitle(R.string.foro_comentarios)
@@ -290,13 +318,26 @@ class ForoActivity : AppCompatActivity() {
                 campo.error = getString(R.string.foro_texto_falta)
                 return@setOnClickListener
             }
-            repositorio.comentar(publicacion.id, comentario)
-            mostrarPublicaciones()
-            dialogo.dismiss()
+            val boton = dialogo.getButton(AlertDialog.BUTTON_POSITIVE)
+            if (!boton.isEnabled) return@setOnClickListener
+            val clave = intento?.takeIf { it.first == comentario }?.second ?: java.util.UUID.randomUUID().toString()
+            intento = comentario to clave
+            boton.isEnabled = false
+            campo.isEnabled = false
+            tareas.ejecutar({ foro.comentar(publicacion.id, comentario, clave) }) { resultado ->
+                resultado.onSuccess {
+                    dialogo.dismiss()
+                    cargarPublicaciones()
+                }.onFailure {
+                    boton.isEnabled = true
+                    campo.isEnabled = true
+                    campo.error = it.mensajeForo(this)
+                }
+            }
         }
     }
 
-    private fun conMargen(campo: EditText): FrameLayout = FrameLayout(this).apply {
+    private fun conMargen(campo: View): FrameLayout = FrameLayout(this).apply {
         val margen = (24 * resources.displayMetrics.density).roundToInt()
         setPadding(margen, 0, margen, 0)
         addView(campo, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))

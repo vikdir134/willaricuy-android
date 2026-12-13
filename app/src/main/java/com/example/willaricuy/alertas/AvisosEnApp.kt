@@ -65,7 +65,7 @@ class AvisosEnApp : Application(), Application.ActivityLifecycleCallbacks {
     private fun consultar() {
         hilo.removeCallbacks(revisar)
         val actual = pantalla ?: return
-        if (instalacion.participacionVigente()) hilo.postDelayed(revisar, 10_000)
+        if (instalacion.participacionVigente()) hilo.postDelayed(revisar, 5_000)
         if (!permite(actual)) {
             ocultar()
             if (!instalacion.participacionVigente()) vistos.clear()

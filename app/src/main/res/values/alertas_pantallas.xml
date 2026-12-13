@@ -10,7 +10,7 @@
     <string name="alerta_recibida_aceptada">Aceptaste ayudar. Puedes ver la zona aproximada en el mapa.</string>
     <string name="alerta_recibida_rechazada">Rechazaste la solicitud.</string>
     <string name="alerta_concluida">La alerta ya no está activa.</string>
-    <string name="alerta_emitida_sin_receptores">No se encontraron personas disponibles cerca al momento de emitir la alerta.</string>
+    <string name="alerta_emitida_sin_receptores">No había receptores activos a 1 km. Nadie recibió esta alerta. Puedes usar Pedir ayuda para contactar a alguien de confianza.</string>
     <string name="alerta_emitida_resumen">Personas seleccionadas: %1$d\nAceptaron ayudar: %2$d</string>
     <string name="alerta_estado_activa">Activa</string>
     <string name="alerta_estado_cancelada">Cancelada</string>

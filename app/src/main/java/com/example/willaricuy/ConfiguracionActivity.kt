@@ -59,7 +59,7 @@ class ConfiguracionActivity : AppCompatActivity() {
         findViewById<View>(R.id.filaIdioma).setOnClickListener { mostrarIdiomas() }
         findViewById<View>(R.id.filaQuickEscape).setOnClickListener { vistaDiscreta.mostrar() }
         findViewById<View>(R.id.filaAcerca).setOnClickListener { mostrarAcerca() }
-        findViewById<View>(R.id.filaAyuda).setOnClickListener { startActivity(Intent(this, FaqActivity::class.java)) }
+        findViewById<View>(R.id.filaAyuda).setOnClickListener { startActivity(Intent(this, OrientacionActivity::class.java).putExtra("MODO_ORIENTACION", "CENTROS")) }
         actualizarIdioma()
         if (savedInstanceState?.getBoolean("pantallaOculta") == true) vistaDiscreta.mostrar()
         else if (pin.activo()) {
@@ -158,15 +158,21 @@ class ConfiguracionActivity : AppCompatActivity() {
         val claves = arrayOf("notificarAlertas", "notificarForo", "notificarBienestar")
 
         val seleccion = booleanArrayOf(preferencias.getBoolean(claves[0], true), preferencias.getBoolean(claves[1], true), preferencias.getBoolean(claves[2], false))
+        fun guardarSeleccion() {
+            val cambioAlertas = preferencias.getBoolean(claves[0], true) != seleccion[0]
+            val editor = preferencias.edit()
+            for (posicion in claves.indices) editor.putBoolean(claves[posicion], seleccion[posicion])
+            editor.apply()
+            if (cambioAlertas) NotificacionesComunitarias.sincronizarPermiso(this)
+        }
         AlertDialog.Builder(this).setTitle(R.string.notificaciones)
+            .setNeutralButton("Recepción cercana") { _, _ ->
+                guardarSeleccion()
+                startActivity(Intent(this, ParticipacionComunitariaActivity::class.java))
+            }
             .setMultiChoiceItems(R.array.opciones_notificaciones, seleccion) { _, posicion, marcada -> seleccion[posicion] = marcada }
-            .setPositiveButton(R.string.guardar) { _, _ ->
-                val cambioAlertas = preferencias.getBoolean(claves[0], true) != seleccion[0]
-                val editor = preferencias.edit()
-                for (posicion in claves.indices) editor.putBoolean(claves[posicion], seleccion[posicion])
-                editor.apply()
-                if (cambioAlertas) NotificacionesComunitarias.sincronizarPermiso(this)
-            }.setNegativeButton(R.string.cancelar, null).show()
+            .setPositiveButton(R.string.guardar) { _, _ -> guardarSeleccion() }
+            .setNegativeButton(R.string.cancelar, null).show()
     }
 
     private fun mostrarIdiomas() {

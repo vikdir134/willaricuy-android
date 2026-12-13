@@ -72,7 +72,7 @@ class ComoDenunciarActivity : AppCompatActivity() {
             startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${RepositorioOrientacion.NUMERO_LINEA_100}")))
         }
         findViewById<View>(R.id.cardCanalChat100).setOnClickListener {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RepositorioOrientacion.URL_CHAT_100)))
+            abrirServicio(RepositorioOrientacion.URL_CHAT_100)
         }
         findViewById<View>(R.id.cardCanalPnp).setOnClickListener {
             startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:105")))

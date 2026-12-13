@@ -15,7 +15,7 @@ npm.cmd run db:verificar
 
 Para una base vacía, instala primero el modelo original del equipo `BaseDatos/01_modelo_willaricuy.sql`. Si el esquema `willaricuy` ya está instalado, conserva sus tablas y funciones. El rol privado de la API necesita permisos de acceso sin desactivar RLS.
 
-`npm.cmd run db:migrar` comprueba el modelo antes de ejecutar los scripts 002 a 006. Revisa el destino y haz una prueba en una base local antes de aplicarlos en Supabase. El archivo 001 solo verifica el modelo. `db:verificar` indica por separado si faltan cuenta, foro, roles o sus vínculos y devuelve un código distinto de cero si falta alguna parte de la base.
+`npm.cmd run db:migrar` comprueba el modelo antes de ejecutar los scripts 002 a 007. Revisa el destino y haz una prueba en una base local antes de aplicarlos en Supabase. El archivo 001 solo verifica el modelo. `db:verificar` indica por separado si faltan cuenta, foro, roles o sus vínculos y devuelve un código distinto de cero si falta alguna parte de la base.
 
 Para arrancar la API comprueba antes la base elegida. El servidor inicia la limpieza de ubicaciones y alertas comunitarias vencidas y procesa los avisos si configuraste FCM.
 
@@ -105,6 +105,8 @@ Distribuye el APK de depuración solo a quienes participan en la clase, ya que c
 
 ## Equipo y conversaciones
 
+[007](sql/007_interacciones_foro.sql) guarda los comentarios y los abrazos de cuentas autenticadas en publicaciones aprobadas. Cada cuenta puede dar un abrazo por publicación y retirarlo.
+
 [006](sql/006_roles_ayuda.sql) agrega los roles y el historial de chat a las cuentas que realmente inician sesión en la app. Esta parte funciona sin la vinculación de Google para alertas. El registro público siempre crea un `USUARIO`. El servidor comprueba la sesión y el rol en cada solicitud.
 
 En **Guía → Información → Ayuda profesional**, un usuario ve el directorio filtrado por especialidad y sus chats. El primer mensaje abre el hilo. Un `PROFESIONAL` solo ve las personas que le escribieron. Un aprobador puede consultar el directorio. Los mensajes se guardan en PostgreSQL, sin cifrado de extremo a extremo. La app consulta mensajes nuevos cada 3 segundos con el chat abierto y la bandeja cada 6 segundos. No hay avisos de chat en segundo plano.
@@ -129,4 +131,4 @@ En una base de desarrollo nueva se puede ejecutar `node src/crear-equipo.js` des
 - `/api/auth/registro`, `/api/auth/login` y `/api/auth/logout` administran la sesión de siete días. `/api/usuarios/me` y `/api/usuarios/preferencias` gestionan el perfil. Revocar el consentimiento elimina la copia de `/v1/contactos/respaldo`.
 - Los POST a `/api/usuarios/receptor/verificar` y `/api/usuarios/receptor/vincular` usan el token de la cuenta. Para las rutas comunitarias, Android envía `Bearer cuenta.<token>` tras verificar. La API resuelve el dispositivo en la sesión. La credencial de invitado solo mantiene las emisiones locales anteriores.
 - El PIN protege el perfil y la salida de la vista discreta en Android 6 o superior. Las emergencias siguen accesibles desde Inicio. Android 5 conserva la sesión solo en memoria.
-- Quedan pendientes la recuperación de contraseña y la sincronización de comentarios y abrazos. Compartir ubicación prepara el mensaje para que el usuario confirme el envío en WhatsApp o SMS.
+- Sigue pendiente la recuperación de contraseña. Compartir ubicación prepara el mensaje para que el usuario confirme el envío en WhatsApp o SMS.

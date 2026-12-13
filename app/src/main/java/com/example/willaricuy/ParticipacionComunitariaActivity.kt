@@ -180,7 +180,14 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
 
     private fun solicitarUbicacion() {
         if (!NotificacionesComunitarias.permitidas(this)) {
-            mostrarMensaje(R.string.comunidad_avisos_no_disponibles)
+            AlertDialog.Builder(this)
+                .setTitle(R.string.notificaciones)
+                .setMessage(R.string.comunidad_avisos_ajustes)
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton("Ajustes de Android") { _, _ ->
+                    startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.parse("package:$packageName")))
+                }.show()
         } else if (ubicacion.tienePermiso()) {
             activar()
         } else {
@@ -204,7 +211,8 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
                     if (isFinishing || isDestroyed) return@obtenerToken
                     actualizarPantalla()
                     if (!quickEscape.estaVisible() && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-                        cambiarParticipacion(posicion, token)
+                        if (token.isNullOrBlank()) mostrarMensaje(R.string.comunidad_sin_token)
+                        else cambiarParticipacion(posicion, token)
                     }
                 }
             }
@@ -247,17 +255,17 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
         // Si se renueva la participación, solo cuenta el último vencimiento del servidor.
         reloj.removeCallbacks(alVencerParticipacion)
         if (vigente && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-            reloj.postDelayed(alVencerParticipacion, restante)
+            reloj.postDelayed(alVencerParticipacion, minOf(restante, 30_000L))
         }
 
         val ocupado = buscandoUbicacion || enviando
-        findViewById<TextView>(R.id.textoEstadoParticipacion).setText(when {
-            buscandoUbicacion -> R.string.comunidad_buscando_ubicacion
-            enviando -> R.string.comunidad_guardando_participacion
-            vigente && !NotificacionesComunitarias.permitidas(this) -> R.string.comunidad_avisos_no_disponibles
-            vigente -> R.string.comunidad_participacion_activa
-            else -> R.string.comunidad_participacion_inactiva
-        })
+        findViewById<TextView>(R.id.textoEstadoParticipacion).text = when {
+            buscandoUbicacion -> getString(R.string.comunidad_buscando_ubicacion)
+            enviando -> getString(R.string.comunidad_guardando_participacion)
+            vigente && !NotificacionesComunitarias.permitidas(this) -> getString(R.string.comunidad_avisos_no_disponibles)
+            vigente -> getString(R.string.comunidad_participacion_activa, (restante + 59999L) / 60000L)
+            else -> getString(R.string.comunidad_participacion_inactiva)
+        }
         findViewById<Button>(R.id.botonActivarParticipacion).apply {
             isEnabled = !ocupado
             setText(when {

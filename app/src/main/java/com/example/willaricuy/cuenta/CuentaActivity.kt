@@ -41,6 +41,7 @@ class CuentaActivity : AppCompatActivity() {
         findViewById<Button>(R.id.botonOcultar).setOnClickListener { vista.mostrar() }
         findViewById<View>(R.id.cuentaAlias).visibility = if (modo == LOGIN) View.GONE else View.VISIBLE
         findViewById<View>(R.id.cuentaClave).visibility = if (modo == PERFIL) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.cuentaRequisito).visibility = if (modo == PERFIL) View.GONE else View.VISIBLE
         findViewById<View>(R.id.cuentaConfirmar).visibility = if (modo == REGISTRO) View.VISIBLE else View.GONE
         findViewById<View>(R.id.cuentaRespaldo).visibility = if (modo == REGISTRO) View.VISIBLE else View.GONE
         val correo = findViewById<EditText>(R.id.cuentaCorreo)
@@ -79,10 +80,14 @@ class CuentaActivity : AppCompatActivity() {
         }
         if (modo == REGISTRO && clave != texto(R.id.cuentaConfirmar)) { mensaje("Las contraseñas no coinciden."); return }
         ocupado = true
-        findViewById<Button>(R.id.cuentaAceptar).isEnabled = false
-        findViewById<Button>(R.id.cuentaAlternar).isEnabled = false
-        findViewById<EditText>(R.id.cuentaClave).text.clear()
-        findViewById<EditText>(R.id.cuentaConfirmar).text.clear()
+        val boton = findViewById<Button>(R.id.cuentaAceptar)
+        val etiqueta = boton.text
+        val controles = listOf(R.id.cuentaAceptar, R.id.cuentaAlternar, R.id.cuentaAlias,
+            R.id.cuentaCorreo, R.id.cuentaClave, R.id.cuentaConfirmar, R.id.cuentaRespaldo)
+            .map { findViewById<View>(it) }.filter { it.isEnabled }
+        controles.forEach { it.isEnabled = false }
+        boton.text = if (modo == REGISTRO) "Creando cuenta…" else "Procesando…"
+        findViewById<View>(R.id.cuentaProgreso).visibility = View.VISIBLE
         EjecutorTareas.enSegundoPlano({
             when(modo) {
                 REGISTRO -> { repo.registrar(alias, correo, clave, respaldo); if (respaldo && !intent.getBooleanExtra(EXTRA_CONFIGURACION_INICIAL, false)) runCatching { repo.respaldar() }.isSuccess else true }
@@ -92,16 +97,21 @@ class CuentaActivity : AppCompatActivity() {
         }) { resultado ->
             if (isFinishing || isDestroyed) return@enSegundoPlano
             ocupado = false
-            findViewById<Button>(R.id.cuentaAceptar).isEnabled = true
-            findViewById<Button>(R.id.cuentaAlternar).isEnabled = true
+            findViewById<View>(R.id.cuentaProgreso).visibility = View.GONE
+            boton.text = etiqueta
             resultado.onSuccess { completo ->
+                findViewById<EditText>(R.id.cuentaClave).text.clear()
+                findViewById<EditText>(R.id.cuentaConfirmar).text.clear()
                 if (!completo) mensaje("Cuenta creada. El respaldo falló; puedes reintentarlo desde Perfil.")
                 // Si se activó Ocultar durante la petición, no revelar otra pantalla.
                 if (vista.estaVisible()) {
                     findViewById<Button>(R.id.cuentaAceptar).isEnabled = false
                     findViewById<Button>(R.id.cuentaAlternar).isEnabled = false
                 } else finish()
-            }.onFailure { mensaje(it.message ?: "No se pudo completar la operación.") }
+            }.onFailure { error ->
+                controles.forEach { it.isEnabled = true }
+                mensaje(error.message ?: "No se pudo completar la operación.")
+            }
         }
     }
 

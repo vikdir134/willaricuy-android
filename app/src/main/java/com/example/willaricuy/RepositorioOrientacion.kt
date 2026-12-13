@@ -5,8 +5,8 @@ object RepositorioOrientacion {
 
     // Tipos estáticos e inferidos
     const val NUMERO_LINEA_100: String = "100"
-    const val URL_CHAT_100: String = "https://chat100.aurora.gob.pe/"
-    const val URL_MIMP: String = "https://www.gob.pe/mimp"
+    const val URL_CHAT_100: String = "https://chat100.warminan.gob.pe/"
+    const val URL_DENUNCIA = "https://www.gob.pe/21157-central-unica-de-denuncias-cud-denunciar-violencia-contra-la-mujer-y-los-integrantes-del-grupo-familiar"
 
     val listaCentros: List<CentroAyuda> = listOf(
         CentroAyuda(1, "CEM Comisaría Lima Cercado", "Atención integral legal y psicológica.", "Lima Cercado", "Jr. Monzón 130, Cercado de Lima", "014197260", true, "Referencia: A 2 cuadras de Plaza San Martín, frente al parque."),

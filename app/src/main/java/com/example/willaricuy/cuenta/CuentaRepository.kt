@@ -74,7 +74,8 @@ class CuentaRepository(private val contexto: Context) {
         val locales = almacen.obtenerContactos().toMutableList()
         var nuevos = 0
         for (contacto in remotos) {
-            if (locales.none { it.id == contacto.id || it.telefono == contacto.telefono }) {
+            val numero = ContactoEmergencia.claveTelefono(contacto.telefono)
+            if (locales.none { it.id == contacto.id || ContactoEmergencia.claveTelefono(it.telefono) == numero }) {
                 locales.add(contacto)
                 nuevos++
             }

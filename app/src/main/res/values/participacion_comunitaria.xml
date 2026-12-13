@@ -5,14 +5,14 @@
     <string name="comunidad_verificar">Verificar con Google</string>
     <string name="comunidad_error_google">Verificación incompleta. Elige la cuenta de Google con el correo de tu perfil.</string>
     <string name="comunidad_participacion_subtitulo">Recibir alertas cercanas</string>
-    <string name="comunidad_participacion_explicacion">Necesitas una cuenta verificada y las notificaciones activas. Usamos el GPS para enviar tu zona redondeada al servidor y buscar alertas a 1 km durante un máximo de 15 minutos. Al desactivar la recepción, se pausa en toda tu cuenta.</string>
-    <string name="comunidad_participacion_activa">Estás disponible para recibir alertas cercanas.</string>
+    <string name="comunidad_participacion_explicacion">Para recibir avisos a 1 km, verifica en Google el correo de tu perfil y permite las notificaciones y la ubicación precisa. Tu zona aproximada se usa durante 15 minutos. Puedes renovar o detener la recepción. Acepta una solicitud para ver su zona.</string>
+    <string name="comunidad_participacion_activa">Recepción activa · %1$d min restantes. Mantén la ubicación actualizada si te desplazas.</string>
     <string name="comunidad_participacion_inactiva">Tu disponibilidad está desactivada.</string>
-    <string name="comunidad_activar_participacion">Activar por 15 minutos</string>
+    <string name="comunidad_activar_participacion">Recibir alertas por 15 minutos</string>
     <string name="comunidad_actualizar_participacion">Actualizar disponibilidad</string>
     <string name="comunidad_desactivar_participacion">Dejar de recibir alertas</string>
     <string name="comunidad_guardando_participacion">Comprobando tu disponibilidad…</string>
-    <string name="comunidad_sin_firebase">Esta versión no tiene configuradas las notificaciones necesarias para recibir alertas.</string>
+    <string name="comunidad_sin_firebase">No se pudo iniciar Firebase. Instala el APK de Willaricuy con la configuración de notificaciones.</string>
     <string name="comunidad_avisos_no_disponibles">Para recibir alertas, revisa la conexión y activa las notificaciones de la app y del teléfono.</string>
     <string name="comunidad_notificacion_titulo">Aviso de Willaricuy</string>
     <string name="comunidad_notificacion_texto">Abre la app para revisar un aviso.</string>
@@ -24,4 +24,6 @@
     <string name="comunidad_confirmar_envio">Enviar alerta comunitaria</string>
     <string name="comunidad_confirmar_envio_mensaje">El servidor usará tu ubicación precisa para buscar personas a 1 km. Solo quienes acepten ayudar verán tu zona aproximada. El mapa consulta tu zona en OpenStreetMap. La alerta dura hasta una hora y puedes cancelarla antes.</string>
     <string name="comunidad_emitiendo">Enviando alerta…</string>
+    <string name="comunidad_sin_token">No se obtuvo el registro de Firebase. Revisa internet y los Servicios de Google Play y vuelve a intentarlo.</string>
+    <string name="comunidad_avisos_ajustes">Habilita las alertas en Perfil y en los ajustes de notificaciones de Android.</string>
 </resources>

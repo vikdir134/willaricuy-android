@@ -63,11 +63,13 @@ class PinManager(contexto: Context) {
     private fun campo(a: AppCompatActivity, pista: String) = EditText(a).apply {
         hint = pista
         inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-        filters = arrayOf(android.text.InputFilter.LengthFilter(6))
+        filters = arrayOf<android.text.InputFilter>(android.text.InputFilter.LengthFilter(6))
+        if (Build.VERSION.SDK_INT >= 26) importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO
         isSaveEnabled = false
     }
 
     fun solicitar(a: AppCompatActivity, aceptar: () -> Unit, cancelar: () -> Unit = {}) {
+        if (a.isFinishing || a.isDestroyed) return
         if (!activo()) { aceptar(); return }
         val entrada = campo(a, "PIN de seis cifras")
         val dialogo = AlertDialog.Builder(a).setTitle("Verificar PIN").setView(entrada)
@@ -76,9 +78,11 @@ class PinManager(contexto: Context) {
         dialogo.show()
         dialogo.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
         dialogo.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            val error = comprobar(entrada.text.toString())
+            if (a.isFinishing || a.isDestroyed || !dialogo.isShowing) return@setOnClickListener
+            val error = runCatching { comprobar(entrada.text.toString()) }
+                .getOrElse { "No se pudo verificar el PIN en este dispositivo." }
             entrada.text.clear()
-            if (error == null) { dialogo.dismiss(); aceptar() } else entrada.error = error
+            if (error == null) { dialogo.dismiss(); aceptar() } else { entrada.requestFocus(); entrada.error = error }
         }
     }
 
@@ -93,7 +97,11 @@ class PinManager(contexto: Context) {
             AlertDialog.Builder(a).setTitle("PIN de privacidad").setItems(opciones) { _, i ->
                 if (estabaActivo && i == 1) {
                     AlertDialog.Builder(a).setMessage("¿Desactivar el PIN de privacidad?")
-                        .setNegativeButton("Cancelar", null).setPositiveButton("Desactivar") { _, _ -> quitar(); actualizado() }.show()
+                        .setNegativeButton("Cancelar", null).setPositiveButton("Desactivar") { _, _ ->
+                            runCatching { quitar() }.onSuccess { actualizado() }.onFailure {
+                                android.widget.Toast.makeText(a, "No se pudo desactivar el PIN.", android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }.show()
                 } else {
                     val campo1 = campo(a, "Nuevo PIN de seis cifras")
                     val campo2 = campo(a, "Confirmar PIN")
@@ -104,11 +112,15 @@ class PinManager(contexto: Context) {
                     dialogo.show()
                     dialogo.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
                     dialogo.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                        if (a.isFinishing || a.isDestroyed || !dialogo.isShowing) return@setOnClickListener
                         val pin = campo1.text.toString()
                         if (!pin.matches(Regex("[0-9]{6}")) || pin != campo2.text.toString()) {
-                            campo2.error = "Los PIN deben coincidir y tener seis cifras."
+                            val destino = if (pin.length != 6) campo1 else campo2
+                            destino.requestFocus()
+                            destino.error = "Los PIN deben coincidir y tener seis cifras."
                         } else runCatching { configurar(pin) }.onSuccess {
-                            campo1.text.clear(); campo2.text.clear(); dialogo.dismiss(); actualizado()
+                            dialogo.dismiss()
+                            if (!a.isFinishing && !a.isDestroyed) actualizado()
                         }.onFailure { campo2.error = "No se pudo guardar el PIN." }
                     }
                 }

@@ -37,7 +37,7 @@ class AlertaRecibidaActivity : PantallaAlertasActivity() {
             "PENDIENTE" -> {
                 pintarDetalle(alerta, getString(R.string.alerta_recibida_pendiente))
                 mostrarAccion(accionPrincipal, R.string.alerta_aceptar_ayuda) {
-                    guardarCambio { repositorio.responder(alerta.id, aceptar = true) }
+                    guardarCambio(abrirAlAceptar = true) { repositorio.responder(alerta.id, aceptar = true) }
                 }
                 mostrarAccion(accionSecundaria, R.string.alerta_rechazar_ayuda) {
                     guardarCambio { repositorio.responder(alerta.id, aceptar = false) }

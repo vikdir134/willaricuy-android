@@ -38,7 +38,7 @@ El foro compartido usa la misma `API_COMUNITARIA_URL`. La sección [Foro y revis
 
 ### Configuración del equipo
 
-El repositorio incluye el código, las migraciones 002 a 006 y `backend/.env.example`. Si solo compilas Android, necesitas el archivo `app/google-services.json` del proyecto Firebase para FCM y `API_COMUNITARIA_URL` para conectar con la API. Pon la URL en `willaricuy.local.properties` y recompila. Cuando el equipo use un backend compartido con HTTPS, basta con esa URL para los servicios de la app.
+El repositorio incluye el código, las migraciones 002 a 007 y `backend/.env.example`. Si solo compilas Android, necesitas el archivo `app/google-services.json` del proyecto Firebase para FCM y `API_COMUNITARIA_URL` para conectar con la API. Pon la URL en `willaricuy.local.properties` y recompila. Para la demostración en Render se necesita también `DEMO_ACCESS_KEY` en el mismo archivo privado al compilar la variante `debug`. No compartas la clave ni el APK fuera del equipo de prueba.
 
 Si cada integrante firma su APK con la clave de depuración de su equipo, registra cada SHA-1 en la misma app Android de Firebase para la verificación con Google. Usa `.\\gradlew.bat :app:signingReport` para obtenerla. Descarga nuevamente `google-services.json` después de agregar la huella. Para las pruebas con FCM usa un teléfono con Google Play Services o un emulador con una imagen de Google Play.
 
@@ -58,7 +58,7 @@ Git ignora `google-services.json`, `willaricuy.local.properties`, `local.propert
    & $adb -d install -r app/build/outputs/apk/debug/app-debug.apk
    ```
 
-4. Abre Willaricuy y prueba el acceso de Perfil, la bandeja y el mapa. Para probar FCM usa dos instalaciones en un entorno aislado, por ejemplo un teléfono receptor y un emulador emisor. Activa **Participación comunitaria** en el receptor con una cuenta de Google que coincida con su correo en Willaricuy. Permite el GPS preciso y las notificaciones. Simula en el emulador una ubicación a menos de 1 km del receptor y comprueba los avisos en primer y segundo plano. Cancela la alerta al terminar.
+4. Abre Willaricuy y prueba el acceso de Perfil, la bandeja y el mapa. Para probar FCM usa dos instalaciones en un entorno aislado, por ejemplo un teléfono receptor y un emulador emisor. En el receptor, marca alertas en **Perfil → Notificaciones**, abre **Recepción cercana** y activa la participación durante 15 minutos con una cuenta de Google que coincida con su correo en Willaricuy. Permite el GPS preciso y las notificaciones. Simula en el emulador una ubicación a menos de 1 km del receptor y comprueba los avisos en primer y segundo plano. Comprueba que el receptor pueda aceptar y ver la zona aproximada en el mapa. Cancela la alerta al terminar. Si la participación vence, vuelve a activarla.
 
 La conexión por USB necesita que la API de ese equipo siga activa. Para usar la app desde teléfonos sin USB ni acceso al equipo de desarrollo, compílala con la URL HTTPS de un backend accesible para el equipo.
 

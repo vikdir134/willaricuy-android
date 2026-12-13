@@ -42,12 +42,12 @@ internal class PublicacionesForoAdapter(
         }
         if (etiqueta != null) holder.estado.setText(etiqueta)
         holder.estado.visibility = if (etiqueta == null) View.GONE else View.VISIBLE
-        holder.acciones.visibility = if (publicacion.estado == EstadoForo.LOCAL) View.VISIBLE else View.GONE
+        holder.acciones.visibility = if (publicacion.estado == EstadoForo.APROBADA) View.VISIBLE else View.GONE
         holder.abrazo.isSelected = publicacion.abrazoEnviado
-        holder.abrazo.text = if (publicacion.abrazoEnviado) contexto.getString(R.string.foro_abrazo_enviado, 1)
-            else contexto.getString(R.string.foro_abrazo, 0)
+        holder.abrazo.text = if (publicacion.abrazoEnviado) contexto.getString(R.string.foro_abrazo_enviado, publicacion.abrazos)
+            else contexto.getString(R.string.foro_abrazo, publicacion.abrazos)
         holder.abrazo.setOnClickListener { alDarAbrazo(publicacion) }
-        val comentarios = publicacion.comentarios.size
+        val comentarios = publicacion.cantidadComentarios
         holder.comentarios.text = contexto.resources.getQuantityString(R.plurals.foro_cantidad_comentarios, comentarios, comentarios)
         holder.comentarios.setOnClickListener { alVerComentarios(publicacion) }
     }

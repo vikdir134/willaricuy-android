@@ -1,8 +1,9 @@
 package com.example.willaricuy
 
 import android.app.Dialog
-import android.content.ContentUris
-import android.database.Cursor
+import android.content.Intent
+import android.widget.Toast
+import com.example.willaricuy.emergencia.util.EjecutorTareas
 import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
@@ -25,7 +26,7 @@ import com.example.willaricuy.emergencia.FabricaEmergencia
 import com.example.willaricuy.emergencia.integracion.QuickEscapeNavigator
 
 // CRUD local de contactos de confianza: alta manual, edición, favorito, eliminación
-// y selección puntual desde la agenda del celular mediante PickContact.
+// y selección puntual desde la agenda del celular mediante ACTION_PICK.
 class ContactosEmergenciaActivity : AppCompatActivity() {
     private lateinit var quickEscape: QuickEscapeNavigator
     private lateinit var contactoRepository: ContactoRepository
@@ -35,17 +36,31 @@ class ContactosEmergenciaActivity : AppCompatActivity() {
 
     private var campoNombreDialogo: EditText? = null
     private var campoTelefonoDialogo: EditText? = null
-    private var contactoEnEdicion: ContactoEmergencia? = null
+    private var formulario: Dialog? = null
+    private var editandoId: String? = null
+    private var seleccionando = false
 
+    // El selector concede acceso temporal únicamente al teléfono elegido.
     private val selectorContactoAgenda = registerForActivityResult(
-        ActivityResultContracts.PickContact()
-    ) { uri -> uri?.let { volcarContactoDeAgenda(it) } }
+        ActivityResultContracts.StartActivityForResult()
+    ) { resultado ->
+        seleccionando = false
+        val uri = resultado.data?.data
+        if (resultado.resultCode == RESULT_OK && uri != null && uri.scheme == "content") {
+            importarTelefono(uri)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_contactos_emergencia)
         initUi()
         quickEscape.restaurarEstado(savedInstanceState)
+        if (savedInstanceState?.getBoolean("seleccionando") == true && !quickEscape.estaVisible()) {
+            val id = savedInstanceState.getString("edicion")
+            val encontrado = contactoRepository.obtenerTodos().find { it.id == id }
+            if (id == null || encontrado != null) abrirFormulario(encontrado)
+        }
     }
 
     private fun initUi() {
@@ -104,9 +119,17 @@ class ContactosEmergenciaActivity : AppCompatActivity() {
     }
 
     private fun abrirFormulario(contactoExistente: ContactoEmergencia?) {
-        contactoEnEdicion = contactoExistente
+        editandoId = contactoExistente?.id
         val dialogo = Dialog(this, R.style.TemaDialogoInferior)
         val vista = LayoutInflater.from(this).inflate(R.layout.dialogo_formulario_contacto, null)
+        formulario = dialogo
+        dialogo.setOnDismissListener {
+            if (formulario === dialogo) {
+                formulario = null
+                campoNombreDialogo = null
+                campoTelefonoDialogo = null
+            }
+        }
         dialogo.setContentView(vista)
         dialogo.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialogo.window?.setLayout(
@@ -129,7 +152,19 @@ class ContactosEmergenciaActivity : AppCompatActivity() {
         campoTelefonoDialogo?.setText(contactoExistente?.telefono.orEmpty())
 
         botonCerrar.setOnClickListener { dialogo.dismiss() }
-        botonAgenda.setOnClickListener { selectorContactoAgenda.launch(null) }
+        botonAgenda.setOnClickListener {
+            val elegirNumero = Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)
+            seleccionando = true
+            try {
+                selectorContactoAgenda.launch(elegirNumero)
+            } catch (_: android.content.ActivityNotFoundException) {
+                seleccionando = false
+                avisarAgenda()
+            } catch (_: SecurityException) {
+                seleccionando = false
+                avisarAgenda()
+            }
+        }
         botonGuardar.setOnClickListener {
             guardarDesdeFormulario(contactoExistente, textoError)
                 .let { exitoso -> if (exitoso) dialogo.dismiss() }
@@ -144,9 +179,9 @@ class ContactosEmergenciaActivity : AppCompatActivity() {
             if (contactoExistente == null) {
                 contactoRepository.agregar(ContactoEmergencia(nombre, telefono))
             } else {
-                contactoExistente.nombre = nombre
-                contactoExistente.telefono = telefono
-                contactoRepository.actualizar(contactoExistente)
+                contactoRepository.actualizar(ContactoEmergencia(
+                    contactoExistente.id, nombre, telefono, contactoExistente.esFavorito
+                ))
             }
             actualizarLista()
             true
@@ -157,32 +192,51 @@ class ContactosEmergenciaActivity : AppCompatActivity() {
         }
     }
 
-    private fun volcarContactoDeAgenda(uriContacto: Uri) {
-        val proyeccion = arrayOf(ContactsContract.Contacts._ID, ContactsContract.Contacts.DISPLAY_NAME)
-        contentResolver.query(uriContacto, proyeccion, null, null, null)?.use { cursor: Cursor ->
-            if (!cursor.moveToFirst()) return
-            val id = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.Contacts._ID))
-            val nombre = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.Contacts.DISPLAY_NAME))
-            val telefono = obtenerTelefonoDeContacto(id)
-            campoNombreDialogo?.setText(nombre)
-            if (telefono != null) campoTelefonoDialogo?.setText(telefono)
+    private fun avisarAgenda() {
+        Toast.makeText(this, "No se pudo leer ese teléfono. Elige otro número o escríbelo manualmente.", Toast.LENGTH_LONG).show()
+    }
+
+    private fun importarTelefono(uri: Uri) {
+        val dialogo = formulario ?: return
+        val guardar = dialogo.findViewById<Button>(R.id.botonGuardarContacto)
+        val agenda = dialogo.findViewById<Button>(R.id.botonElegirAgenda)
+        guardar.isEnabled = false
+        agenda.isEnabled = false
+        EjecutorTareas.enSegundoPlano({
+            val columnas = arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                ContactsContract.CommonDataKinds.Phone.NUMBER)
+            contentResolver.query(uri, columnas, null, null, null)?.use { cursor ->
+                if (!cursor.moveToFirst()) return@use null
+                val numero = cursor.getString(cursor.getColumnIndexOrThrow(columnas[1])).orEmpty()
+                val nombre = cursor.getString(cursor.getColumnIndexOrThrow(columnas[0])).orEmpty()
+                val limpio = ContactoEmergencia.normalizarTelefono(numero)
+                if (!limpio.matches(Regex("[+]?[0-9]{7,15}"))) return@use null
+                (nombre.trim().ifBlank { limpio }) to limpio
+            }
+        }) { resultado ->
+            if (isFinishing || isDestroyed || formulario !== dialogo || !dialogo.isShowing) return@enSegundoPlano
+            guardar.isEnabled = true
+            agenda.isEnabled = true
+            val datos = resultado.getOrNull()
+            if (datos == null) {
+                avisarAgenda()
+            } else {
+                campoNombreDialogo?.setText(datos.first)
+                campoTelefonoDialogo?.setText(datos.second)
+                dialogo.findViewById<TextView>(R.id.textoErrorFormulario).visibility = View.GONE
+                guardar.text = "Guardar contacto"
+            }
         }
     }
 
-    private fun obtenerTelefonoDeContacto(idContacto: String): String? {
-        val proyeccion = arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER)
-        val seleccion = "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?"
-        contentResolver.query(
-            ContactsContract.CommonDataKinds.Phone.CONTENT_URI, proyeccion, seleccion, arrayOf(idContacto), null
-        )?.use { cursor ->
-            if (cursor.moveToFirst()) {
-                return cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.CommonDataKinds.Phone.NUMBER))
-            }
-        }
-        return null
+    override fun onDestroy() {
+        formulario?.dismiss()
+        super.onDestroy()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("seleccionando", seleccionando)
+        outState.putString("edicion", editandoId)
         quickEscape.guardarEstado(outState)
         super.onSaveInstanceState(outState)
     }

@@ -59,7 +59,8 @@ class ContactoRepositoryLocal(
     }
 
     private fun validarTelefonoNoRepetido(actuales: List<ContactoEmergencia>, contacto: ContactoEmergencia) {
-        val repetido = actuales.any { it.id != contacto.id && it.telefono == contacto.telefono }
+        val numero = ContactoEmergencia.claveTelefono(contacto.telefono)
+        val repetido = actuales.any { it.id != contacto.id && ContactoEmergencia.claveTelefono(it.telefono) == numero }
         require(!repetido) { "Ya tienes un contacto con ese número." }
     }
 

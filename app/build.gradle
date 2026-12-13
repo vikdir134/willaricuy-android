@@ -45,8 +45,8 @@ android {
         applicationId "com.example.willaricuy"
         minSdk 21
         targetSdk 33
-        versionCode 2
-        versionName "1.1"
+        versionCode 3
+        versionName "1.2"
         // URL base HTTPS del backend (vacía = modo simulado local). Nunca credenciales de BD.
         buildConfigField "String", "API_BASE_URL", "\"\""
         buildConfigField 'String', 'API_COMUNITARIA_URL', groovy.json.JsonOutput.toJson(apiComunitaria)
@@ -85,4 +85,15 @@ dependencies {
     implementation 'androidx.credentials:credentials:1.2.2'
     implementation 'androidx.credentials:credentials-play-services-auth:1.2.2'
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.0'
+}
+
+// AGP 7.3 no incorpora automáticamente la salida RES de Google Services 4.4.
+// Enlazar el directorio por variante mantiene google_app_id dentro del APK.
+if (plugins.hasPlugin('com.google.gms.google-services')) {
+    android.applicationVariants.all { variant ->
+        def tarea = tasks.named("process${variant.name.capitalize()}GoogleServices")
+        variant.registerGeneratedResFolders(files(tarea.map {
+            it.outputs.files.filter { archivo -> archivo.name != 'gmpAppId' && !archivo.name.endsWith('.txt') }
+        }).builtBy(tarea))
+    }
 }

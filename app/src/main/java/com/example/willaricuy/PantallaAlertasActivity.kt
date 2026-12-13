@@ -135,12 +135,18 @@ abstract class PantallaAlertasActivity : AppCompatActivity() {
         }
     }
 
-    protected fun guardarCambio(tarea: () -> AlertaComunitaria) {
+    protected fun guardarCambio(abrirAlAceptar: Boolean = false, tarea: () -> AlertaComunitaria) {
         ejecutar(
             R.string.alerta_guardando,
             R.string.alerta_error_cambio,
             tarea,
-            ::mostrarDetalle,
+            { alerta ->
+                mostrarDetalle(alerta)
+                if (abrirAlAceptar && !quickEscape.estaVisible() && alerta.estado == "ACTIVA" &&
+                    alerta.respuesta == "ACEPTADA" && alerta.latitud != null && alerta.longitud != null) {
+                    abrirMapa(alerta.id)
+                }
+            },
             esCambio = true
         )
     }

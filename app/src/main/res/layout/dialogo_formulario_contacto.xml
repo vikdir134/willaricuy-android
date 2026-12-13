@@ -51,7 +51,7 @@
         style="@style/CampoFormularioEmergencia"
         android:hint="@string/hint_telefono_contacto"
         android:inputType="phone"
-        android:maxLength="15" />
+        android:maxLength="32" />
 
     <TextView
         android:id="@+id/textoErrorFormulario"

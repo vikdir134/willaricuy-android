@@ -42,6 +42,10 @@ class ContactoEmergencia(
         private val PATRON_TELEFONO = Regex("^\\+?[0-9]{7,15}$")
         private val SEPARADORES = Regex("[\\s\\-().]")
 
-        fun normalizarTelefono(valor: String): String = valor.replace(SEPARADORES, "")
+        // En Perú, el mismo móvil puede venir de la agenda con o sin prefijo internacional.
+        fun claveTelefono(valor: String): String =
+            normalizarTelefono(valor).replace(Regex("^(?:[+]?51|0051)(?=9[0-9]{8}$)"), "")
+
+        fun normalizarTelefono(valor: String): String = valor.replace(SEPARADORES, "").replace("\u00a0", "").replace("\u202f", "")
     }
 }

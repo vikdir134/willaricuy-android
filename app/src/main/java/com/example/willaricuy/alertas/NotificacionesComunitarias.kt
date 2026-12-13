@@ -11,13 +11,22 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
 
 internal object NotificacionesComunitarias {
-    fun configuradas(contexto: Context): Boolean = FirebaseApp.getApps(contexto).isNotEmpty()
+    fun configuradas(contexto: Context): Boolean = runCatching {
+        FirebaseApp.getApps(contexto).any { it.name == FirebaseApp.DEFAULT_APP_NAME } ||
+            FirebaseApp.initializeApp(contexto.applicationContext) != null
+    }.getOrDefault(false)
 
     fun permitidas(contexto: Context): Boolean {
         val permiso = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(contexto, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         val ajustes = contexto.getSharedPreferences("preferenciasWillaricuy", Context.MODE_PRIVATE)
-        return permiso && ajustes.getBoolean("notificarAlertas", true) &&
+        val canal = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            contexto.getSystemService(android.app.NotificationManager::class.java)
+                .getNotificationChannel(NotificacionesAlertasService.CANAL)
+        } else null
+        val canalHabilitado = Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+            canal?.importance != android.app.NotificationManager.IMPORTANCE_NONE
+        return permiso && canalHabilitado && ajustes.getBoolean("notificarAlertas", true) &&
             NotificationManagerCompat.from(contexto).areNotificationsEnabled()
     }
 
@@ -27,8 +36,17 @@ internal object NotificacionesComunitarias {
             alTerminar(null)
             return
         }
-        FirebaseMessaging.getInstance().token.addOnCompleteListener { resultado ->
-            alTerminar(if (resultado.isSuccessful && permitidas(aplicacion)) resultado.result else null)
+        val solicitud = runCatching { FirebaseMessaging.getInstance().token }.getOrNull()
+            ?: return alTerminar(null)
+        val reloj = android.os.Handler(android.os.Looper.getMainLooper())
+        var terminado = false
+        val vencer = Runnable { terminado = true; alTerminar(null) }
+        reloj.postDelayed(vencer, 25000)
+        solicitud.addOnCompleteListener { resultado ->
+            if (!terminado) {
+                reloj.removeCallbacks(vencer)
+                alTerminar(if (resultado.isSuccessful && permitidas(aplicacion)) resultado.result else null)
+            }
         }
     }
 

@@ -11,7 +11,7 @@
     <string name="foro_cambiar_distrito">%1$s · Cambiar</string>
     <string name="foro_distrito">Distrito</string>
     <string name="foro_distrito_falta">Escribe el nombre de un distrito.</string>
-    <string name="foro_distrito_ayuda">Escribe el nombre del distrito que quieres usar para filtrar.</string>
+    <string name="foro_distrito_ayuda">Selecciona un distrito de la lista.</string>
     <string name="foro_guardar">Guardar</string>
     <string name="foro_version_local">Vista de prueba con ejemplos. Conecta el servidor para publicar.</string>
     <string name="foro_publicacion_ejemplo">Persona anónima · Ejemplo</string>

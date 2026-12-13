@@ -8,9 +8,12 @@
                 <TextView style="@style/TextoCuerpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="20dp" android:text="La cuenta es opcional. Puedes volver y utilizar emergencia sin registrarte."/>
                 <EditText android:id="@+id/cuentaAlias" style="@style/CampoFormularioEmergencia" android:hint="Alias (no necesitas tu nombre real)" android:inputType="textPersonName" android:maxLength="40"/>
                 <EditText android:id="@+id/cuentaCorreo" style="@style/CampoFormularioEmergencia" android:hint="Correo electrónico" android:inputType="textEmailAddress" android:maxLength="254"/>
-                <EditText android:id="@+id/cuentaClave" style="@style/CampoFormularioEmergencia" android:hint="Contraseña (mínimo 10 caracteres)" android:inputType="textPassword" android:maxLength="128" android:saveEnabled="false"/>
+                <EditText android:id="@+id/cuentaClave" style="@style/CampoFormularioEmergencia" android:hint="Contraseña" android:inputType="textPassword" android:maxLength="128" android:saveEnabled="false"/>
+                <TextView android:id="@+id/cuentaRequisito" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Mínimo 10 caracteres (máximo 128)." android:textColor="@color/turquesa_oscuro" android:textSize="13sp" android:layout_marginTop="4dp"/>
                 <EditText android:id="@+id/cuentaConfirmar" style="@style/CampoFormularioEmergencia" android:hint="Confirmar contraseña" android:inputType="textPassword" android:maxLength="128" android:saveEnabled="false"/>
                 <CheckBox android:id="@+id/cuentaRespaldo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Autorizo almacenar una copia de los contactos de emergencia en el servidor. Puedo revocarlo desde Perfil." android:checked="false"/>
+                <ProgressBar android:id="@+id/cuentaProgreso" android:layout_width="32dp" android:layout_height="32dp" android:layout_gravity="center_horizontal" android:visibility="gone"/>
                 <Button android:id="@+id/cuentaAceptar" style="@style/BotonWillaricuy" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:background="@drawable/fondo_turquesa" android:backgroundTint="@null" android:textColor="@color/blanco" android:text="Continuar"/>
                 <Button android:id="@+id/cuentaAlternar" style="@style/BotonWillaricuy" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ya tengo una cuenta"/>
             </LinearLayout>
