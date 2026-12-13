@@ -94,6 +94,10 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
             startActivity(Intent(this, CuentaActivity::class.java).putExtra("modo", CuentaActivity.LOGIN))
             return
         }
+        if (!NotificacionesComunitarias.configuradas(this)) {
+            mostrarMensaje(R.string.comunidad_sin_firebase)
+            return
+        }
         val vinculada = instalacion.tokenReceptor() != null
         AlertDialog.Builder(this)
             .setTitle(R.string.comunidad_activar_participacion)
@@ -216,7 +220,8 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
             if (isFinishing || isDestroyed) return@enSegundoPlano
             actualizarPantalla()
             if (quickEscape.estaVisible()) return@enSegundoPlano
-            resultado.onFailure(::mostrarError)
+            resultado.onSuccess { (application as? com.example.willaricuy.alertas.AvisosEnApp)?.comprobar() }
+                .onFailure(::mostrarError)
         }
     }
 

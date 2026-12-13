@@ -26,7 +26,7 @@ abstract class PantallaAlertasActivity : AppCompatActivity() {
     protected lateinit var repositorio: RepositorioAlertasComunitarias
     protected lateinit var accionPrincipal: Button
     protected lateinit var accionSecundaria: Button
-    private lateinit var quickEscape: QuickEscapeNavigator
+    protected lateinit var quickEscape: QuickEscapeNavigator
     private lateinit var detalle: View
     private lateinit var mensaje: TextView
     private lateinit var lista: LinearLayout
@@ -85,6 +85,10 @@ abstract class PantallaAlertasActivity : AppCompatActivity() {
 
     override fun onPause() {
         reloj.removeCallbacks(recarga)
+        ++numeroConsulta
+        consultando = false
+        guardando = false
+        limpiarContenido()
         super.onPause()
     }
 
@@ -199,7 +203,10 @@ abstract class PantallaAlertasActivity : AppCompatActivity() {
     }
 
     protected fun pintarDetalle(alerta: AlertaComunitaria, resumen: String) {
-        limpiarContenido()
+        mensaje.visibility = View.GONE
+        accionPrincipal.visibility = View.GONE
+        accionSecundaria.visibility = View.GONE
+        lista.removeAllViews()
         detalle.visibility = View.VISIBLE
         findViewById<TextView>(R.id.estadoAlertaComunitaria).setText(estadoVisible(alerta))
         findViewById<TextView>(R.id.resumenAlertaComunitaria).text = resumen
@@ -223,7 +230,7 @@ abstract class PantallaAlertasActivity : AppCompatActivity() {
         mensaje.visibility = View.VISIBLE
     }
 
-    private fun limpiarContenido() {
+    protected open fun limpiarContenido() {
         detalle.visibility = View.GONE
         mensaje.visibility = View.GONE
         accionPrincipal.visibility = View.GONE

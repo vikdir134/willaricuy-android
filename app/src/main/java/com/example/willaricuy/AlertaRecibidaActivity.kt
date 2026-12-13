@@ -1,6 +1,7 @@
 package com.example.willaricuy
 
 import android.content.Intent
+import androidx.appcompat.app.AlertDialog
 import android.view.View
 import com.example.willaricuy.alertas.AlertaComunitaria
 
@@ -47,6 +48,21 @@ class AlertaRecibidaActivity : PantallaAlertasActivity() {
                 // Muestro el mapa cuando el servidor confirma la aceptación y entrega la ubicación.
                 if (alerta.latitud != null && alerta.longitud != null) {
                     mostrarAccion(accionPrincipal, R.string.mapa_emergencia_ver) { abrirMapa(alerta.id) }
+                    if (alerta.comparteZona) {
+                        mostrarAccion(accionSecundaria, R.string.zona_retirar) {
+                            guardarCambio { repositorio.compartirZona(alerta.id, false) }
+                        }
+                    } else {
+                        mostrarAccion(accionSecundaria, R.string.zona_compartir) {
+                            AlertDialog.Builder(this)
+                                .setTitle(R.string.zona_compartir)
+                                .setMessage(R.string.zona_consentimiento)
+                                .setNegativeButton(R.string.cancelar, null)
+                                .setPositiveButton(R.string.zona_compartir) { _, _ ->
+                                    guardarCambio { repositorio.compartirZona(alerta.id, true) }
+                                }.show()
+                        }
+                    }
                 }
             }
             "RECHAZADA" -> pintarDetalle(alerta, getString(R.string.alerta_recibida_rechazada))

@@ -73,12 +73,62 @@ export function actualizarToken(credencial, token) {
 }
 
 export async function listarAlertas(credencial, tipo) {
-    const { rows } = await db.query(consultas.alertasVisibles, [credencial, null, tipo]);
+    const { rows } = await db.query(consultas.alertasVisibles, [credencial, null, tipo, null]);
     return rows;
 }
 
+// Solo guardamos el consentimiento para una muestra concreta. Ninguna coordenada queda en memoria.
+// Al reiniciar este servidor o renovar la participación se requiere otra autorización.
+const permisos = new Map();
+
+function vigentes(id) {
+    const lista = permisos.get(id);
+    return lista && Object.fromEntries([...lista].map(([equipo, permiso]) => [equipo, permiso.muestra]));
+}
+
+export async function compartirZona(credencial, id, compartir) {
+    const { equipo, muestra } = await transaccion(async conexion => {
+        const actor = await obtenerDispositivo(conexion, credencial);
+        exigirCuenta(actor);
+        const { rows: [alerta] } = await conexion.query(consultas.bloquearAlerta, [actor.usuario_id, id]);
+        if (!alerta?.activa || alerta.respuesta !== 'ACEPTADA') {
+            throw new ErrorApi(409, 'Solo puedes compartir en una solicitud activa que aceptaste.');
+        }
+        const equipo = actor.dispositivo_id;
+        const { rows: [zona] } = await conexion.query(consultas.muestraParaCompartir, [equipo]);
+        if (compartir && !zona) throw new ErrorApi(409, 'Renueva tu participación antes de compartir.');
+        return { equipo, muestra: zona?.muestra };
+    });
+    const lista = permisos.get(id) ?? new Map();
+    clearTimeout(lista.get(equipo)?.temporizador);
+    lista.delete(equipo);
+    if (compartir) {
+        const temporizador = setTimeout(() => {
+            lista.delete(equipo);
+            if (!lista.size) permisos.delete(id);
+        }, 900_000);
+        temporizador.unref();
+        lista.set(equipo, { muestra, temporizador });
+    }
+    if (lista.size) permisos.set(id, lista);
+    else permisos.delete(id);
+    return verAlerta(credencial, id);
+}
+
+export function moverAlerta(credencial, id, { latitud, longitud, precisionM }) {
+    return transaccion(async conexion => {
+        const actor = await obtenerDispositivo(conexion, credencial);
+        if (!actor) throw new ErrorApi(404, 'Alerta no disponible.');
+        const { rows: [sesion] } = await conexion.query(consultas.moverOrigen, [id, actor.dispositivo_id]);
+        if (!sesion) throw new ErrorApi(404, 'Alerta no disponible.');
+        const cambio = await conexion.query(consultas.moverPosicion, [sesion.sesion_id, latitud, longitud, precisionM]);
+        if (cambio.rowCount !== 1) throw new ErrorApi(409, 'Ubicación no disponible.');
+        return verAlerta(credencial, id, conexion);
+    });
+}
+
 export async function verAlerta(credencial, id, conexion = db) {
-    const { rows } = await conexion.query(consultas.alertasVisibles, [credencial, id, 'todas']);
+    const { rows } = await conexion.query(consultas.alertasVisibles, [credencial, id, 'todas', vigentes(id) ?? null]);
     if (!rows.length) throw new ErrorApi(404, 'No encontramos esta alerta.');
     return rows[0];
 }

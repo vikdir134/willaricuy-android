@@ -1,0 +1,22 @@
+<resources>
+    <string name="zona_compartir">Compartir mi zona</string>
+    <string name="zona_retirar">Dejar de compartir mi zona</string>
+    <string name="zona_consentimiento">Solo quien pidió ayuda verá la zona aproximada de tu última participación, sin tu nombre. Puedes retirarla cuando quieras. Se oculta al renovar tu disponibilidad o cuando termine la alerta o tu participación.</string>
+    <string name="mapa_seguridad">Seguridad cercana</string>
+    <string name="mapa_consultar">Ver mi ubicación y servicios cercanos</string>
+    <string name="mapa_privacidad">El mapa consulta tu zona en OpenStreetMap. Verlo aquí no envía una alerta.</string>
+    <string name="mapa_personas">Ayudantes</string>
+    <string name="mapa_policia">Comisarías</string>
+    <string name="mapa_salud">Hospitales</string>
+    <string name="mapa_leyenda">● Tu ubicación   •   Servicios a 2 km</string>
+    <string name="mapa_zonas">Las zonas azules son aproximadas. Solo aparecen quienes aceptaron y compartieron su zona.</string>
+    <string name="mapa_sin_datos">No se pudieron consultar los servicios cercanos.</string>
+    <string name="mapa_distancia">%1$s · %2$d m</string>
+    <string name="mapa_conteo">%1$s\n%2$s</string>
+    <string name="mapa_iniciar">Actualizar ubicación en vivo</string>
+    <string name="mapa_detener">Pausar actualización en vivo</string>
+    <string name="mapa_detalle_vivo">Mientras tengas esta pantalla abierta, se actualizará tu ubicación cada 20 segundos. Quienes aceptaron solo verán tu zona aproximada. Al salir quedará la última posición hasta que termine la alerta.</string>
+    <string name="mapa_actualizacion_error">No se pudo actualizar el GPS. Se conserva la última posición.</string>
+    <string name="aviso_interno">Solicitud de ayuda cercana · Ver</string>
+    <string name="aviso_cerrar">Descartar aviso</string>
+</resources>

@@ -22,6 +22,6 @@
     <string name="comunidad_ubicacion_no_disponible">Se necesita una ubicación reciente con un margen de hasta 100 m. Revisa el GPS y vuelve a intentarlo.</string>
     <string name="comunidad_buscando_ubicacion">Buscando una ubicación reciente…</string>
     <string name="comunidad_confirmar_envio">Enviar alerta comunitaria</string>
-    <string name="comunidad_confirmar_envio_mensaje">El servidor usará tu ubicación precisa para buscar personas a 1 km. Solo quienes acepten ayudar verán tu zona aproximada. La alerta dura hasta una hora y puedes cancelarla antes.</string>
+    <string name="comunidad_confirmar_envio_mensaje">El servidor usará tu ubicación precisa para buscar personas a 1 km. Solo quienes acepten ayudar verán tu zona aproximada. El mapa consulta tu zona en OpenStreetMap. La alerta dura hasta una hora y puedes cancelarla antes.</string>
     <string name="comunidad_emitiendo">Enviando alerta…</string>
 </resources>

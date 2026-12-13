@@ -138,6 +138,8 @@ test('API comunitaria sobre el modelo del equipo', async (t) => {
 
     await t.test('privacidad del mapa, decisiones y cierre', async () => {
         const responder = (token, respuesta, codigo) => solicitar(detalle + '/respuesta', token, 'PUT', { respuesta }, codigo);
+        const compartir = (token, compartir, codigo) => solicitar(detalle + '/zona', token, 'PUT', { compartir }, codigo);
+        await compartir(acepta, true, 409);
         const zona = await responder(acepta, 'ACEPTADA');
         assert.equal(zona.latitud, -12.05);
         assert.equal(zona.longitud, -77.04);
@@ -145,8 +147,28 @@ test('API comunitaria sobre el modelo del equipo', async (t) => {
         await responder(acepta, 'RECHAZADA', 409);
         assert.equal((await responder(rechaza, 'RECHAZADA')).latitud, null);
         assert.equal((await solicitar(detalle, emisor)).aceptadas, 1);
+        assert.equal((await solicitar(detalle, emisor)).ayudantes, null);
+        await compartir(rechaza, true, 409);
+        assert.equal((await compartir(acepta, true)).comparteZona, true);
+        assert.equal((await solicitar(detalle, acepta)).ayudantes, null);
+        const puntos = (await solicitar(detalle, emisor)).ayudantes;
+        assert.equal(puntos.length, 1);
+        assert.deepEqual(Object.keys(puntos[0]), ['latitud', 'longitud']);
+        assert.equal((await compartir(acepta, false)).comparteZona, false);
+        assert.equal((await solicitar(detalle, emisor)).ayudantes, null);
+        await compartir(acepta, true);
+        await activar(acepta);
+        assert.equal((await solicitar(detalle, emisor)).ayudantes, null);
+        await compartir(acepta, true);
+        const mover = (token, codigo) => solicitar(detalle + '/ubicacion', token, 'PUT', { ...posicion, latitud: -12.061234 }, codigo);
+        await mover(acepta, 404);
+        assert.equal((await mover(emisor)).latitud, -12.061234);
+        assert.equal((await solicitar(detalle, acepta)).latitud, -12.06);
+        assert.equal((await db.query('SELECT 1 FROM willaricuy.posicion_ubicacion')).rowCount, 1);
         assert.equal((await solicitar(detalle + '/cancelacion', emisor, 'PUT')).estado, 'CANCELADA');
         assert.equal((await solicitar(detalle, acepta)).longitud, null);
+        await mover(emisor, 404);
+        assert.equal((await solicitar(detalle, emisor)).ayudantes, null);
         assert.equal((await db.query('SELECT 1 FROM willaricuy.posicion_ubicacion')).rowCount, 0);
         await responder(acepta, 'ACEPTADA', 409);
     });

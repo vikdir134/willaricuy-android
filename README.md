@@ -5,7 +5,7 @@ Aplicación Android de acompañamiento y ayuda ante situaciones de violencia, de
 ## Funciones actuales
 
 - Inicio con **Emergencia**, **Pedir ayuda** y acceso a la bandeja de alertas. La navegación principal reúne **Inicio**, **Guía** y **Perfil**.
-- Emisión, recepción y cancelación de alertas comunitarias. Los receptores pueden aceptar o rechazar la solicitud y consultar la zona aproximada en el mapa al aceptar.
+- Emisión, recepción y cancelación de alertas comunitarias. El mapa muestra tu ubicación, comisarías y hospitales cercanos. Los receptores pueden aceptar, ver la zona aproximada y elegir si comparten su zona. Los avisos llegan a la bandeja de la app y a Android mediante FCM cuando está configurado.
 - Foro anónimo en **Guía** para cuentas registradas, con publicaciones revisadas y mapa de calor por distrito. Se puede ampliar el mapa y abrir las cinco publicaciones más recientes de cada zona. El equipo revisor recibe la referencia y la foto adjunta.
 - Orientación, información, guía de denuncia, Línea 100, preguntas frecuentes y ayuda profesional.
 - Cuenta, perfil y preferencias de privacidad, notificaciones e idioma. Configuración inicial opcional con contactos, PIN local y respaldo voluntario.
@@ -35,6 +35,32 @@ El APK se genera en `app/build/outputs/apk/debug/app-debug.apk`.
 Para usar las alertas, configura la URL de la API al compilar. El [README del backend](backend/README.md) explica cómo verificar el modelo 2.1, hacer pruebas locales, compilar para el emulador y configurar Firebase.
 
 El foro compartido usa la misma `API_COMUNITARIA_URL`. La sección [Foro y revisión de publicaciones](backend/README.md#foro-y-revisión-de-publicaciones) explica cómo revisar los envíos y publicarlos.
+
+### Configuración del equipo
+
+El repositorio incluye el código, las migraciones 002 a 006 y `backend/.env.example`. Si solo compilas Android, necesitas el archivo `app/google-services.json` del proyecto Firebase para FCM y `API_COMUNITARIA_URL` para conectar con la API. Pon la URL en `willaricuy.local.properties` y recompila. Cuando el equipo use un backend compartido con HTTPS, basta con esa URL para los servicios de la app.
+
+Si cada integrante firma su APK con la clave de depuración de su equipo, registra cada SHA-1 en la misma app Android de Firebase para la verificación con Google. Usa `.\\gradlew.bat :app:signingReport` para obtenerla. Descarga nuevamente `google-services.json` después de agregar la huella. Para las pruebas con FCM usa un teléfono con Google Play Services o un emulador con una imagen de Google Play.
+
+Git ignora `google-services.json`, `willaricuy.local.properties`, `local.properties`, los APK, los archivos de firma y el `backend/.env` real. Quien ejecute el servidor configura PostgreSQL y las credenciales de FCM en su entorno. La clave de la cuenta de servicio debe permanecer del lado del servidor.
+
+### Probar en un celular por USB
+
+1. Inicia el backend y confirma que `/api/salud` responda. En este ejemplo escucha en el puerto 3001.
+2. Habilita **Opciones de desarrollador** y **Depuración USB** en Android. Conecta el teléfono y acepta la autorización USB. [Guía de Android Studio](https://developer.android.com/studio/run/device?hl=es-419)
+3. Desde PowerShell en la raíz del repositorio, conecta el puerto del teléfono al del equipo y genera el APK.
+
+   ```powershell
+   $adb = Join-Path $env:LOCALAPPDATA 'Android/Sdk/platform-tools/adb.exe'
+   & $adb devices
+   & $adb -d reverse tcp:3001 tcp:3001
+   .\\gradlew.bat :app:assembleDebug -PAPI_COMUNITARIA_URL=http://127.0.0.1:3001
+   & $adb -d install -r app/build/outputs/apk/debug/app-debug.apk
+   ```
+
+4. Abre Willaricuy y prueba el acceso de Perfil, la bandeja y el mapa. Para probar FCM usa dos instalaciones en un entorno aislado, por ejemplo un teléfono receptor y un emulador emisor. Activa **Participación comunitaria** en el receptor con una cuenta de Google que coincida con su correo en Willaricuy. Permite el GPS preciso y las notificaciones. Simula en el emulador una ubicación a menos de 1 km del receptor y comprueba los avisos en primer y segundo plano. Cancela la alerta al terminar.
+
+La conexión por USB necesita que la API de ese equipo siga activa. Para usar la app desde teléfonos sin USB ni acceso al equipo de desarrollo, compílala con la URL HTTPS de un backend accesible para el equipo.
 
 ## Estructura
 

@@ -11,7 +11,18 @@
             android:layout_weight="1" android:clipToPadding="false">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical" android:padding="@dimen/emg_padding_pantalla">
-                <TextView style="@style/TextoCuerpo" android:layout_width="match_parent"
+                <Button android:id="@+id/consultarZona" style="@style/BotonWillaricuy"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/mapa_consultar" />
+                <TextView style="@style/TextoCuerpoChico" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="@string/mapa_privacidad" />
+                <com.example.willaricuy.alertas.PanelSeguridad
+                    android:id="@+id/mapaSeguridad"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:visibility="gone" />
+                <TextView style="@style/TextoCuerpo" android:layout_marginTop="16dp" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:text="@string/ubicacion_compartir_instrucciones" />
                 <LinearLayout android:id="@+id/listaDestinatarios" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:layout_marginTop="16dp"

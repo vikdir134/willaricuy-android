@@ -51,13 +51,29 @@ Para usar **Run** desde Android Studio con el mismo servidor, crea `willaricuy.l
 
 Con un teléfono conectado por ADB, usa `adb reverse tcp:3000 tcp:3000` y compila con `-PAPI_COMUNITARIA_URL=http://127.0.0.1:3000`. Para instalar la app fuera de ese entorno, publica la API detrás de un proxy HTTPS y compila con la URL pública HTTPS. Para probar entre dos instalaciones, habilita la recepción en una y emite una alerta desde la otra, con ambas ubicaciones dentro del radio de 1 km.
 
+## Ubicación nativa y avisos
+
+- En **Compartir ubicación** puedes consultar tu posición y los servicios en un radio de 2 km sin avisar a terceros. La consulta de servicios usa una zona redondeada a dos decimales en Overpass. El mapa usa teselas de OpenStreetMap. La cobertura depende del proveedor. Un guion indica que no hay respuesta disponible.
+- En el detalle de una alerta emitida, **Actualizar ubicación en vivo** pide consentimiento. Android obtiene una muestra cada 20 segundos con la pantalla visible. `PUT /api/comunidad/alertas/{id}/ubicacion` reemplaza la posición de esa sesión. Solo el dispositivo emisor puede actualizarla. Ocultar, salir o pausar detiene el GPS. Los receptores que aceptaron ven la última zona aproximada hasta el cierre.
+- Tras aceptar, el receptor puede elegir **Compartir mi zona** o retirarla con `PUT /api/comunidad/alertas/{id}/zona` y `{"compartir":true}` o `false`. El emisor ve puntos anónimos en una cuadrícula de 0,005 grados. Solo se comparte la muestra de participación autorizada. Caduca en un máximo de 15 minutos. En esta versión los permisos residen en un solo proceso Node. Un reinicio los descarta. Antes de desplegar varias réplicas hay que centralizar los permisos y su revocación.
+- La bandeja consulta solicitudes pendientes en primer plano cada 10 segundos y al recibir FCM. El aviso se oculta en la vista discreta. Seleccionar un receptor o conseguir que FCM acepte un aviso no acredita que una persona lo haya leído.
+
 ## Verificar receptores y activar FCM
+
+### Preparación local
+
+1. En [Firebase](https://console.firebase.google.com/) elige el proyecto de la app y registra Android con `com.example.willaricuy`. Desde la raíz ejecuta `.\\gradlew.bat :app:signingReport` y agrega la huella SHA-1 de la firma de prueba. Repite el alta de la huella para cada firma de distribución.
+2. Configura Google como proveedor de acceso o crea los clientes OAuth de Android y web en Google Cloud. Este proyecto verifica el ID de Google en Node. No migra las cuentas de Supabase. Descarga el archivo actualizado en `app/google-services.json`. Si el archivo no incluye el cliente web, define `GOOGLE_WEB_CLIENT_ID` en `backend/.env`.
+3. Habilita [Firebase Cloud Messaging API](https://console.cloud.google.com/apis/library/fcm.googleapis.com). Usa una cuenta de servicio dedicada con el permiso [cloudmessaging.messages.create](https://docs.cloud.google.com/iam/docs/roles-permissions/firebasecloudmessaging). En un servidor de Google utiliza la identidad del entorno mediante ADC. Para desarrollo local con una clave JSON, guárdala fuera del repositorio en `%USERPROFILE%\\.willaricuy\\fcm.json` o configura su ruta absoluta con barras / en `GOOGLE_APPLICATION_CREDENTIALS`. La clave de servicio es privada y nunca debe incluirse en Android.
+4. Desde la raíz, ejecuta `npm --prefix backend run fcm:configurar`. Comprueba el paquete, la correspondencia del proyecto y el cliente web, y pide una validación HTTP v1 sin entregar mensajes. Solo si tiene éxito actualiza `backend/.env`. Para repetir la comprobación sin guardar usa `npm --prefix backend run fcm:verificar`.
+5. Reinicia el proceso Node e instala de nuevo Android. En emuladores de esta PC utiliza el puerto real de la API, por ejemplo `http://10.0.2.2:3001`. Para teléfonos fuera de la red de desarrollo despliega la API con HTTPS y configura `API_COMUNITARIA_URL`. Usa `NODE_ENV=production`, `ROLES_DEMO=false` y deshabilita las cuentas de demostración antes de exponer la API.
+6. En un entorno aislado con dos dispositivos y Google Play Services, activa la participación con Google en uno, concede los permisos y usa el otro para enviar una alerta de prueba dentro de 1 km. Verifica con la app en primer plano y en segundo plano, abre el aviso, acepta, comparte y retira tu zona, y cancela la alerta. No envíes pruebas a receptores reales.
+
+### Referencias de integración
 
 Crea en el mismo proyecto de Google un cliente OAuth Android con el paquete y la huella SHA-1 de la firma de la app, y un cliente OAuth web para el servidor. Configura `GOOGLE_WEB_CLIENT_ID` en `backend/.env` con el identificador del cliente web. Android lo obtiene de la API al iniciar la verificación. Consulta [Credential Manager para Android](https://developer.android.com/identity/sign-in/credential-manager-siwg) y [verificación en el servidor](https://developers.google.com/identity/sign-in/android/backend-auth).
 
-1. Registra la app Android `com.example.willaricuy` en Firebase y coloca su `google-services.json` en `app/`.
-2. Habilita Firebase Cloud Messaging API para el proyecto. En el backend configura `FIREBASE_PROJECT_ID` y credenciales de aplicación de Google con permiso de envío. Si usas un archivo de cuenta de servicio, guárdalo fuera del repositorio y señala su ruta en `GOOGLE_APPLICATION_CREDENTIALS`. [Configuración de FCM HTTP v1](https://firebase.google.com/docs/cloud-messaging/send/v1-api)
-3. Reinicia el backend, instala la app, concede permiso para avisos y activa la recepción. Para recibir avisos por FCM, el dispositivo tiene que poder conectarse a Google Play Services.
+Consulta la [configuración de FCM HTTP v1](https://firebase.google.com/docs/cloud-messaging/send/v1-api).
 
 El modelo requiere un token push y permiso de notificaciones para seleccionar receptores. Si el servidor tiene desactivado FCM, los avisos quedan en cola y la bandeja permite consultar las solicitudes ya asignadas. El aviso lleva solo el ID y la app consulta el estado al abrirlo.
 

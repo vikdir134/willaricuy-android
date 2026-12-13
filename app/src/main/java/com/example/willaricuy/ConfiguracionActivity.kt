@@ -156,6 +156,7 @@ class ConfiguracionActivity : AppCompatActivity() {
 
     private fun mostrarNotificaciones() {
         val claves = arrayOf("notificarAlertas", "notificarForo", "notificarBienestar")
+
         val seleccion = booleanArrayOf(preferencias.getBoolean(claves[0], true), preferencias.getBoolean(claves[1], true), preferencias.getBoolean(claves[2], false))
         AlertDialog.Builder(this).setTitle(R.string.notificaciones)
             .setMultiChoiceItems(R.array.opciones_notificaciones, seleccion) { _, posicion, marcada -> seleccion[posicion] = marcada }

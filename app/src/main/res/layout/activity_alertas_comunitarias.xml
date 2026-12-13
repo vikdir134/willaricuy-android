@@ -68,6 +68,20 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />
 
+                <com.example.willaricuy.alertas.PanelSeguridad
+                    android:id="@+id/mapaSeguridad"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:visibility="gone" />
+                <Button
+                    android:id="@+id/botonEnVivo"
+                    style="@style/BotonWillaricuy"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:visibility="gone" />
+
                 <Button
                     android:id="@+id/botonAccionAlertaComunitaria"
                     style="@style/BotonWillaricuy"

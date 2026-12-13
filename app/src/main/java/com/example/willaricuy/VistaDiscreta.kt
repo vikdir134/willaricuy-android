@@ -32,6 +32,7 @@ class VistaDiscreta(private val actividad: AppCompatActivity) {
         val ahora = Date()
         reloj.text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(ahora)
         fecha.text = DateFormat.getDateInstance(DateFormat.FULL, Locale.getDefault()).format(ahora)
+        (actividad.application as? com.example.willaricuy.alertas.AvisosEnApp)?.ocultar()
         contenido.visibility = View.INVISIBLE
         vista.visibility = View.VISIBLE
     }

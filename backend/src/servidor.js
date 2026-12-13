@@ -10,7 +10,7 @@ import { crearManejadorForo, ErrorForo } from './foro.js';
 import { procesarAvisos } from './notificaciones.js';
 import {
     ErrorApi, consultarParticipacion, guardarParticipacion, actualizarToken, listarAlertas, verAlerta,
-    emitirAlerta, responderAlerta, cancelarAlerta,
+    emitirAlerta, responderAlerta, cancelarAlerta, compartirZona, moverAlerta,
 } from './servicio.js';
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -142,6 +142,16 @@ export const servidor = createServer({ requestTimeout: 15000 }, async (solicitud
             && UUID.test(id || '') && extra === undefined) {
             if (metodo === 'GET' && accion === undefined) {
                 return responder(respuesta, 200, await verAlerta(credencial, id));
+            }
+            if (metodo === 'PUT' && accion === 'ubicacion') {
+                const posicion = await leerJson(solicitud);
+                validarCoordenadas(posicion);
+                return responder(respuesta, 200, await moverAlerta(credencial, id, posicion));
+            }
+            if (metodo === 'PUT' && accion === 'zona') {
+                const { compartir } = await leerJson(solicitud);
+                if (typeof compartir !== 'boolean') throw new ErrorApi(400, 'Indica si deseas compartir.');
+                return responder(respuesta, 200, await compartirZona(credencial, id, compartir));
             }
             if (metodo === 'PUT' && accion === 'respuesta') {
                 const { respuesta: decision } = await leerJson(solicitud);

@@ -52,6 +52,14 @@ class RepositorioAlertasComunitarias private constructor(private val contexto: C
         return leerAlerta(validar(respuesta).objeto())
     }
 
+    fun actualizarPosicion(id: String, posicion: PosicionUbicacion) =
+        consultarAlerta { api.put("${rutaAlerta(id)}/ubicacion", coordenadas(posicion), it) }
+
+    fun compartirZona(id: String, compartir: Boolean): AlertaComunitaria {
+        val datos = JSONObject().put("compartir", compartir)
+        return leerAlerta(validar(api.put("${rutaAlerta(id)}/zona", datos, instalacion.token())).objeto())
+    }
+
     fun cancelar(id: String): AlertaComunitaria =
         consultarAlerta { api.put("${rutaAlerta(id)}/cancelacion", token = it) }
 
@@ -106,7 +114,14 @@ class RepositorioAlertasComunitarias private constructor(private val contexto: C
         longitud = if (alerta.isNull("longitud")) null else alerta.getDouble("longitud"),
         respuesta = if (alerta.isNull("respuesta")) null else alerta.getString("respuesta"),
         destinatarios = if (alerta.isNull("destinatarios")) null else alerta.getInt("destinatarios"),
-        aceptadas = if (alerta.isNull("aceptadas")) null else alerta.getInt("aceptadas")
+        aceptadas = if (alerta.isNull("aceptadas")) null else alerta.getInt("aceptadas"),
+        comparteZona = alerta.optBoolean("comparteZona"),
+        ayudantes = alerta.optJSONArray("ayudantes")?.let { zonas ->
+            List(zonas.length()) {
+                val zona = zonas.getJSONObject(it)
+                ZonaAyuda(zona.getDouble("latitud"), zona.getDouble("longitud"))
+            }
+        }.orEmpty()
     )
 
     private fun validar(respuesta: RespuestaApi): RespuestaApi {

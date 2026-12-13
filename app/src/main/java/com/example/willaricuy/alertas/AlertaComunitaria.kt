@@ -9,7 +9,14 @@ data class AlertaComunitaria(
     val longitud: Double?,
     val respuesta: String?,
     val destinatarios: Int?,
-    val aceptadas: Int?
+    val aceptadas: Int?,
+    val comparteZona: Boolean = false,
+    val ayudantes: List<ZonaAyuda> = emptyList()
+)
+
+data class ZonaAyuda(
+    val latitud: Double,
+    val longitud: Double
 )
 
 object ExtrasAlerta {

@@ -96,6 +96,22 @@ export const consultas = {
         INSERT INTO willaricuy.posicion_ubicacion (sesion_id, latitud, longitud, precision_m)
         SELECT sesion_id, $2, $3, $4 FROM sesion
     `,
+    moverOrigen: `
+        SELECT s.sesion_id FROM willaricuy.alerta a JOIN willaricuy.sesion_ubicacion s USING (alerta_id)
+        WHERE a.alerta_id = $1 AND a.dispositivo_id = $2 AND a.tipo = 'COMUNITARIA'
+          AND a.estado = 'ACTIVA' AND a.expira_en > now() AND s.alerta_id = a.alerta_id
+          AND s.detenida_en IS NULL AND s.expira_en > now()
+        FOR UPDATE OF a, s
+    `,
+    moverPosicion: `
+        UPDATE willaricuy.posicion_ubicacion
+        SET latitud = $2, longitud = $3, precision_m = $4, registrada_en = clock_timestamp()
+        WHERE sesion_id = $1
+    `,
+    muestraParaCompartir: `
+        SELECT expira_en::text AS muestra FROM willaricuy.ubicacion_receptor
+        WHERE dispositivo_id = $1 AND expira_en > now()
+    `,
     elegirDestinatarios: 'SELECT willaricuy.preparar_alerta_comunitaria($1)',
 
     // El mapa de la base ya aplica la vigencia. Además, Android solo recibe
@@ -106,7 +122,9 @@ export const consultas = {
             CASE WHEN a.estado = 'ACTIVA' AND a.expira_en <= now() THEN 'EXPIRADA'
                 ELSE a.estado END AS estado,
             CASE WHEN d.estado_respuesta = 'VISTA' THEN 'PENDIENTE' ELSE d.estado_respuesta END AS respuesta,
-            m.latitud::float8, m.longitud::float8, totales.destinatarios, totales.aceptadas
+            coalesce(z.latitud, m.latitud)::float8 AS latitud,
+            coalesce(z.longitud, m.longitud)::float8 AS longitud, totales.destinatarios, totales.aceptadas, zonas.puntos AS ayudantes,
+            COALESCE(zonas.comparte, false) AS "comparteZona"
         FROM actor x
         JOIN willaricuy.alerta a ON a.tipo = 'COMUNITARIA'
         LEFT JOIN willaricuy.destinatario_comunitario d
@@ -114,11 +132,32 @@ export const consultas = {
         LEFT JOIN willaricuy.participacion_ayuda h ON h.usuario_id = d.usuario_id
         LEFT JOIN LATERAL willaricuy.mapa_alerta_usuario(a.alerta_id, x.usuario_id) m
             ON a.usuario_id = x.usuario_id OR d.estado_respuesta = 'ACEPTADA'
+        -- La zona inicial se conserva para la selección. Solo se proyecta la última
+        -- posición redondeada cuando el mapa ya autorizó al receptor que aceptó.
+        LEFT JOIN LATERAL (
+            SELECT round(p.latitud, 2) AS latitud, round(p.longitud, 2) AS longitud
+            FROM willaricuy.sesion_ubicacion s JOIN willaricuy.posicion_ubicacion p USING (sesion_id)
+            WHERE s.alerta_id = a.alerta_id AND m.nivel_ubicacion = 'APROXIMADA'
+            ORDER BY p.registrada_en DESC LIMIT 1
+        ) z ON true
         LEFT JOIN LATERAL (
             SELECT count(*)::int AS destinatarios,
                 count(*) FILTER (WHERE t.estado_respuesta = 'ACEPTADA')::int AS aceptadas
             FROM willaricuy.destinatario_comunitario t WHERE t.alerta_id = a.alerta_id
         ) totales ON a.usuario_id = x.usuario_id
+        LEFT JOIN LATERAL (
+            SELECT json_agg(json_build_object('latitud', round(l.latitud * 200) / 200,
+                'longitud', round(l.longitud * 200) / 200)) FILTER (WHERE a.usuario_id = x.usuario_id) AS puntos,
+                bool_or(l.dispositivo_id = x.dispositivo_id) AS comparte
+            FROM willaricuy.destinatario_comunitario t
+            JOIN willaricuy.participacion_ayuda p ON p.usuario_id = t.usuario_id AND p.estado = 'HABILITADA'
+            JOIN willaricuy.usuario u ON u.usuario_id = t.usuario_id AND u.estado = 'ACTIVO'
+            JOIN willaricuy.ubicacion_receptor l ON l.usuario_id = t.usuario_id AND l.expira_en > now()
+            JOIN willaricuy.dispositivo e ON e.dispositivo_id = l.dispositivo_id
+                AND e.revocado_en IS NULL AND e.credencial_expira_en > now()
+            WHERE t.alerta_id = a.alerta_id AND t.estado_respuesta = 'ACEPTADA' AND t.expira_en > now()
+                AND ($4::jsonb ->> l.dispositivo_id::text) = l.expira_en::text
+        ) zonas ON m.latitud IS NOT NULL AND $4::jsonb IS NOT NULL
         WHERE x.vigente AND ($2::uuid IS NULL OR a.alerta_id = $2) AND (
             (a.usuario_id = x.usuario_id AND $3 <> 'recibidas')
             OR (x.verificada AND h.estado = 'HABILITADA' AND $3 <> 'emitidas')

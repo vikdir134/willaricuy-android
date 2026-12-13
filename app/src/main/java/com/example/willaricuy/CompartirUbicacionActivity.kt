@@ -1,6 +1,10 @@
 package com.example.willaricuy
 
 import android.Manifest
+import com.example.willaricuy.alertas.PanelSeguridad
+import com.example.willaricuy.alertas.PuntoMapa
+import com.example.willaricuy.alertas.UbicacionComunitaria
+import android.widget.Toast
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
@@ -37,6 +41,30 @@ class CompartirUbicacionActivity : AppCompatActivity(), UbicacionListener {
         estado.setText(R.string.ubicacion_sin_posicion_reciente)
     }
 
+    private val gpsMapa by lazy { UbicacionComunitaria(this) }
+    private val panel by lazy { findViewById<PanelSeguridad>(R.id.mapaSeguridad) }
+    private val permisoMapa = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        if (gpsMapa.tienePermiso()) consultarZona()
+        else Toast.makeText(this, R.string.sin_permiso_ubicacion, Toast.LENGTH_LONG).show()
+    }
+
+    private fun consultarZona() {
+        if (quickEscape.estaVisible()) return
+        findViewById<Button>(R.id.consultarZona).setText(R.string.esperando_ubicacion)
+        gpsMapa.obtener { posicion ->
+            findViewById<Button>(R.id.consultarZona).setText(R.string.mapa_consultar)
+            if (quickEscape.estaVisible()) return@obtener
+            if (posicion != null) panel.mostrar(PuntoMapa(posicion.latitud, posicion.longitud, false))
+            else Toast.makeText(this, R.string.ubicacion_sin_posicion_reciente, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun ocultarMapa() {
+        gpsMapa.cancelar()
+        panel.limpiar()
+        findViewById<Button>(R.id.consultarZona).setText(R.string.mapa_consultar)
+    }
+
     private val permisos = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (seleccionado == null) return@registerForActivityResult
         if (ubicacion.tienePermiso()) iniciarBusqueda() else alFallar(MotivoFalloUbicacion.SIN_PERMISO)
@@ -60,10 +88,15 @@ class CompartirUbicacionActivity : AppCompatActivity(), UbicacionListener {
             confirmacion?.dismiss()
             detenerBusqueda()
             estado.text = ""
+            ocultarMapa()
             quickEscape.mostrar()
         }
         findViewById<Button>(R.id.botonAgregarContactoUbicacion).setOnClickListener {
             startActivity(Intent(this, ContactosEmergenciaActivity::class.java))
+        }
+        findViewById<Button>(R.id.consultarZona).setOnClickListener {
+            if (gpsMapa.tienePermiso()) consultarZona()
+            else permisoMapa.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
         }
         seleccionado = savedInstanceState?.getString("contactoPermiso")?.let { id ->
             fabrica.contactos().obtenerTodos().firstOrNull { it.id == id }
@@ -159,6 +192,7 @@ class CompartirUbicacionActivity : AppCompatActivity(), UbicacionListener {
     }
 
     override fun onStop() {
+        ocultarMapa()
         super.onStop()
         confirmacion?.dismiss()
         if (buscando) {

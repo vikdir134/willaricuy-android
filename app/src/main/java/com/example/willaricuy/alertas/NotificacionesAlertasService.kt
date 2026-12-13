@@ -30,6 +30,7 @@ class NotificacionesAlertasService : FirebaseMessagingService() {
         val id = mensaje.data["alertaId"] ?: return
         if (runCatching { UUID.fromString(id).toString() }.getOrNull() != id) return
 
+        (application as? AvisosEnApp)?.comprobar()
         crearCanal()
         val abrirAlerta = Intent(this, AlertaRecibidaActivity::class.java).apply {
             data = Uri.parse("willaricuy://alertas/$id")

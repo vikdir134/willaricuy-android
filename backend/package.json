@@ -9,6 +9,8 @@
   "scripts": {
     "test": "node --test",
     "start": "node src/servidor.js",
+    "fcm:configurar": "node src/configurar-fcm.js --guardar",
+    "fcm:verificar": "node src/configurar-fcm.js",
     "db:verificar": "node src/administrar.js verificar",
     "db:migrar": "node src/administrar.js migrar",
     "foro:revisar": "node src/moderar-foro.js"
