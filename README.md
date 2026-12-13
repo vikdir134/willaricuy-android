@@ -6,7 +6,7 @@ Aplicación Android de acompañamiento y ayuda ante situaciones de violencia, de
 
 - Inicio con **Emergencia**, **Pedir ayuda** y acceso a la bandeja de alertas. La navegación principal reúne **Inicio**, **Guía** y **Perfil**.
 - Emisión, recepción y cancelación de alertas comunitarias. Los receptores pueden aceptar o rechazar la solicitud y consultar la zona aproximada en el mapa al aceptar.
-- Foro anónimo en **Guía** para cuentas registradas, con publicaciones revisadas y mapa de avisos aprobados por distrito. El equipo revisor recibe la referencia y la foto adjunta.
+- Foro anónimo en **Guía** para cuentas registradas, con publicaciones revisadas y mapa de calor por distrito. Se puede ampliar el mapa y abrir las cinco publicaciones más recientes de cada zona. El equipo revisor recibe la referencia y la foto adjunta.
 - Orientación, información, guía de denuncia, Línea 100, preguntas frecuentes y ayuda profesional.
 - Cuenta, perfil y preferencias de privacidad, notificaciones e idioma. Configuración inicial opcional con contactos, PIN local y respaldo voluntario.
 - Opción **Ocultar**, que muestra una vista discreta con fecha y hora.

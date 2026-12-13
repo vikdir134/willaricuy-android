@@ -63,7 +63,9 @@ El modelo requiere un token push y permiso de notificaciones para seleccionar re
 
 ## Foro y revisión de publicaciones
 
-El foro usa la cuenta de Perfil para leer, acceder al mapa y publicar desde **Guía**. El autor puede consultar el estado en **Mis publicaciones**. Las publicaciones antiguas se conservan sin reasignar sus autores. En el mapa, toca la zona de calor o elige un distrito de la lista para abrir sus avisos aprobados. Si un distrito solo tiene avisos pendientes o publicaciones de tipo mensaje, no aparece como zona de calor.
+El foro usa la cuenta de Perfil para leer, acceder al mapa y publicar desde **Guía**. El autor puede consultar el estado en **Mis publicaciones**. Las publicaciones antiguas se conservan sin reasignar sus autores. El mapa se abre desde **Guía y Comunidad** o desde el foro. El color y el número de cada distrito representan todas sus publicaciones públicas, tanto mensajes como avisos. Los envíos pendientes o rechazados quedan fuera del mapa. La búsqueda conserva la escala de intensidad de todos los distritos.
+
+Toca el mapa o el distrito de la lista para consultar las cinco publicaciones más recientes, ordenadas por fecha de creación. La ruta `GET /api/foro/distritos/{id}/publicaciones` usa la sesión de Perfil y devuelve solo el ID, el texto público y la fecha. Se conserva la ruta `/avisos` para versiones anteriores.
 
 Con una cuenta de rol `APROBADOR` entra a **Guía → Foro → Revisar publicaciones**. Abre una publicación, revisa su evidencia y ajusta el texto público antes de aprobar o rechazar. El servidor registra el revisor, impide la autoaprobación y solo acepta la primera decisión. El equipo también puede usar la consola de administración desde `backend` si tiene conexión privada a PostgreSQL.
 
@@ -75,7 +77,7 @@ npm.cmd run foro:revisar -- aprobar <id> texto-publico.txt
 npm.cmd run foro:revisar -- rechazar <id>
 ```
 
-Para publicar el relato tal como se envió, omite `texto-publico.txt` al aprobar. Revisa que el texto público no identifique a personas ni revele direcciones. La referencia del lugar y la foto se guardan para el equipo revisor y quedan fuera de la API pública. El mapa agrupa por distrito los avisos comunitarios aprobados. La etiqueta de aviso describe lo reportado por la comunidad.
+Para publicar el relato tal como se envió, omite `texto-publico.txt` al aprobar. Revisa que el texto público no identifique a personas ni revele direcciones. La referencia del lugar y la foto se guardan para el equipo revisor y quedan fuera de la API pública. Las zonas de calor corresponden al centro de cada distrito y no revelan la ubicación exacta del envío.
 
 ## Equipo y conversaciones
 

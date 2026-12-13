@@ -269,7 +269,7 @@ test('API comunitaria sobre el modelo del equipo', async (t) => {
         assert.equal((await emitir(randomUUID(), secreto())).destinatarios, 0);
     });
 
-    await t.test('el mapa cuenta y abre solo avisos aprobados del distrito elegido', async () => {
+    await t.test('el mapa cuenta mensajes y avisos públicos y mantiene la consulta anterior de avisos', async () => {
         const token = tokenMapa;
         async function publicar(distrito, tipo = 'AVISO') {
             const id = randomUUID();
@@ -291,12 +291,29 @@ test('API comunitaria sobre el modelo del equipo', async (t) => {
         await solicitar(ruta, null, 'GET', undefined, 401);
         const distritos = await solicitar('/foro/distritos', token);
         const avisos = await solicitar(ruta, token);
-        assert.equal(distritos.find(d => d.id === 'miraflores').reportes, 2);
+        assert.equal(distritos.find(d => d.id === 'miraflores').reportes, 3);
         assert.deepEqual(new Set(avisos.map(a => a.id)), new Set([aviso, segundo]));
         assert.ok(!avisos.some(a => a.id === pendiente || a.id === otroDistrito || a.id === mensaje));
         const visible = avisos.find(a => a.id === aviso);
         assert.equal(visible.mensaje, 'Texto público del aviso');
         assert.deepEqual(Object.keys(visible).sort(), ['fecha', 'id', 'mensaje']);
+        const detalle = '/foro/distritos/miraflores/publicaciones';
+        await solicitar(detalle, null, 'GET', undefined, 401);
+        assert.deepEqual(new Set((await solicitar(detalle, token)).map(p => p.id)), new Set([aviso, segundo, mensaje]));
+        const recientes = [];
+        for (let i = 0; i < 6; i++) {
+            const id = await publicar('miraflores', i % 2 ? 'AVISO' : 'MENSAJE');
+            await decidirPublicacion(db, id, 'APROBADA', 'Público ' + i);
+            recientes.unshift(id);
+        }
+        await decidirPublicacion(db, await publicar('miraflores'), 'RECHAZADA');
+        const cinco = await solicitar(detalle, token);
+        assert.deepEqual(cinco.map(p => p.id), recientes.slice(0, 5));
+        assert.equal(cinco[0].mensaje, 'Público 5');
+        assert.deepEqual(Object.keys(cinco[0]).sort(), ['fecha', 'id', 'mensaje']);
+        const totales = await solicitar('/foro/distritos', token);
+        assert.equal(totales.find(d => d.id === 'miraflores').reportes, 9);
+        assert.equal(totales.find(d => d.id === 'lima').reportes, 1);
     });
 
     await t.test('roles, revisión sin autoaprobación y chat privado entre dos cuentas', async () => {

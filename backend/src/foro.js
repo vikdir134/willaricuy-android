@@ -14,15 +14,18 @@ const listarDistritos = `
     SELECT d.id, d.nombre, d.latitud, d.longitud, count(p.id)::int AS reportes
     FROM willaricuy_foro.distritos d
     LEFT JOIN willaricuy_foro.publicaciones p ON p.distrito_id = d.id
-        AND p.tipo = 'AVISO' AND p.estado = 'APROBADA'
+        AND p.estado = 'APROBADA'
     GROUP BY d.id ORDER BY d.nombre`;
 
-const listarAvisos = `
+const publicacionesDistrito = `
     SELECT p.id, p.texto_publico AS mensaje,
         trunc(extract(epoch FROM p.creada_en) * 1000)::bigint AS fecha
     FROM willaricuy_foro.publicaciones p
-    WHERE p.distrito_id = $1 AND p.tipo = 'AVISO' AND p.estado = 'APROBADA'
-    ORDER BY p.creada_en DESC, p.id DESC`;
+    WHERE p.distrito_id = $1 AND p.estado = 'APROBADA'`;
+const orden = ' ORDER BY p.creada_en DESC, p.id DESC';
+const listarRecientes = publicacionesDistrito + orden + ' LIMIT 5';
+// Compatibilidad con las versiones que solo consultaban avisos del lugar.
+const listarAvisos = publicacionesDistrito + " AND p.tipo = 'AVISO'" + orden;
 
 export class ErrorForo extends Error {
     constructor(codigo, mensaje) {
@@ -127,9 +130,9 @@ export function crearManejadorForo(db, responder, leerJson, autenticarCuenta) {
             const { rows } = await db.query(listarDistritos);
             return responder(respuesta, 200, rows);
         }
-        const distrito = /^\/api\/foro\/distritos\/([a-z-]{1,32})\/avisos$/.exec(ruta)?.[1];
+        const distrito = /^\/api\/foro\/distritos\/([a-z-]{1,32})\/(avisos|publicaciones)$/.exec(ruta);
         if (metodo === 'GET' && distrito) {
-            const { rows } = await db.query(listarAvisos, [distrito]);
+            const { rows } = await db.query(distrito[2] === 'avisos' ? listarAvisos : listarRecientes, [distrito[1]]);
             return responder(respuesta, 200, rows);
         }
         if (ruta === '/api/foro/publicaciones') {

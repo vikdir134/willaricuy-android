@@ -180,7 +180,7 @@
     <string name="ubicacion_local">Vista previa</string>
     <string name="ubicacion_privada">Ubicación desactivada en privacidad</string>
     <string name="habilitar_ubicacion_perfil">Habilita compartir ubicación desde Perfil para continuar.</string>
-    <string name="acerca_descripcion">Willaricuy %1$s es un proyecto académico. El chat conecta cuentas y puede incluir perfiles de prueba. Las alertas comunitarias requieren conexión y personas disponibles.</string>
+    <string name="acerca_descripcion">Willaricuy %1$s es un proyecto académico. El directorio incluye perfiles ficticios con fines educativos. Las alertas comunitarias requieren conexión y personas disponibles.</string>
     <string name="accion_ver_ubicacion">Compartir ubicación</string>
     <string name="accion_ver_contactos">Contactos</string>
     <string name="mensaje_boton">Mensaje</string>

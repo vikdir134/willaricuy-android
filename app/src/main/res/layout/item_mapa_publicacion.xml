@@ -1,0 +1,8 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp"
+    android:orientation="vertical" android:background="@drawable/cuadro_turquesa" android:padding="14dp">
+    <TextView android:id="@+id/mapaFecha" style="@style/TextoCuerpoChico" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textColor="@color/turquesa_oscuro" android:fontFamily="@font/inter_bold"/>
+    <TextView android:id="@+id/mapaMensaje" style="@style/TextoCuerpo" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="@color/texto"/>
+</LinearLayout>

@@ -5,7 +5,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
+import android.widget.ScrollView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import com.example.willaricuy.R
@@ -27,17 +27,17 @@ class MapaForoActivity : AppCompatActivity() {
     private var distritos = emptyList<DistritoForo>()
     private var seleccionado: String? = null
     private var cargado = false
-    private var avisoDialogo: AlertDialog? = null
-    private var solicitudAvisos = 0
+    private val panel by lazy { findViewById<View>(R.id.mapaPanel) }
+    private val contenido by lazy { findViewById<View>(R.id.mapaContenido) }
+    private var solicitud = 0
+    @Volatile private var versionMapa = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (foro.usuario == null) { finish(); return }
         setContentView(R.layout.activity_mapa_foro)
         discreta = configurarTituloForo(R.string.foro_mapa_calor, savedInstanceState) {
-            solicitudAvisos++
-            avisoDialogo?.dismiss()
-            mostrarDistritos()
+            cerrarPanel()
         }
         mapa = findViewById(R.id.foroMapaDistritos)
         lista = findViewById(R.id.foroListaMapa)
@@ -46,6 +46,13 @@ class MapaForoActivity : AppCompatActivity() {
         actualizar = findViewById(R.id.foroActualizarMapa)
         seleccionado = savedInstanceState?.getString("seleccionado")
         mapa.alPulsarDistrito = ::abrirDistrito
+        configurarZoom()
+        panel.setOnClickListener { cerrarPanel() }
+        findViewById<View>(R.id.mapaCerrarPanel).setOnClickListener { cerrarPanel() }
+        findViewById<View>(R.id.botonVolver).apply {
+            contentDescription = getString(R.string.volver_inicio)
+            setOnClickListener { if (!cerrarPanel()) finish() }
+        }
         buscador.setQuery(savedInstanceState?.getString("consulta").orEmpty(), false)
         buscador.clearFocus()
         buscador.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
@@ -65,6 +72,36 @@ class MapaForoActivity : AppCompatActivity() {
         cargarBase()
     }
 
+    private fun configurarZoom() {
+        val acercar = findViewById<Button>(R.id.mapaAcercar)
+        val alejar = findViewById<Button>(R.id.mapaAlejar)
+        acercar.setOnClickListener { mapa.cambiarZoom(2f) }
+        alejar.setOnClickListener { mapa.cambiarZoom(.5f) }
+        findViewById<Button>(R.id.mapaCentrar).setOnClickListener {
+            buscador.setQuery("", false)
+            buscador.clearFocus()
+            mapa.cambiarZoom(.25f)
+        }
+        mapa.alCambiarZoom = { zoom ->
+            acercar.isEnabled = zoom < 4f
+            alejar.isEnabled = zoom > 1f
+            findViewById<TextView>(R.id.mapaZoom).text = getString(R.string.mapa_zoom, zoom)
+        }
+        mapa.alCambiarZoom?.invoke(1f)
+        mapa.alPedirDetalle = { centro, nivel, zona ->
+            val version = ++versionMapa
+            tareasMapa.ejecutar({
+                if (version == versionMapa) ImagenMapaEmergencia(this).cargarBase(centro, nivel) else null
+            }) { resultado ->
+                // Si falla un cuadro de mayor resolución, la base sigue siendo navegable.
+                if (version == versionMapa) resultado.getOrNull()?.let {
+                    mapa.mostrarBase(it, zona)
+                    findViewById<View>(R.id.foroMapaAtribucion).visibility = View.VISIBLE
+                }
+            }
+        }
+    }
+
     private fun cargarBase() {
         val reintentarBase = findViewById<Button>(R.id.foroReintentarBase)
         reintentarBase.visibility = View.GONE
@@ -81,9 +118,11 @@ class MapaForoActivity : AppCompatActivity() {
     }
 
     private fun cargarDistritos() {
-        actualizar.visibility = View.GONE
+        actualizar.isEnabled = false
         estado.setText(R.string.foro_cargando)
         tareas.ejecutar(foro::distritos) { resultado ->
+            actualizar.isEnabled = true
+            actualizar.visibility = View.VISIBLE
             resultado.onSuccess {
                 distritos = it
                 cargado = true
@@ -91,7 +130,6 @@ class MapaForoActivity : AppCompatActivity() {
             }.onFailure {
                 if (it is ErrorForo && it.codigo == 401) { finish(); return@ejecutar }
                 estado.text = it.mensajeForo(this)
-                actualizar.visibility = View.VISIBLE
             }
         }
     }
@@ -99,7 +137,7 @@ class MapaForoActivity : AppCompatActivity() {
     private fun mostrarDistritos() {
         val consulta = normalizarBusquedaForo(buscador.query.toString())
         val visibles = distritos.filter { normalizarBusquedaForo(it.nombre).contains(consulta) }
-        mapa.mostrar(visibles, seleccionado)
+        mapa.mostrar(visibles, seleccionado, distritos.maxOfOrNull { it.reportes } ?: 0)
         lista.removeAllViews()
         estado.setText(when {
             visibles.isEmpty() -> R.string.foro_mapa_sin_resultados
@@ -124,15 +162,17 @@ class MapaForoActivity : AppCompatActivity() {
         seleccionado = distrito.id
         mostrarDistritos()
         estado.setText(R.string.foro_cargando)
-        val solicitud = ++solicitudAvisos
-        tareas.ejecutar({ foro.avisosDistrito(distrito) }) { resultado ->
-            if (solicitud != solicitudAvisos || discreta?.estaVisible() == true) return@ejecutar
+        val actual = ++solicitud
+        val usuario = foro.usuario
+        tareas.ejecutar({ foro.publicacionesDistrito(distrito) }) { resultado ->
+            if (actual != solicitud || discreta?.estaVisible() == true || foro.usuario != usuario) {
+                if (foro.usuario == null && discreta?.estaVisible() == false) finish()
+                return@ejecutar
+            }
             mostrarDistritos()
-            resultado.onSuccess { avisos ->
-                if (avisos.isEmpty()) {
-                    // La moderación pudo cambiar mientras el mapa estaba abierto.
-                    cargarDistritos()
-                } else mostrarAvisos(distrito, avisos)
+            resultado.onSuccess { publicaciones ->
+                if (publicaciones.isEmpty()) cargarDistritos()
+                else mostrarPublicaciones(distrito, publicaciones)
             }.onFailure {
                 if (it is ErrorForo && it.codigo == 401) finish()
                 else estado.text = it.mensajeForo(this)
@@ -140,19 +180,32 @@ class MapaForoActivity : AppCompatActivity() {
         }
     }
 
-    private fun mostrarAvisos(distrito: DistritoForo, avisos: List<AvisoDistrito>) {
-        val formato = DateFormat.getDateInstance()
-        val resumenes = avisos.map { aviso ->
-            val resumen = if (aviso.mensaje.length > 100) aviso.mensaje.take(100).trimEnd() + "…" else aviso.mensaje
-            "${formato.format(Date(aviso.fecha))}\n$resumen"
-        }.toTypedArray()
-        avisoDialogo = AlertDialog.Builder(this).setTitle(distrito.nombre)
-            .setItems(resumenes) { _, indice ->
-                avisoDialogo = AlertDialog.Builder(this).setTitle(distrito.nombre)
-                    .setMessage(avisos[indice].mensaje)
-                    .setNegativeButton(R.string.foro_volver) { _, _ -> mostrarAvisos(distrito, avisos) }
-                    .setPositiveButton(R.string.aceptar, null).show()
-            }.setPositiveButton(R.string.aceptar, null).show()
+    private fun mostrarPublicaciones(distrito: DistritoForo, publicaciones: List<PublicacionDistrito>) {
+        val formato = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+        val tarjetas = findViewById<LinearLayout>(R.id.mapaPublicaciones)
+        tarjetas.removeAllViews()
+        publicaciones.take(5).forEach { publicacion ->
+            val tarjeta = layoutInflater.inflate(R.layout.item_mapa_publicacion, tarjetas, false)
+            tarjeta.findViewById<TextView>(R.id.mapaFecha).text = formato.format(Date(publicacion.fecha))
+            tarjeta.findViewById<TextView>(R.id.mapaMensaje).text = publicacion.mensaje
+            tarjetas.addView(tarjeta)
+        }
+        contenido.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        panel.visibility = View.VISIBLE
+        findViewById<TextView>(R.id.mapaDistritoTitulo).apply {
+            text = distrito.nombre
+            requestFocus()
+        }
+        findViewById<ScrollView>(R.id.mapaScrollPublicaciones).scrollTo(0, 0)
+    }
+
+    private fun cerrarPanel(): Boolean {
+        solicitud++
+        val abierto = panel.visibility == View.VISIBLE
+        panel.visibility = View.GONE
+        contenido.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        if (cargado) mostrarDistritos()
+        return abierto
     }
 
     override fun onResume() {
@@ -170,11 +223,11 @@ class MapaForoActivity : AppCompatActivity() {
 
     @Deprecated("Mantiene la vista discreta al volver.")
     override fun onBackPressed() {
-        if (discreta?.volverSiEstaVisible() != true) super.onBackPressed()
+        if (discreta == null || (discreta?.volverSiEstaVisible() != true && !cerrarPanel())) super.onBackPressed()
     }
 
     override fun onDestroy() {
-        avisoDialogo?.dismiss()
+        versionMapa++
         tareas.cerrar()
         tareasMapa.cerrar()
         super.onDestroy()

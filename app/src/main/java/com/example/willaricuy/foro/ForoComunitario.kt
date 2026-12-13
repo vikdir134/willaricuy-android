@@ -23,7 +23,7 @@ internal data class DistritoForo(
 
 internal class ErrorForo(mensaje: String, val codigo: Int = 0) : Exception(mensaje)
 
-internal data class AvisoDistrito(val mensaje: String, val fecha: Long)
+internal data class PublicacionDistrito(val mensaje: String, val fecha: Long)
 
 internal class ForoComunitario(private val contexto: Context) {
     private val sesion = SesionManager.obtener(contexto)
@@ -74,11 +74,11 @@ internal class ForoComunitario(private val contexto: Context) {
         }
     }
 
-    fun avisosDistrito(distrito: DistritoForo): List<AvisoDistrito> {
+    fun publicacionesDistrito(distrito: DistritoForo): List<PublicacionDistrito> {
         val token = tokenRequerido()
-        val respuesta = api.get("/api/foro/distritos/${distrito.id}/avisos", token)
+        val respuesta = api.get("/api/foro/distritos/${distrito.id}/publicaciones", token)
         return arreglo(respuestaAutenticada(token, respuesta)) {
-            AvisoDistrito(it.getString("mensaje"), it.getLong("fecha"))
+            PublicacionDistrito(it.getString("mensaje"), it.getLong("fecha"))
         }
     }
 

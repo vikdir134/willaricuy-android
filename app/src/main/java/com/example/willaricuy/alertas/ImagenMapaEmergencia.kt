@@ -16,6 +16,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.math.PI
 import kotlin.math.asinh
+import kotlin.math.atan
+import kotlin.math.sinh
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.tan
@@ -107,6 +109,14 @@ internal class ImagenMapaEmergencia(private val contexto: Context) {
             val (x, y) = proyectar(punto, acercamiento)
             val (centroX, centroY) = proyectar(centro, acercamiento)
             return PointF((x - centroX + LADO_IMAGEN / 2).toFloat(), (y - centroY + LADO_IMAGEN / 2).toFloat())
+        }
+
+        fun puntoEnImagen(x: Float, y: Float, centro: PuntoMapa, acercamiento: Int): PuntoMapa {
+            val (cx, cy) = proyectar(centro, acercamiento)
+            val mundo = ladoMundo(acercamiento)
+            val longitud = (cx + x - LADO_IMAGEN / 2) / mundo * 360 - 180
+            val latitud = Math.toDegrees(atan(sinh(PI * (1 - 2 * (cy + y - LADO_IMAGEN / 2) / mundo))))
+            return PuntoMapa(latitud, longitud, aproximado = true)
         }
 
         private fun ladoMundo(acercamiento: Int) = (1 shl acercamiento) * LADO_CUADRO

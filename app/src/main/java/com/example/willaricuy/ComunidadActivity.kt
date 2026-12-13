@@ -10,17 +10,18 @@ import androidx.appcompat.app.AlertDialog
 import com.example.willaricuy.cuenta.CuentaActivity
 import com.example.willaricuy.cuenta.SesionManager
 import com.example.willaricuy.foro.ForoActivity
+import com.example.willaricuy.foro.MapaForoActivity
 
 class ComunidadActivity : AppCompatActivity() {
     private lateinit var vistaDiscreta: VistaDiscreta
-    private var abrirForoAlVolver = false
+    private var destinoPendiente: Int? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_comunidad)
 
         vistaDiscreta = VistaDiscreta(this)
-        abrirForoAlVolver = savedInstanceState?.getBoolean("abrirForoAlVolver") == true
+        destinoPendiente = savedInstanceState?.getInt("destino")?.takeIf { it != 0 }
 
         findViewById<ImageButton>(R.id.botonVolver).setOnClickListener { finish() }
         findViewById<Button>(R.id.botonOcultar).setOnClickListener { vistaDiscreta.mostrar() }
@@ -31,22 +32,19 @@ class ComunidadActivity : AppCompatActivity() {
             startActivity(Intent(this, InformacionActivity::class.java))
         }
 
-        // 2. Tarjeta FORO -> Abre el Foro comunitario
-        findViewById<View>(R.id.cardForo).setOnClickListener {
-            if (SesionManager.obtener(this).cuenta() != null) {
-                startActivity(Intent(this, ForoActivity::class.java))
-            } else {
-                AlertDialog.Builder(this)
-                    .setMessage(R.string.foro_requiere_cuenta)
+        for (id in listOf(R.id.cardForo, R.id.cardMapaCalor)) {
+            findViewById<View>(id).setOnClickListener {
+                if (SesionManager.obtener(this).cuenta() != null) abrir(id)
+                else AlertDialog.Builder(this)
+                    .setMessage(if (id == R.id.cardForo) R.string.foro_requiere_cuenta else R.string.mapa_requiere_cuenta)
                     .setNegativeButton(R.string.cancelar, null)
                     .setPositiveButton(R.string.foro_iniciar_sesion) { _, _ ->
-                        abrirForoAlVolver = true
+                        destinoPendiente = id
                         startActivity(Intent(this, CuentaActivity::class.java).putExtra("modo", CuentaActivity.LOGIN))
                     }.show()
             }
         }
 
-        // 3. Tarjeta DENUNCIAR -> Abre DenunciarActivity (Portal oficial)
         findViewById<View>(R.id.cardDenunciar).setOnClickListener {
             startActivity(Intent(this, DenunciarActivity::class.java))
         }
@@ -54,18 +52,20 @@ class ComunidadActivity : AppCompatActivity() {
         if (savedInstanceState?.getBoolean("pantallaOculta") == true) vistaDiscreta.mostrar()
     }
 
+    private fun abrir(id: Int) {
+        val destino = if (id == R.id.cardMapaCalor) MapaForoActivity::class.java else ForoActivity::class.java
+        startActivity(Intent(this, destino))
+    }
+
     override fun onResume() {
         super.onResume()
-        if (abrirForoAlVolver) {
-            abrirForoAlVolver = false
-            if (!vistaDiscreta.estaVisible() && SesionManager.obtener(this).cuenta() != null) {
-                startActivity(Intent(this, ForoActivity::class.java))
-            }
-        }
+        val destino = destinoPendiente ?: return
+        destinoPendiente = null
+        if (!vistaDiscreta.estaVisible() && SesionManager.obtener(this).cuenta() != null) abrir(destino)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putBoolean("abrirForoAlVolver", abrirForoAlVolver)
+        destinoPendiente?.let { outState.putInt("destino", it) }
         outState.putBoolean("pantallaOculta", vistaDiscreta.estaVisible())
         super.onSaveInstanceState(outState)
     }

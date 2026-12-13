@@ -239,7 +239,7 @@ class AyudaProfesionalActivity : PantallaPrivada() {
 
         val colorEstado = R.color.turquesa_oscuro
         val tvEstado = TextView(this).apply {
-            setText(if (prof.demo) R.string.ayuda_demo_corto else R.string.ayuda_disponible)
+            setText(R.string.ayuda_disponible)
             textSize = 12f
             typeface = fuenteInterBold ?: Typeface.DEFAULT_BOLD
             setTextColor(ContextCompat.getColor(this@AyudaProfesionalActivity, colorEstado))

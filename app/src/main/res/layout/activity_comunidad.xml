@@ -231,7 +231,68 @@
                         android:textSize="20sp" />
                 </LinearLayout>
 
-                <!-- TARJETA 3: DENUNCIAR -->
+                <!-- TARJETA 3: MAPA DE CALOR -->
+                <LinearLayout
+                    android:id="@+id/cardMapaCalor"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:background="@drawable/fondo_fila"
+                    android:clickable="true"
+                    android:elevation="2dp"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="92dp"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="58dp"
+                        android:layout_height="58dp"
+                        android:background="@drawable/cuadro_turquesa"
+                        android:gravity="center"
+                        android:importantForAccessibility="no"
+                        android:text="@string/emoji_mapa_calor"
+                        android:textSize="26sp" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_marginEnd="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/nunito_extrabold"
+                            android:text="@string/foro_mapa_calor"
+                            android:textColor="@color/texto"
+                            android:textSize="17sp" />
+
+                        <TextView
+                            style="@style/TextoCuerpo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/foro_mapa_subtitulo"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/circulo_turquesa"
+                        android:gravity="center"
+                        android:importantForAccessibility="no"
+                        android:text="@string/flecha_derecha"
+                        android:textColor="@color/blanco"
+                        android:textSize="20sp" />
+                </LinearLayout>
+
+                <!-- TARJETA 4: DENUNCIAR -->
                 <LinearLayout
                     android:id="@+id/cardDenunciar"
                     android:layout_width="match_parent"

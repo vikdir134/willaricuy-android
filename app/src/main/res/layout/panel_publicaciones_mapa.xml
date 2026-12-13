@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mapaPanel" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#77212627" android:clickable="true" android:focusable="true"
+    android:contentDescription="@string/mapa_cerrar" android:visibility="gone">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="bottom" android:layout_margin="12dp" android:padding="18dp"
+        android:background="@drawable/fondo_pildora_faq" android:orientation="vertical"
+        android:clickable="true" android:importantForAccessibility="no">
+        <TextView android:id="@+id/mapaDistritoTitulo" style="@style/TextoTitulo"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:focusableInTouchMode="true"/>
+        <TextView style="@style/TextoCuerpo" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/mapa_recientes"
+            android:textColor="@color/turquesa_oscuro" android:fontFamily="@font/inter_bold" android:layout_marginBottom="12dp"/>
+        <ScrollView android:id="@+id/mapaScrollPublicaciones" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_weight="1">
+            <LinearLayout android:id="@+id/mapaPublicaciones" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical"/>
+        </ScrollView>
+        <Button android:id="@+id/mapaCerrarPanel" style="@style/BotonPrincipalRol"
+            android:layout_marginTop="10dp" android:text="@string/mapa_cerrar"/>
+    </LinearLayout>
+</FrameLayout>
