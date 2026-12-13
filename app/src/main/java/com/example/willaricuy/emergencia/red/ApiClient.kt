@@ -60,11 +60,9 @@ class ApiClient(
         }
         try {
             conexion.requestMethod = metodo
-            // Las solicitudes autenticadas de la API no se reenvían a otros destinos.
-            if (token != null || cuerpo != null) {
-                conexion.instanceFollowRedirects = false
-                conexion.useCaches = false
-            }
+            // No reenviar ni almacenar solicitudes que puedan contener credenciales o datos sensibles.
+            conexion.instanceFollowRedirects = false
+            conexion.useCaches = false
             conexion.connectTimeout = TIEMPO_ESPERA_MS
             conexion.readTimeout = TIEMPO_ESPERA_MS
             conexion.setRequestProperty("Accept", "application/json")

@@ -1,6 +1,7 @@
 package com.example.willaricuy.foro
 
 import android.content.Context
+import com.example.willaricuy.cuenta.SesionManager
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.Normalizer
@@ -23,7 +24,8 @@ internal data class PublicacionForo(
 )
 
 internal class RepositorioForo(contexto: Context) {
-    private val preferencias = contexto.getSharedPreferences("foroWillaricuy", Context.MODE_PRIVATE)
+    private val idUsuario = SesionManager.obtener(contexto).cuenta()?.usuario?.id ?: "invitado"
+    private val preferencias = contexto.getSharedPreferences("foroWillaricuy_$idUsuario", Context.MODE_PRIVATE)
 
     var miDistrito: String
         get() = preferencias.getString("miDistrito", "").orEmpty()

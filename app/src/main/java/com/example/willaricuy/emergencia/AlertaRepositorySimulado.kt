@@ -15,14 +15,8 @@ class AlertaRepositorySimulado(private val almacen: AlmacenAlertasLocal) : Alert
     }
 
     override fun actualizarEstadosEnvio(alerta: Alerta): List<DestinatarioAlerta> {
-        alerta.destinatarios.forEach { destinatario ->
-            destinatario.estadoEnvio = when (destinatario.estadoEnvio) {
-                EstadoEnvio.PENDIENTE -> EstadoEnvio.ACEPTADO_PROVEEDOR
-                EstadoEnvio.ACEPTADO_PROVEEDOR -> EstadoEnvio.CONFIRMADO
-                else -> destinatario.estadoEnvio
-            }
-        }
-        almacen.guardar(alerta)
+        // Una muestra de GPS no acredita la entrega de un mensaje.
+        alerta.destinatarios.forEach { it.estadoEnvio = EstadoEnvio.PENDIENTE }
         return alerta.destinatarios
     }
 

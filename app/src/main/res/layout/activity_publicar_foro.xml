@@ -1,54 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@color/fondo" android:orientation="vertical">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:id="@id/contenidoPantalla"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@color/fondo" android:orientation="vertical">
 
-    <include layout="@layout/encabezado" />
+        <include layout="@layout/encabezado" />
 
-    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:focusableInTouchMode="true" android:orientation="vertical" android:padding="18dp">
+        <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:focusableInTouchMode="true" android:orientation="vertical" android:padding="18dp">
 
-            <TextView style="@style/TextoCuerpo" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:background="@drawable/fondo_pill_segura"
-                android:padding="12dp" android:text="@string/foro_ayuda_revision" />
+                <TextView style="@style/TextoCuerpo" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:background="@drawable/fondo_pill_segura"
+                    android:padding="12dp" android:text="@string/foro_ayuda_revision" />
 
-            <EditText android:id="@+id/foroEditarPublicacion" style="@style/CampoFormularioEmergencia"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:gravity="top|start" android:paddingTop="12dp" android:paddingBottom="12dp"
-                android:hint="@string/foro_texto_publicacion" android:inputType="textCapSentences|textMultiLine"
-                android:maxLength="1000" android:minLines="4" />
+                <EditText android:id="@+id/foroEditarPublicacion" style="@style/CampoFormularioEmergencia"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="top|start" android:paddingTop="12dp" android:paddingBottom="12dp"
+                    android:hint="@string/foro_texto_publicacion" android:inputType="textCapSentences|textMultiLine"
+                    android:maxLength="1000" android:minLines="4" />
 
-            <CheckBox android:id="@+id/foroEsAviso" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/foro_aviso_lugar" />
+                <CheckBox android:id="@+id/foroEsAviso" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/foro_aviso_lugar" />
 
-            <Spinner android:id="@+id/foroDistritoPublicacion" android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/foro_distrito" android:minHeight="48dp"
-                android:padding="8dp" android:spinnerMode="dropdown" />
+                <Spinner android:id="@+id/foroDistritoPublicacion" android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/foro_distrito" android:minHeight="48dp"
+                    android:padding="8dp" android:spinnerMode="dropdown" />
 
-            <EditText android:id="@+id/foroReferencia" style="@style/CampoFormularioEmergencia"
-                android:layout_width="match_parent" android:hint="@string/foro_referencia"
-                android:inputType="textCapSentences" android:maxLength="200" android:visibility="gone" />
+                <EditText android:id="@+id/foroReferencia" style="@style/CampoFormularioEmergencia"
+                    android:layout_width="match_parent" android:hint="@string/foro_referencia"
+                    android:inputType="textCapSentences" android:maxLength="200" android:visibility="gone" />
 
-            <Button android:id="@+id/foroAdjuntarFoto" style="@style/BotonWillaricuy"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/foro_adjuntar_foto" />
-            <Button android:id="@+id/foroQuitarFoto" style="@style/BotonWillaricuy"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/foro_quitar_foto" android:visibility="gone" />
+                <Button android:id="@+id/foroAdjuntarFoto" style="@style/BotonWillaricuy"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/foro_adjuntar_foto" />
+                <Button android:id="@+id/foroQuitarFoto" style="@style/BotonWillaricuy"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/foro_quitar_foto" android:visibility="gone" />
 
-            <TextView android:id="@+id/foroPublicarEstado" style="@style/TextoCuerpo"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:accessibilityLiveRegion="polite" android:visibility="gone" />
-            <Button android:id="@+id/foroReintentarDistritos" style="@style/BotonWillaricuy"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/foro_actualizar" android:visibility="gone" />
-            <Button android:id="@+id/foroEnviarRevision" style="@style/BotonWillaricuy"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:background="@drawable/fondo_turquesa"
-                android:backgroundTint="@color/turquesa_oscuro" android:text="@string/foro_publicar"
-                android:textColor="@color/blanco" />
-        </LinearLayout>
-    </ScrollView>
-</LinearLayout>
+                <TextView android:id="@+id/foroPublicarEstado" style="@style/TextoCuerpo"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite" android:visibility="gone" />
+                <Button android:id="@+id/foroReintentarDistritos" style="@style/BotonWillaricuy"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/foro_actualizar" android:visibility="gone" />
+                <Button android:id="@+id/foroEnviarRevision" style="@style/BotonWillaricuy"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:background="@drawable/fondo_turquesa"
+                    android:backgroundTint="@color/turquesa_oscuro" android:text="@string/foro_publicar"
+                    android:textColor="@color/blanco" />
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+    <include layout="@layout/vista_discreta" />
+</FrameLayout>

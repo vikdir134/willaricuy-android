@@ -1,6 +1,8 @@
 package com.example.willaricuy
 
 import android.Manifest
+import android.content.Intent
+import android.os.CancellationSignal
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -15,6 +17,17 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
+import androidx.core.content.ContextCompat
+import androidx.credentials.CredentialManager
+import androidx.credentials.CredentialManagerCallback
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.GetCredentialResponse
+import androidx.credentials.exceptions.GetCredentialException
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.example.willaricuy.cuenta.CuentaActivity
+import com.example.willaricuy.cuenta.CuentaRepository
+import com.example.willaricuy.cuenta.SesionManager
 import com.example.willaricuy.alertas.ErrorComunitario
 import com.example.willaricuy.alertas.InstalacionComunitaria
 import com.example.willaricuy.alertas.NotificacionesComunitarias
@@ -30,6 +43,7 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
     private lateinit var ubicacion: UbicacionComunitaria
     private var buscandoUbicacion = false
     private var enviando = false
+    private var verificacion: CancellationSignal? = null
     private val reloj = Handler(Looper.getMainLooper())
     private val alVencerParticipacion = Runnable { actualizarPantalla() }
 
@@ -76,16 +90,71 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
             mostrarMensaje(R.string.comunidad_sin_servidor)
             return
         }
-        if (!NotificacionesComunitarias.configuradas(this)) {
-            mostrarMensaje(R.string.comunidad_sin_firebase)
+        if (SesionManager.obtener(this).cuenta() == null) {
+            startActivity(Intent(this, CuentaActivity::class.java).putExtra("modo", CuentaActivity.LOGIN))
             return
         }
+        val vinculada = instalacion.tokenReceptor() != null
         AlertDialog.Builder(this)
             .setTitle(R.string.comunidad_activar_participacion)
             .setMessage(R.string.comunidad_participacion_explicacion)
             .setNegativeButton(R.string.cancelar, null)
-            .setPositiveButton(R.string.aceptar) { _, _ -> consultarEstado(activarDespues = true) }
+            .setPositiveButton(if (vinculada) R.string.aceptar else R.string.comunidad_verificar) { _, _ ->
+                if (vinculada) continuarActivacion() else verificarCuenta()
+            }
             .show()
+    }
+
+    private fun continuarActivacion() {
+        if (!NotificacionesComunitarias.configuradas(this)) mostrarMensaje(R.string.comunidad_sin_firebase)
+        else consultarEstado(activarDespues = true)
+    }
+
+    private fun <T> tramitar(accion: () -> T, exito: (T) -> Unit) {
+        enviando = true
+        actualizarPantalla()
+        EjecutorTareas.enSegundoPlano(accion) { resultado ->
+            enviando = false
+            if (isFinishing || isDestroyed) return@enSegundoPlano
+            actualizarPantalla()
+            if (quickEscape.estaVisible() || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return@enSegundoPlano
+            resultado.onSuccess(exito).onFailure {
+                Toast.makeText(this, (it as? IllegalStateException)?.message
+                    ?: getString(R.string.comunidad_error_servidor), Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun verificarCuenta() {
+        val cuentas = CuentaRepository(applicationContext)
+        tramitar(cuentas::prepararReceptor) { estado ->
+            if (estado.getBoolean("vinculada")) continuarActivacion()
+            else elegirCuentaGoogle(estado.getString("clienteId"), estado.getString("nonce"), cuentas)
+        }
+    }
+
+    private fun elegirCuentaGoogle(cliente: String, nonce: String, cuentas: CuentaRepository) {
+        val opcion = GetSignInWithGoogleOption.Builder(cliente).setNonce(nonce).build()
+        val solicitud = GetCredentialRequest.Builder().addCredentialOption(opcion).build()
+        verificacion = CancellationSignal()
+        CredentialManager.create(this).getCredentialAsync(this, solicitud, verificacion,
+            ContextCompat.getMainExecutor(this), object : CredentialManagerCallback<GetCredentialResponse, GetCredentialException> {
+                override fun onResult(result: GetCredentialResponse) {
+                    if (isDestroyed || isFinishing || quickEscape.estaVisible()) return
+                    val token = runCatching { GoogleIdTokenCredential.createFrom(result.credential.data).idToken }.getOrNull()
+                    if (token == null) mostrarMensaje(R.string.comunidad_error_google)
+                    else tramitar({ cuentas.vincularReceptor(token) }) { continuarActivacion() }
+                }
+
+                override fun onError(e: GetCredentialException) {
+                    if (!isDestroyed && !isFinishing && !quickEscape.estaVisible()) mostrarMensaje(R.string.comunidad_error_google)
+                }
+            })
+    }
+
+    override fun onDestroy() {
+        verificacion?.cancel()
+        super.onDestroy()
     }
 
     // Comprueba la cuenta antes de solicitar permisos o enviar una posición.
@@ -167,7 +236,8 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
     }
 
     private fun actualizarPantalla() {
-        val restante = instalacion.tiempoRestanteParticipacionMs()
+        val cuenta = SesionManager.obtener(this).cuenta()
+        val restante = if (cuenta?.receptora == true) instalacion.tiempoRestanteParticipacionMs() else 0L
         val vigente = restante > 0L
         // Si se renueva la participación, solo cuenta el último vencimiento del servidor.
         reloj.removeCallbacks(alVencerParticipacion)
@@ -185,7 +255,11 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
         })
         findViewById<Button>(R.id.botonActivarParticipacion).apply {
             isEnabled = !ocupado
-            setText(if (vigente) R.string.comunidad_actualizar_participacion else R.string.comunidad_activar_participacion)
+            setText(when {
+                cuenta == null -> R.string.comunidad_iniciar_sesion
+                vigente -> R.string.comunidad_actualizar_participacion
+                else -> R.string.comunidad_activar_participacion
+            })
         }
         findViewById<View>(R.id.botonDesactivarParticipacion).apply {
             visibility = if (vigente) View.VISIBLE else View.GONE

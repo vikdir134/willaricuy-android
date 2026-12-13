@@ -2,7 +2,6 @@ package com.example.willaricuy
 
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
@@ -10,7 +9,6 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import com.example.willaricuy.alertas.ErrorComunitario
 import com.example.willaricuy.alertas.ExtrasAlerta
@@ -18,29 +16,18 @@ import com.example.willaricuy.alertas.InstalacionComunitaria
 import com.example.willaricuy.alertas.RepositorioAlertasComunitarias
 import com.example.willaricuy.alertas.UbicacionComunitaria
 import com.example.willaricuy.contactos.ContactoRepository
-import com.example.willaricuy.emergencia.Alerta
-import com.example.willaricuy.emergencia.AlertaRepository
-import com.example.willaricuy.emergencia.DestinatarioAlerta
 import com.example.willaricuy.emergencia.FabricaEmergencia
 import com.example.willaricuy.emergencia.PosicionUbicacion
-import com.example.willaricuy.emergencia.TipoAlerta
 import com.example.willaricuy.emergencia.integracion.QuickEscapeNavigator
 import com.example.willaricuy.emergencia.util.EjecutorTareas
-import com.example.willaricuy.emergencia.util.UbicacionHelper
 
 // Menú principal del Módulo 2 (Emergencia y Contactos): reúne las 4 acciones silenciosas.
 class EmergenciaMenuActivity : AppCompatActivity() {
     private lateinit var quickEscape: QuickEscapeNavigator
     private lateinit var contactoRepository: ContactoRepository
-    private lateinit var alertaRepository: AlertaRepository
-    private lateinit var ubicacionHelper: UbicacionHelper
     private lateinit var ubicacionComunitaria: UbicacionComunitaria
     private var buscandoUbicacion = false
     private var emitiendoAlerta = false
-
-    private val solicitudPermisoUbicacion = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { _ -> iniciarLlamadaEmergencia() }
 
     private val permisoUbicacionComunitaria = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -69,8 +56,6 @@ class EmergenciaMenuActivity : AppCompatActivity() {
     private fun initVariables() {
         val fabrica = FabricaEmergencia.obtener(this)
         contactoRepository = fabrica.contactos()
-        alertaRepository = fabrica.alertas()
-        ubicacionHelper = UbicacionHelper(this)
         ubicacionComunitaria = UbicacionComunitaria(this)
         quickEscape = QuickEscapeNavigator(this)
         findViewById<TextView>(R.id.tituloEncabezado).setText(R.string.titulo_menu_emergencia)
@@ -83,7 +68,7 @@ class EmergenciaMenuActivity : AppCompatActivity() {
             cancelarBusquedaComunitaria()
             quickEscape.mostrar()
         }
-        findViewById<View>(R.id.tarjetaLlamarEmergencias).setOnClickListener { pedirPermisoYLlamarEmergencias() }
+        findViewById<View>(R.id.tarjetaLlamarEmergencias).setOnClickListener { iniciarLlamadaEmergencia() }
         findViewById<View>(R.id.tarjetaCompartirUbicacion).setOnClickListener {
             startActivity(Intent(this, CompartirUbicacionActivity::class.java))
         }
@@ -93,13 +78,6 @@ class EmergenciaMenuActivity : AppCompatActivity() {
 
     // Esta pantalla no muestra listas; se conserva el método por el patrón initUi() del curso.
     private fun initRecyclerView() = Unit
-
-    private fun pedirPermisoYLlamarEmergencias() {
-        val concedido = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
-        if (concedido) iniciarLlamadaEmergencia()
-        else solicitudPermisoUbicacion.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-    }
 
     private fun iniciarLlamadaEmergencia() {
         startActivity(Intent(this, LlamadaEmergenciaActivity::class.java).apply {

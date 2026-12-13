@@ -37,8 +37,8 @@
     <string name="foro_quitar_foto">Quitar foto</string>
     <string name="foro_foto_error">No se pudo preparar la foto. Prueba con otra imagen.</string>
     <string name="foro_cuenta">Cuenta</string>
-    <string name="foro_cuenta_titulo">Cuenta del foro</string>
-    <string name="foro_requiere_cuenta">Inicia sesión o crea una cuenta para publicar.</string>
+    <string name="foro_cuenta_titulo">Cuenta de Willaricuy</string>
+    <string name="foro_requiere_cuenta">Inicia sesión o crea una cuenta de Willaricuy para acceder al foro.</string>
     <string name="foro_usuario">Nombre de usuario</string>
     <string name="foro_clave">Contraseña</string>
     <string name="foro_cuenta_ayuda">Usa de 3 a 32 letras sin tildes, números, puntos, guiones o guiones bajos. La contraseña debe tener al menos 12 caracteres.</string>

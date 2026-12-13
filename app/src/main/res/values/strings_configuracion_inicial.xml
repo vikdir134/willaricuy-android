@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inicial_encabezado">Configuración inicial</string>
+    <string name="inicial_paso">Paso %1$d de %2$d</string>
+    <string name="inicial_bienvenida">Bienvenida a Willaricuy</string>
+    <string name="inicial_bienvenida_desc">Un espacio para buscar orientación, pedir ayuda y mantener cerca a tus personas de confianza.</string>
+    <string name="inicial_bienvenida_aviso">Tú decides qué configurar. Puedes acceder a Inicio y a las opciones de emergencia en cualquier momento, sin crear una cuenta.</string>
+    <string name="inicial_comenzar">Comenzar</string>
+    <string name="inicial_saltar">Ir a Inicio ahora</string>
+    <string name="inicial_cuenta_titulo">Tu cuenta, tu decisión</string>
+    <string name="inicial_cuenta_desc">Crea una cuenta para acceder a tu perfil y autorizar una copia de tus contactos. También puedes utilizar Willaricuy como invitado.</string>
+    <string name="inicial_cuenta_activa">Ya tienes una sesión iniciada. Puedes continuar con tus contactos.</string>
+    <string name="inicial_registro">Crear cuenta</string>
+    <string name="inicial_login">Iniciar sesión</string>
+    <string name="inicial_invitado">Continuar sin cuenta</string>
+    <string name="inicial_continuar">Continuar</string>
+    <string name="inicial_omitir_contactos">Omitir por ahora</string>
+    <string name="inicial_contactos_titulo">Personas de confianza</string>
+    <string name="inicial_contactos_desc">Agrega contactos de emergencia manualmente o desde tu agenda. Puedes hacerlo ahora o más tarde desde Perfil.</string>
+    <plurals name="inicial_cantidad">
+        <item quantity="one">%d contacto guardado en este teléfono</item>
+        <item quantity="other">%d contactos guardados en este teléfono</item>
+    </plurals>
+    <string name="inicial_gestionar_contactos">Agregar o gestionar contactos</string>
+    <string name="inicial_copia_invitado">Tus contactos se guardan solo en este teléfono. No se requiere una cuenta.</string>
+    <string name="inicial_copia_local">El respaldo no está autorizado. Tus contactos permanecen en el teléfono; puedes autorizarlo más adelante en Perfil.</string>
+    <string name="inicial_copia_autorizada">Autorizaste el respaldo. Después de agregar tus contactos, puedes guardar una copia en el servidor o recuperar una anterior.</string>
+    <string name="inicial_respaldar">Respaldar contactos</string>
+    <string name="inicial_recuperar">Recuperar contactos</string>
+    <string name="inicial_confirmar_copia">Se reemplazará la copia de esta cuenta por tus contactos locales actuales. ¿Deseas continuar?</string>
+    <string name="inicial_confirmar_recuperar">Se añadirán los contactos respaldados que no estén guardados en este teléfono. No se eliminarán los actuales.</string>
+    <string name="inicial_copia_exitosa">Copia de contactos guardada.</string>
+    <string name="inicial_recuperados">Contactos recuperados: %d</string>
+    <string name="inicial_espera">Procesando la solicitud…</string>
+    <string name="inicial_error">No se pudo completar la operación. Puedes continuar y volver a intentarlo desde Perfil.</string>
+    <string name="inicial_privacidad_titulo">Tu seguridad y privacidad</string>
+    <string name="inicial_privacidad_desc">Elige las preferencias que prefieras. Puedes cambiarlas más adelante desde Perfil.</string>
+    <string name="inicial_pin_titulo">PIN opcional</string>
+    <string name="inicial_pin_desc">Protege el acceso a Perfil y el regreso desde la pantalla discreta. No impide pedir ayuda desde Inicio.</string>
+    <string name="inicial_pin_configurar">Configurar PIN de seis cifras</string>
+    <string name="inicial_pin_activo">PIN activo · gestionar</string>
+    <string name="inicial_pin_no_disponible">PIN disponible desde Android 6</string>
+    <string name="inicial_discreta_titulo">Pantalla discreta</string>
+    <string name="inicial_discreta_desc">El botón Ocultar muestra un reloj en lugar del contenido de Willaricuy. Es una protección visual, no oculta la aplicación del sistema.</string>
+    <string name="inicial_probar_discreta">Probar pantalla discreta</string>
+    <string name="inicial_ubicacion">Permitir compartir ubicación al solicitar ayuda</string>
+    <string name="inicial_historial">Guardar historial de alertas en el dispositivo</string>
+    <string name="inicial_finalizar">Finalizar e ir a Inicio</string>
+</resources>

@@ -1,37 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@color/fondo" android:orientation="vertical">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:id="@id/contenidoPantalla"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@color/fondo" android:orientation="vertical">
 
-    <include layout="@layout/encabezado" />
+        <include layout="@layout/encabezado" />
 
-    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:focusableInTouchMode="true" android:orientation="vertical" android:paddingStart="18dp"
-            android:paddingEnd="18dp" android:paddingBottom="12dp">
+        <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:focusableInTouchMode="true" android:orientation="vertical" android:paddingStart="18dp"
+                android:paddingEnd="18dp" android:paddingBottom="12dp">
 
-            <TextView style="@style/TextoCuerpo" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:text="@string/foro_mapa_subtitulo" />
-            <androidx.appcompat.widget.SearchView android:id="@+id/foroBuscarDistritoMapa"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:minHeight="48dp"
-                android:background="@drawable/fondo_fila" app:iconifiedByDefault="false"
-                app:queryBackground="@null" app:queryHint="@string/foro_mapa_buscar_distrito" />
-            <com.example.willaricuy.foro.MapaDistritosForoView android:id="@+id/foroMapaDistritos"
-                android:layout_width="match_parent" android:layout_height="260dp"
-                android:contentDescription="@string/foro_mapa_distrital" />
-            <TextView android:id="@+id/foroMapaAtribucion" style="@style/TextoCuerpoChico"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:gravity="end" android:text="@string/mapa_emergencia_atribucion" android:visibility="gone" />
-            <TextView android:id="@+id/foroMapaEstado" style="@style/TextoCuerpoChico"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite" />
-            <Button android:id="@+id/foroActualizarMapa" style="@style/BotonWillaricuy"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/foro_actualizar" android:textColor="@color/turquesa_oscuro" android:visibility="gone" />
-            <LinearLayout android:id="@+id/foroListaMapa" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:orientation="vertical" />
-        </LinearLayout>
-    </ScrollView>
-</LinearLayout>
+                <TextView style="@style/TextoCuerpo" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="@string/foro_mapa_subtitulo" />
+                <androidx.appcompat.widget.SearchView android:id="@+id/foroBuscarDistritoMapa"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:minHeight="48dp"
+                    android:background="@drawable/fondo_fila" app:iconifiedByDefault="false"
+                    app:queryBackground="@null" app:queryHint="@string/foro_mapa_buscar_distrito" />
+                <com.example.willaricuy.foro.MapaDistritosForoView android:id="@+id/foroMapaDistritos"
+                    android:layout_width="match_parent" android:layout_height="260dp"
+                    android:contentDescription="@string/foro_mapa_distrital" />
+                <TextView android:id="@+id/foroMapaAtribucion" style="@style/TextoCuerpoChico"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="end" android:text="@string/mapa_emergencia_atribucion" android:visibility="gone" />
+                <TextView android:id="@+id/foroMapaEstado" style="@style/TextoCuerpoChico"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite" />
+                <Button android:id="@+id/foroActualizarMapa" style="@style/BotonWillaricuy"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/foro_actualizar" android:textColor="@color/turquesa_oscuro" android:visibility="gone" />
+                <LinearLayout android:id="@+id/foroListaMapa" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical" />
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+    <include layout="@layout/vista_discreta" />
+</FrameLayout>

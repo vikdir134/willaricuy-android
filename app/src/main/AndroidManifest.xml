@@ -38,6 +38,8 @@
 
         <!-- Navegación Principal y Módulo 2: Emergencia -->
         <activity android:name=".ComunidadActivity" android:exported="false" android:parentActivityName=".MainActivity"/>
+        <activity android:name=".cuenta.ConfiguracionInicialActivity" android:exported="false"/>
+        <activity android:name=".cuenta.CuentaActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".ConfiguracionActivity" android:exported="false" android:parentActivityName=".MainActivity"/>
         <activity android:name=".EmergenciaMenuActivity" android:exported="false" android:parentActivityName=".MainActivity"/>
         <activity android:name=".LlamadaEmergenciaActivity" android:exported="false" android:parentActivityName=".EmergenciaMenuActivity" android:launchMode="singleTop"/>

@@ -105,10 +105,11 @@ class LlamadaEmergenciaActivity : AppCompatActivity() {
         val esNueva = intent.getBooleanExtra(EXTRA_ES_NUEVA, false)
         val existente = alertasVigentes().firstOrNull()
         alertaActual = existente ?: if (esNueva && !esRecreacion) crearAlerta() else null
-        pendienteAbrirMarcador = existente == null && esNueva && !esRecreacion && alertaActual != null
+        pendienteAbrirMarcador = esNueva && !esRecreacion && alertaActual != null
     }
 
     private fun initListeners() {
+        findViewById<Button>(R.id.botonAbrirMarcador).setOnClickListener { abrirMarcador() }
         findViewById<ImageButton>(R.id.botonVolver).setOnClickListener { finish() }
         findViewById<ImageButton>(R.id.botonUbicacion).setOnClickListener { abrirUbicacionCompartida() }
         botonAccionSecundaria.setOnClickListener { accionSecundaria() }

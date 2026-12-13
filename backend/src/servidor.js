@@ -1,3 +1,5 @@
+import { manejarCuenta, autenticarCuenta } from './cuenta.js';
+import { credencialReceptor } from './receptores.js';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
@@ -21,6 +23,8 @@ function responder(respuesta, codigo, datos) {
 }
 
 function obtenerCredencial(solicitud) {
+    const sesion = /^Bearer cuenta\.([0-9a-f]{64})$/.exec(solicitud.headers.authorization || '');
+    if (sesion) return credencialReceptor(sesion[1]);
     const coincidencia = /^Bearer ([0-9a-f]{64})$/.exec(solicitud.headers.authorization || '');
     if (!coincidencia) throw new ErrorApi(401, 'No encontramos la credencial de esta instalación.');
     // En la base de datos guardo el resumen, mientras el secreto queda en el dispositivo.
@@ -72,7 +76,7 @@ function validarToken(token) {
     }
 }
 
-const atenderForo = crearManejadorForo(db, responder, leerJson);
+const atenderForo = crearManejadorForo(db, responder, leerJson, autenticarCuenta);
 
 export const servidor = createServer({ requestTimeout: 15000 }, async (solicitud, respuesta) => {
     try {
@@ -86,9 +90,10 @@ export const servidor = createServer({ requestTimeout: 15000 }, async (solicitud
             return responder(respuesta, migracion ? 200 : 503, { baseDatos: true, migracion, foro });
         }
 
+        if (await manejarCuenta(solicitud, respuesta, ruta, metodo, leerJson, responder)) return;
         if (ruta.startsWith('/api/foro/')) return await atenderForo(solicitud, respuesta, ruta);
 
-        const credencial = obtenerCredencial(solicitud);
+        const credencial = await obtenerCredencial(solicitud);
         const comunidad = '/api/comunidad';
 
         if (metodo === 'GET' && ruta === comunidad + '/participacion') {

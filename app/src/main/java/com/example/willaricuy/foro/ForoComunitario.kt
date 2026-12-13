@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.appcompat.app.AppCompatActivity
 import com.example.willaricuy.BuildConfig
 import com.example.willaricuy.R
+import com.example.willaricuy.cuenta.SesionManager
 import com.example.willaricuy.emergencia.red.ApiClient
 import com.example.willaricuy.emergencia.red.RespuestaApi
 import org.json.JSONArray
@@ -23,38 +24,30 @@ internal data class DistritoForo(
 internal class ErrorForo(mensaje: String, val codigo: Int = 0) : Exception(mensaje)
 
 internal class ForoComunitario(private val contexto: Context) {
-    private val sesion = contexto.getSharedPreferences("cuentaForoWillaricuy", Context.MODE_PRIVATE)
+    private val sesion = SesionManager.obtener(contexto)
+    init {
+        // El token antiguo del foro ya no es válido. No se conserva en texto plano.
+        contexto.getSharedPreferences("cuentaForoWillaricuy", Context.MODE_PRIVATE)
+            .edit().remove("usuario").remove("token").apply()
+    }
     private val api by lazy {
         if (!configurado) throw ErrorForo(contexto.getString(R.string.foro_sin_servidor))
         ApiClient(BuildConfig.API_COMUNITARIA_URL, permitirHttpLocal = BuildConfig.DEBUG)
     }
     val configurado: Boolean get() = BuildConfig.API_COMUNITARIA_URL.isNotBlank()
-    val usuario: String? get() = sesion.getString("usuario", null)
-    private val token: String? get() = sesion.getString("token", null)
+    val usuario: String? get() = sesion.cuenta()?.usuario?.id
 
-    fun autenticar(usuario: String, clave: String, registro: Boolean) {
-        val ruta = if (registro) "registro" else "sesion"
-        val datos = JSONObject().put("usuario", usuario).put("clave", clave)
-        val respuesta = validar(api.post("/api/foro/$ruta", datos)).comoJson() ?: respuestaInvalida()
-        sesion.edit().putString("usuario", respuesta.getString("usuario"))
-            .putString("token", respuesta.getString("token")).apply()
-    }
+    private fun tokenRequerido(): String = sesion.cuenta()?.token
+        ?: throw ErrorForo(contexto.getString(R.string.foro_requiere_cuenta), 401)
 
-    fun cerrarSesion() {
-        val actual = token ?: return
-        val respuesta = api.post("/api/foro/sesion/cerrar", JSONObject(), actual)
-        if (respuesta.codigo != 401) validar(respuesta)
-        olvidarSesion(actual)
+    private fun respuestaAutenticada(token: String, respuesta: RespuestaApi): RespuestaApi {
+        if (respuesta.codigo == 401) sesion.cerrar(token)
+        return validar(respuesta)
     }
 
     fun publicaciones(): List<PublicacionForo> {
-        val ruta = "/api/foro/publicaciones"
-        val actual = token
-        val inicial = api.get(ruta, actual)
-        val respuesta = if (actual != null && inicial.codigo == 401) {
-            olvidarSesion(actual)
-            api.get(ruta)
-        } else inicial
+        val actual = tokenRequerido()
+        val respuesta = respuestaAutenticada(actual, api.get("/api/foro/publicaciones", actual))
 
         return arreglo(respuesta) { publicacion ->
             PublicacionForo(
@@ -69,22 +62,19 @@ internal class ForoComunitario(private val contexto: Context) {
         }
     }
 
-    fun distritos(): List<DistritoForo> = arreglo(api.get("/api/foro/distritos")) { distrito ->
-        DistritoForo(
-            distrito.getString("id"), distrito.getString("nombre"),
-            distrito.getDouble("latitud"), distrito.getDouble("longitud"), distrito.getInt("reportes")
-        )
+    fun distritos(): List<DistritoForo> {
+        val actual = tokenRequerido()
+        return arreglo(respuestaAutenticada(actual, api.get("/api/foro/distritos", actual))) { distrito ->
+            DistritoForo(
+                distrito.getString("id"), distrito.getString("nombre"),
+                distrito.getDouble("latitud"), distrito.getDouble("longitud"), distrito.getInt("reportes")
+            )
+        }
     }
 
     fun enviar(datos: JSONObject) {
-        val actual = token ?: throw ErrorForo(contexto.getString(R.string.foro_requiere_cuenta), 401)
-        val respuesta = api.post("/api/foro/publicaciones", datos, actual)
-        if (respuesta.codigo == 401) olvidarSesion(actual)
-        validar(respuesta)
-    }
-
-    private fun olvidarSesion(anterior: String) {
-        if (token == anterior) sesion.edit().remove("usuario").remove("token").apply()
+        val actual = tokenRequerido()
+        respuestaAutenticada(actual, api.post("/api/foro/publicaciones", datos, actual))
     }
 
     private fun <T> arreglo(respuesta: RespuestaApi, convertir: (JSONObject) -> T): List<T> {

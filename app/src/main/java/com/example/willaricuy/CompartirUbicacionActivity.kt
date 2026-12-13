@@ -2,7 +2,6 @@ package com.example.willaricuy
 
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -16,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.willaricuy.contactos.ContactoRepository
 import com.example.willaricuy.emergencia.Alerta
 import com.example.willaricuy.emergencia.AlertaRepository
+import com.example.willaricuy.emergencia.AlertaRepositorySimulado
 import com.example.willaricuy.emergencia.DestinatarioAdapter
 import com.example.willaricuy.emergencia.DestinatarioAlerta
 import com.example.willaricuy.emergencia.EstadoAlerta
@@ -51,8 +51,11 @@ class CompartirUbicacionActivity : AppCompatActivity(), UbicacionListener {
     private var detenidaManualmente = false
 
     private val solicitudPermisoUbicacion = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { concedido -> if (concedido) iniciarUbicacion() else mostrarEstadoGps(R.string.sin_permiso_ubicacion) }
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        if (ubicacionHelper.tienePermiso() && comparticionActiva) iniciarUbicacion()
+        else mostrarEstadoGps(R.string.sin_permiso_ubicacion)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -106,6 +109,14 @@ class CompartirUbicacionActivity : AppCompatActivity(), UbicacionListener {
     }
 
     private fun iniciarComparticion() {
+        if (!FabricaEmergencia.obtener(this).privacidadProvider.compartirUbicacionContactos()) {
+            comparticionActiva = false
+            findViewById<TextView>(R.id.textoEstadoVivo).setText(R.string.ubicacion_privada)
+            findViewById<TextView>(R.id.textoVigenciaUbicacion).setText(R.string.habilitar_ubicacion_perfil)
+            findViewById<Button>(R.id.botonDetenerComparticion).isEnabled = false
+            return
+        }
+        findViewById<Button>(R.id.botonDetenerComparticion).isEnabled = true
         val contactos = contactoRepository.obtenerTodos()
         if (contactos.isEmpty()) {
             mostrarSinContactos()
@@ -116,12 +127,21 @@ class CompartirUbicacionActivity : AppCompatActivity(), UbicacionListener {
         comparticionActiva = true
         findViewById<View>(R.id.textoSinContactos).visibility = View.GONE
         listaDestinatarios.visibility = View.VISIBLE
+        if (alertaRepository is AlertaRepositorySimulado) {
+            // La vista previa no necesita GPS ni debe desplazar una emergencia activa.
+            findViewById<TextView>(R.id.textoEstadoVivo).setText(R.string.ubicacion_local)
+            findViewById<TextView>(R.id.textoVigenciaUbicacion).setText(R.string.aviso_ubicacion_local)
+            findViewById<Button>(R.id.botonDetenerComparticion).setText(R.string.detener_vista_previa)
+            adapter.marcarDetenida(false)
+            adapter.actualizar(contactos.map { DestinatarioAlerta(it, NivelUbicacion.APROXIMADA) })
+            return
+        }
         crearOReusarAlerta()
         adapter.marcarDetenida(false)
         adapter.actualizar(alertaActual?.destinatarios.orEmpty())
 
         val textoVivo = findViewById<TextView>(R.id.textoEstadoVivo)
-        textoVivo.setText(R.string.en_vivo)
+        textoVivo.setText(R.string.esperando_ubicacion)
         textoVivo.setTextColor(ContextCompat.getColor(this, R.color.coral_oscuro))
         findViewById<TextView>(R.id.textoVigenciaUbicacion).setText(R.string.vigencia_ubicacion)
         findViewById<Button>(R.id.botonDetenerComparticion).setText(R.string.detener_comparticion)
@@ -154,9 +174,8 @@ class CompartirUbicacionActivity : AppCompatActivity(), UbicacionListener {
     }
 
     private fun solicitarUbicacion() {
-        val concedido = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
-                PackageManager.PERMISSION_GRANTED
-        if (concedido) iniciarUbicacion() else solicitudPermisoUbicacion.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        if (ubicacionHelper.tienePermiso()) iniciarUbicacion()
+        else solicitudPermisoUbicacion.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
     }
 
     private fun iniciarUbicacion() {
@@ -166,7 +185,13 @@ class CompartirUbicacionActivity : AppCompatActivity(), UbicacionListener {
 
     override fun alRecibirPosicion(posicion: PosicionUbicacion) {
         if (!comparticionActiva) return
+        if (!FabricaEmergencia.obtener(this).privacidadProvider.compartirUbicacionContactos()) {
+            detenerPorUsuaria()
+            findViewById<Button>(R.id.botonDetenerComparticion).isEnabled = false
+            return
+        }
         val alerta = alertaActual ?: return
+        findViewById<TextView>(R.id.textoEstadoVivo).setText(R.string.ubicacion_obtenida)
         findViewById<View>(R.id.textoEstadoGps).visibility = View.GONE
         alertaRepository.enviarPosicion(alerta, posicion)
         adapter.actualizar(alertaRepository.actualizarEstadosEnvio(alerta))

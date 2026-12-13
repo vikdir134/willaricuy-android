@@ -58,6 +58,10 @@ export const consultas = {
         UPDATE willaricuy.participacion_ayuda SET estado = 'PAUSADA'
         WHERE usuario_id = $1 AND estado = 'HABILITADA'
     `,
+    liberarTokenCaducado: `
+        UPDATE willaricuy.dispositivo SET token_push = NULL, permite_notificaciones = false
+        WHERE token_push = $1 AND (revocado_en IS NOT NULL OR credencial_expira_en <= now())
+    `,
     actualizarToken: `
         UPDATE willaricuy.dispositivo d
         SET token_push = $2, permite_notificaciones = $2::text IS NOT NULL, ultima_actividad_en = now()

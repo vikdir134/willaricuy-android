@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/fondo">
+    <LinearLayout android:id="@+id/contenidoPantalla" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <include layout="@layout/encabezado"/>
+        <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+                <TextView style="@style/TextoTitulo" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tu espacio seguro"/>
+                <TextView style="@style/TextoCuerpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="20dp" android:text="La cuenta es opcional. Puedes volver y utilizar emergencia sin registrarte."/>
+                <EditText android:id="@+id/cuentaAlias" style="@style/CampoFormularioEmergencia" android:hint="Alias (no necesitas tu nombre real)" android:inputType="textPersonName" android:maxLength="40"/>
+                <EditText android:id="@+id/cuentaCorreo" style="@style/CampoFormularioEmergencia" android:hint="Correo electrónico" android:inputType="textEmailAddress" android:maxLength="254"/>
+                <EditText android:id="@+id/cuentaClave" style="@style/CampoFormularioEmergencia" android:hint="Contraseña (mínimo 10 caracteres)" android:inputType="textPassword" android:maxLength="128" android:saveEnabled="false"/>
+                <EditText android:id="@+id/cuentaConfirmar" style="@style/CampoFormularioEmergencia" android:hint="Confirmar contraseña" android:inputType="textPassword" android:maxLength="128" android:saveEnabled="false"/>
+                <CheckBox android:id="@+id/cuentaRespaldo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Autorizo almacenar una copia de los contactos de emergencia en el servidor. Puedo revocarlo desde Perfil." android:checked="false"/>
+                <Button android:id="@+id/cuentaAceptar" style="@style/BotonWillaricuy" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:background="@drawable/fondo_turquesa" android:backgroundTint="@null" android:textColor="@color/blanco" android:text="Continuar"/>
+                <Button android:id="@+id/cuentaAlternar" style="@style/BotonWillaricuy" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ya tengo una cuenta"/>
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+    <include layout="@layout/vista_discreta"/>
+</FrameLayout>

@@ -3,6 +3,7 @@ package com.example.willaricuy.alertas
 import android.content.Context
 import com.example.willaricuy.BuildConfig
 import com.example.willaricuy.R
+import com.example.willaricuy.cuenta.SesionManager
 import com.example.willaricuy.emergencia.PosicionUbicacion
 import com.example.willaricuy.emergencia.red.ApiClient
 import com.example.willaricuy.emergencia.red.RespuestaApi
@@ -34,12 +35,16 @@ class RepositorioAlertasComunitarias private constructor(private val contexto: C
         return leerAlerta(validar(resultado).objeto())
     }
 
-    fun emitidas(): List<AlertaComunitaria> = listar("emitidas")
+    fun emitidas(): List<AlertaComunitaria> {
+        val cuenta = instalacion.tokenReceptor() ?: return listar("emitidas", instalacion.tokenInvitado())
+        return (listar("emitidas", cuenta) + listar("emitidas", instalacion.tokenInvitado()))
+            .sortedByDescending { it.creadaEn }
+    }
 
-    fun recibidas(): List<AlertaComunitaria> = listar("recibidas")
+    fun recibidas(): List<AlertaComunitaria> = instalacion.tokenReceptor()?.let { listar("recibidas", it) }.orEmpty()
 
     fun detalle(id: String): AlertaComunitaria =
-        leerAlerta(validar(api.get(rutaAlerta(id), instalacion.token())).objeto())
+        consultarAlerta { api.get(rutaAlerta(id), it) }
 
     fun responder(id: String, aceptar: Boolean): AlertaComunitaria {
         val cuerpo = JSONObject().put("respuesta", if (aceptar) "ACEPTADA" else "RECHAZADA")
@@ -48,7 +53,15 @@ class RepositorioAlertasComunitarias private constructor(private val contexto: C
     }
 
     fun cancelar(id: String): AlertaComunitaria =
-        leerAlerta(validar(api.put("${rutaAlerta(id)}/cancelacion", token = instalacion.token())).objeto())
+        consultarAlerta { api.put("${rutaAlerta(id)}/cancelacion", token = it) }
+
+    // Las emisiones anteriores a la verificación conservan su credencial local.
+    private fun consultarAlerta(operacion: (String) -> RespuestaApi): AlertaComunitaria {
+        val cuenta = instalacion.tokenReceptor()
+        val respuesta = cuenta?.let(operacion)
+        val final = if (respuesta == null || respuesta.codigo == 404) operacion(instalacion.tokenInvitado()) else respuesta
+        return leerAlerta(validar(final).objeto())
+    }
 
     internal fun consultarParticipacion() {
         guardarEstado(api.get(PARTICIPACION, instalacion.token()))
@@ -77,8 +90,8 @@ class RepositorioAlertasComunitarias private constructor(private val contexto: C
         validar(api.put("$PARTICIPACION/token", cuerpo, instalacion.token()))
     }
 
-    private fun listar(tipo: String): List<AlertaComunitaria> {
-        val respuesta = validar(api.get("$ALERTAS?tipo=$tipo", instalacion.token()))
+    private fun listar(tipo: String, token: String): List<AlertaComunitaria> {
+        val respuesta = validar(api.get("$ALERTAS?tipo=$tipo", token))
         val lista = respuesta.comoArreglo() ?: respuestaInvalida()
         return List(lista.length()) { indice -> leerAlerta(lista.getJSONObject(indice)) }
     }
@@ -98,6 +111,9 @@ class RepositorioAlertasComunitarias private constructor(private val contexto: C
 
     private fun validar(respuesta: RespuestaApi): RespuestaApi {
         if (respuesta.exitosa) return respuesta
+        if (respuesta.codigo == 401) instalacion.tokenReceptor()?.let {
+            SesionManager.obtener(contexto).cerrar(it.removePrefix("cuenta."))
+        }
         val mensaje = respuesta.comoJson()?.optString("mensaje").orEmpty()
         throw ErrorComunitario(mensaje.ifBlank { contexto.getString(R.string.comunidad_error_servidor) }, respuesta.codigo)
     }

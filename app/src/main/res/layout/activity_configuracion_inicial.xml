@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/fondo">
+    <LinearLayout android:id="@+id/contenidoPantalla" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <include layout="@layout/encabezado"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="24dp" android:paddingEnd="24dp">
+            <TextView android:id="@+id/inicialPaso" style="@style/TextoCuerpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/inter_bold" android:textColor="@color/turquesa_oscuro" android:layout_marginBottom="4dp"/>
+            <ProgressBar android:id="@+id/inicialProgreso" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="8dp" android:max="4" android:progress="1" android:progressTint="@color/turquesa_oscuro" android:progressBackgroundTint="@color/turquesa_suave" android:importantForAccessibility="no"/>
+        </LinearLayout>
+        <ScrollView android:id="@+id/inicialScroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" android:clipToPadding="false">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="24dp" android:paddingEnd="24dp" android:paddingTop="24dp" android:paddingBottom="18dp">
+                <LinearLayout android:id="@+id/inicialBienvenida" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                    <ImageView android:layout_width="100dp" android:layout_height="100dp" android:layout_gravity="center_horizontal" android:layout_marginTop="12dp" android:layout_marginBottom="18dp" android:background="@drawable/fondo_circulo_claro" android:clipToOutline="true" android:src="@drawable/logo_willaricuy" android:importantForAccessibility="no"/>
+                    <TextView style="@style/TextoTitulo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="@string/inicial_bienvenida" android:gravity="center" android:textColor="@color/turquesa_oscuro" android:textSize="28sp"/>
+                    <TextView style="@style/TextoCuerpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="@string/inicial_bienvenida_desc" android:gravity="center" android:textSize="16sp"/>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/fondo_fila" android:padding="16dp" android:layout_marginTop="12dp">
+                        <TextView style="@style/TextoCuerpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="@string/inicial_bienvenida_aviso" android:textColor="@color/texto"/>
+                    </LinearLayout>
+                    <Button android:id="@+id/inicialComenzar" style="@style/BotonWillaricuy" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/fondo_turquesa" android:backgroundTint="@null" android:textColor="@color/blanco" android:text="@string/inicial_comenzar"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/inicialCuenta" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <TextView style="@style/TextoTitulo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="@string/inicial_cuenta_titulo"/>
+                    <TextView android:id="@+id/inicialCuentaDescripcion" style="@style/TextoCuerpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="@string/inicial_cuenta_desc"/>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/fondo_fila" android:padding="16dp" android:layout_marginTop="12dp">
+                        <Button android:id="@+id/inicialRegistro" style="@style/BotonWillaricuy" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/fondo_turquesa" android:backgroundTint="@null" android:textColor="@color/blanco" android:text="@string/inicial_registro"/>
+                        <Button android:id="@+id/inicialLogin" style="@style/BotonWillaricuy" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/fondo_boton_detener" android:backgroundTint="@null" android:textColor="@color/turquesa_oscuro" android:text="@string/inicial_login"/>
+                        <Button android:id="@+id/inicialInvitado" style="@style/BotonWillaricuy" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/fondo_boton_detener" android:backgroundTint="@null" android:textColor="@color/turquesa_oscuro" android:text="@string/inicial_invitado"/>
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/inicialContactos" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <TextView style="@style/TextoTitulo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="@string/inicial_contactos_titulo"/>
+                    <TextView style="@style/TextoCuerpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="@string/inicial_contactos_desc"/>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/fondo_fila" android:padding="16dp" android:layout_marginTop="12dp">
+                        <TextView android:id="@+id/inicialCantidad" style="@style/TextoTitulo" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="18sp" android:textColor="@color/turquesa_oscuro"/>
+                        <Button android:id="@+id/inicialGestionarContactos" style="@style/BotonWillaricuy" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/fondo_turquesa" android:backgroundTint="@null" android:textColor="@color/blanco" android:text="@string/inicial_gestionar_contactos"/>
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/fondo_fila" android:padding="16dp" android:layout_marginTop="12dp">
+                        <TextView android:id="@+id/inicialEstadoCopia" style="@style/TextoCuerpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="@string/inicial_copia_invitado"/>
+                        <LinearLayout android:id="@+id/inicialCopia" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                            <Button android:id="@+id/inicialRespaldar" style="@style/BotonWillaricuy" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/fondo_boton_detener" android:backgroundTint="@null" android:textColor="@color/turquesa_oscuro" android:text="@string/inicial_respaldar"/>
+                            <Button android:id="@+id/inicialRecuperar" style="@style/BotonWillaricuy" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/fondo_boton_detener" android:backgroundTint="@null" android:textColor="@color/turquesa_oscuro" android:text="@string/inicial_recuperar"/>
+                        </LinearLayout>
+                        <TextView android:id="@+id/inicialEspera" style="@style/TextoCuerpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="@string/inicial_espera" android:visibility="gone" android:layout_marginTop="8dp"/>
+                    </LinearLayout>
+                    <Button android:id="@+id/inicialContinuarContactos" style="@style/BotonWillaricuy" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/fondo_turquesa" android:backgroundTint="@null" android:textColor="@color/blanco" android:text="@string/inicial_continuar"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/inicialPrivacidad" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <TextView style="@style/TextoTitulo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="@string/inicial_privacidad_titulo"/>
+                    <TextView style="@style/TextoCuerpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="@string/inicial_privacidad_desc"/>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/fondo_fila" android:padding="16dp" android:layout_marginTop="12dp">
+                        <TextView style="@style/TextoTitulo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="@string/inicial_pin_titulo" android:textSize="18sp"/>
+                        <TextView style="@style/TextoCuerpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="@string/inicial_pin_desc"/>
+                        <Button android:id="@+id/inicialPin" style="@style/BotonWillaricuy" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/fondo_boton_detener" android:backgroundTint="@null" android:textColor="@color/turquesa_oscuro" android:text="@string/inicial_pin_configurar"/>
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/fondo_fila" android:padding="16dp" android:layout_marginTop="12dp">
+                        <TextView style="@style/TextoTitulo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="@string/inicial_discreta_titulo" android:textSize="18sp"/>
+                        <TextView style="@style/TextoCuerpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="@string/inicial_discreta_desc"/>
+                        <Button android:id="@+id/inicialProbarDiscreta" style="@style/BotonWillaricuy" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/fondo_boton_detener" android:backgroundTint="@null" android:textColor="@color/turquesa_oscuro" android:text="@string/inicial_probar_discreta"/>
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/fondo_fila" android:padding="16dp" android:layout_marginTop="12dp">
+                        <CheckBox android:id="@+id/inicialUbicacion" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="8dp" android:fontFamily="@font/inter_regular" android:textColor="@color/texto" android:text="@string/inicial_ubicacion"/>
+                        <CheckBox android:id="@+id/inicialHistorial" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="8dp" android:fontFamily="@font/inter_regular" android:textColor="@color/texto" android:text="@string/inicial_historial"/>
+                    </LinearLayout>
+                    <Button android:id="@+id/inicialFinalizar" style="@style/BotonWillaricuy" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/fondo_turquesa" android:backgroundTint="@null" android:textColor="@color/blanco" android:text="@string/inicial_finalizar"/>
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+        <Button android:id="@+id/inicialSaltar" style="@style/BotonWillaricuy" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="24dp" android:layout_marginEnd="24dp" android:layout_marginBottom="12dp" android:background="@drawable/fondo_ocultar" android:backgroundTint="@null" android:text="@string/inicial_saltar" android:textColor="@color/coral_oscuro"/>
+    </LinearLayout>
+    <include layout="@layout/vista_discreta"/>
+</FrameLayout>

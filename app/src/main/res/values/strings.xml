@@ -106,13 +106,14 @@
     <string name="emoji_pregunta">\?</string>
 
     <!-- Pantalla DENUNCIAR -->
-    <string name="denunciar_aviso_titulo">Serás redirigido al portal oficial del Estado Peruano para realizar tu denuncia.</string>
-    <string name="denunciar_aviso_prototipo">Este es un prototipo: la redirección real no está activa en esta demostración.</string>
+    <string name="denunciar_aviso_titulo">Elige el portal del MIMP o Chat 100 para consultar las opciones de orientación y denuncia.</string>
+    <string name="denunciar_aviso_prototipo">El enlace se abrirá en el navegador. Willaricuy no presenta la denuncia por ti.</string>
+    <string name="sin_navegador">No se encontró un navegador. Puedes consultar %1$s en otro dispositivo.</string>
     <string name="btn_ir_portal_oficial">Ir al portal oficial</string>
 
     <!-- Pantalla AYUDA PROFESIONAL -->
     <string name="ayuda_prof_subtitulo">Psicólogos y servicios de apoyo emocional</string>
-    <string name="banner_confidencialidad">Todos estos servicios son gratuitos y confidenciales. Nadie más que tú y el profesional sabrá de qué conversan.</string>
+    <string name="banner_confidencialidad">Directorio de demostración. La disponibilidad es referencial. El chat usa respuestas simuladas y no te conecta con una persona.</string>
     <string name="filtro_todos">Todos</string>
     <string name="filtro_psicologia">Psicología</string>
     <string name="filtro_legal">Asesoría legal</string>
@@ -149,7 +150,7 @@
     <string name="opcion_llamar_emergencias">Llamar a emergencias</string>
     <string name="opcion_llamar_emergencias_desc">Contacta directamente con los servicios de emergencia.</string>
     <string name="opcion_compartir_ubicacion">Compartir mi ubicación</string>
-    <string name="opcion_compartir_ubicacion_desc">Envía tu posición en tiempo real a tus contactos de confianza.</string>
+    <string name="opcion_compartir_ubicacion_desc">Vista previa del envío a tus contactos de confianza.</string>
     <string name="opcion_contactar_confianza">Contactar persona de confianza</string>
     <string name="opcion_contactar_confianza_desc">Llama directamente a alguien cercano que pueda ayudarte.</string>
     <string name="opcion_alerta_comunitaria">Activar alerta comunitaria</string>
@@ -173,9 +174,13 @@
     <string name="seguir_aqui">Seguir aquí</string>
     <string name="servicios_emergencia_titulo">Servicios de Emergencia</string>
     <string name="servicios_emergencia_subtitulo">Línea de emergencia · Willaricuy</string>
-    <string name="check_ubicacion_enviada">Ubicación enviada</string>
-    <string name="check_notificacion_enviada">Notificación enviada</string>
-    <string name="check_alerta_enviada">Alerta enviada</string>
+    <string name="aviso_marcador">Confirma la llamada en la app Teléfono. Este panel lleva el tiempo local y no envía alertas ni ubicación a tus contactos.</string>
+    <string name="abrir_marcador">Abrir marcador</string>
+    <string name="aviso_ubicacion_local">Simulación local. La ubicación y los avisos no se envían a los contactos.</string>
+    <string name="ubicacion_local">Vista previa</string>
+    <string name="ubicacion_privada">Ubicación desactivada en privacidad</string>
+    <string name="habilitar_ubicacion_perfil">Habilita compartir ubicación desde Perfil para continuar.</string>
+    <string name="acerca_descripcion">Willaricuy %1$s es un proyecto académico. Las alertas comunitarias requieren conexión y personas disponibles. El chat profesional y el envío de ubicación a contactos son simulaciones.</string>
     <string name="accion_ver_ubicacion">Ubicación</string>
     <string name="accion_ver_contactos">Contactos</string>
     <string name="mensaje_boton">Mensaje</string>
@@ -201,14 +206,16 @@
     <string name="rol_contacto_confianza">Contacto de confianza</string>
 
     <!-- Compartir ubicación -->
-    <string name="titulo_compartir_ubicacion">Ubicación compartida</string>
+    <string name="titulo_compartir_ubicacion">Compartir ubicación</string>
     <string name="en_vivo">En vivo</string>
-    <string name="contactos_notificados">Contactos notificados</string>
-    <string name="estado_envio_pendiente">Enviando…</string>
+    <string name="contactos_notificados">Contactos seleccionados</string>
+    <string name="estado_envio_pendiente">Sin confirmar</string>
     <string name="estado_envio_confirmado">✓ Notificada</string>
     <string name="estado_envio_fallido">✕ Sin confirmar</string>
     <string name="estado_envio_cancelado">Cancelado</string>
-    <string name="vigencia_ubicacion">Tu ubicación se compartirá durante las próximas 24 horas o hasta que decidas detenerla.</string>
+    <string name="vigencia_ubicacion">Consulta el estado del envío junto a cada contacto.</string>
+    <string name="detener_vista_previa">Detener vista previa</string>
+    <string name="ubicacion_obtenida">Posición obtenida</string>
     <string name="detener_comparticion">Detener compartición</string>
     <string name="esperando_ubicacion">Esperando señal de ubicación…</string>
     <string name="sin_permiso_ubicacion">No se pudo acceder a tu ubicación. Revisa los permisos de ubicación del teléfono.</string>
@@ -217,19 +224,19 @@
     <string name="sin_contactos_para_compartir">No tienes contactos de confianza registrados todavía.</string>
     <string name="ubicacion_detenida_titulo">Ubicación detenida</string>
     <string name="compartir_nuevamente">Compartir ubicación nuevamente</string>
-    <string name="ubicacion_detenida_aviso">Has detenido el envío de tu ubicación. Tus contactos ya no reciben actualizaciones.</string>
+    <string name="ubicacion_detenida_aviso">La sesión de ubicación está detenida.</string>
     <!-- Historial -->
     <string name="titulo_historial">Historial de alertas</string>
     <string name="historial_vacio">Todavía no registraste alertas de emergencia.</string>
     <string name="tipo_alerta_emergencia">Llamada a emergencias</string>
-    <string name="tipo_alerta_ubicacion">Ubicación compartida</string>
+    <string name="tipo_alerta_ubicacion">Ubicación de contactos</string>
     <string name="tipo_alerta_contacto">Llamada a contacto de confianza</string>
     <string name="tipo_alerta_comunitaria">Alerta comunitaria</string>
     <string name="estado_activa">Activa</string>
     <string name="estado_finalizada">Finalizada</string>
     <string name="estado_cancelada">Cancelada</string>
     <string name="estado_expirada">Expirada</string>
-    <string name="destinatarios_formato">%1$d contacto(s) notificado(s)</string>
+    <string name="destinatarios_formato">%1$d contacto(s) seleccionado(s)</string>
     <string name="formato_fecha_alerta" translatable="false">dd MMM yyyy · HH:mm</string>
     <string name="cerrar">Cerrar</string>
     <string name="error_generico">Ocurrió un error. Revisa los datos.</string>

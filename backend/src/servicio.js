@@ -27,6 +27,7 @@ function exigirCuenta(dispositivo) {
 
 async function guardarToken(conexion, dispositivoId, token) {
     try {
+        if (token) await conexion.query(consultas.liberarTokenCaducado, [token]);
         const { rowCount } = await conexion.query(consultas.actualizarToken, [dispositivoId, token]);
         if (!rowCount) throw new ErrorApi(409, 'Actualiza tu ubicación para recibir avisos.');
     } catch (error) {

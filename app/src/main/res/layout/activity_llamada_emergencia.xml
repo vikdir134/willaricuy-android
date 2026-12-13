@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Panel de respaldo activo: la llamada ocurre en la app nativa de Teléfono; aquí solo hay acciones de apoyo. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -152,53 +153,22 @@
                     android:layout_marginTop="@dimen/emg_espacio_minimo"
                     tools:text="00:00" />
 
-                <!-- Acciones automáticas ya ejecutadas al iniciar la emergencia. -->
-                <LinearLayout
-                    android:id="@+id/contenedorChecks"
+                <TextView
+                    style="@style/TextoCuerpoChico"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/emg_espacio_grande"
                     android:background="@drawable/fondo_fila"
                     android:padding="@dimen/emg_espacio_normal"
-                    android:orientation="vertical">
+                    android:text="@string/aviso_marcador" />
 
-                    <LinearLayout
-                        style="@style/FilaCheckLlamada"
-                        android:layout_marginBottom="@dimen/emg_espacio_pequeno">
-                        <ImageView
-                            android:layout_width="@dimen/emg_icono_check"
-                            android:layout_height="@dimen/emg_icono_check"
-                            android:src="@drawable/ic_check_circulo"
-                            android:importantForAccessibility="no" />
-                        <TextView
-                            style="@style/TextoCheckLlamada"
-                            android:text="@string/check_ubicacion_enviada" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        style="@style/FilaCheckLlamada"
-                        android:layout_marginBottom="@dimen/emg_espacio_pequeno">
-                        <ImageView
-                            android:layout_width="@dimen/emg_icono_check"
-                            android:layout_height="@dimen/emg_icono_check"
-                            android:src="@drawable/ic_check_circulo"
-                            android:importantForAccessibility="no" />
-                        <TextView
-                            style="@style/TextoCheckLlamada"
-                            android:text="@string/check_notificacion_enviada" />
-                    </LinearLayout>
-
-                    <LinearLayout style="@style/FilaCheckLlamada">
-                        <ImageView
-                            android:layout_width="@dimen/emg_icono_check"
-                            android:layout_height="@dimen/emg_icono_check"
-                            android:src="@drawable/ic_check_circulo"
-                            android:importantForAccessibility="no" />
-                        <TextView
-                            style="@style/TextoCheckLlamada"
-                            android:text="@string/check_alerta_enviada" />
-                    </LinearLayout>
-                </LinearLayout>
+                <Button
+                    android:id="@+id/botonAbrirMarcador"
+                    style="@style/BotonWillaricuy"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/emg_espacio_normal"
+                    android:text="@string/abrir_marcador" />
 
                 <!-- Únicas 2 acciones operativas. El segundo botón cambia según el modo. -->
                 <LinearLayout
@@ -219,7 +189,7 @@
                             android:id="@+id/botonUbicacion"
                             style="@style/BotonCircularLlamada"
                             android:src="@drawable/ic_ubicacion_blanco"
-                            android:tint="@color/turquesa_oscuro"
+                            app:tint="@color/turquesa_oscuro"
                             android:contentDescription="@string/accion_ver_ubicacion" />
                         <TextView
                             style="@style/TextoCuerpoChico"
@@ -240,7 +210,7 @@
                             android:id="@+id/botonAccionSecundaria"
                             style="@style/BotonCircularLlamada"
                             android:src="@drawable/ic_contactos"
-                            android:tint="@color/turquesa_oscuro"
+                            app:tint="@color/turquesa_oscuro"
                             android:contentDescription="@string/accion_ver_contactos" />
                         <TextView
                             android:id="@+id/textoAccionSecundaria"

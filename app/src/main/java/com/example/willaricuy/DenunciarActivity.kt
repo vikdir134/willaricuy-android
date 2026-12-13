@@ -42,7 +42,12 @@ class DenunciarActivity : AppCompatActivity() {
                 } else {
                     RepositorioOrientacion.URL_CHAT_100
                 }
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(urlDestino)))
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(urlDestino)))
+                } catch (_: android.content.ActivityNotFoundException) {
+                    AlertDialog.Builder(this).setMessage(getString(R.string.sin_navegador, urlDestino))
+                        .setPositiveButton(R.string.aceptar, null).show()
+                }
             }
             .setNegativeButton(R.string.cancelar, null)
             .show()

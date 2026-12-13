@@ -40,7 +40,6 @@ class ForoActivity : AppCompatActivity() {
     private var usuarioMostrado: String? = null
     private var versionCarga = 0
     private var filtro = FiltroForo.TODOS
-    private var publicarTrasLaCuenta = false
 
     private val abrirPublicacion = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { resultado ->
         if (resultado.resultCode == RESULT_OK) {
@@ -51,21 +50,14 @@ class ForoActivity : AppCompatActivity() {
         }
     }
 
-    private val abrirCuenta = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { resultado ->
-        if (publicarTrasLaCuenta && resultado.resultCode == RESULT_OK && foro.usuario != null) {
-            abrirPublicacion.launch(Intent(this, PublicarForoActivity::class.java))
-        }
-        publicarTrasLaCuenta = false
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (foro.usuario == null) { avisarSinCuenta(); return }
         setContentView(R.layout.activity_foro)
         repositorio = RepositorioForo(this)
         vistaDiscreta = VistaDiscreta(this)
         filtro = FiltroForo.values().firstOrNull { it.name == savedInstanceState?.getString("filtro") }
             ?: FiltroForo.TODOS
-        publicarTrasLaCuenta = savedInstanceState?.getBoolean("publicarTrasLaCuenta") == true
 
         configurarEncabezado()
         adaptador = PublicacionesForoAdapter(
@@ -93,7 +85,23 @@ class ForoActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (!::vistaDiscreta.isInitialized) return
+        if (!verificarCuenta()) return
         if (foro.configurado) cargarPublicaciones()
+    }
+
+    private fun avisarSinCuenta() {
+        Toast.makeText(this, R.string.foro_requiere_cuenta, Toast.LENGTH_SHORT).show()
+        finish()
+    }
+
+    private fun verificarCuenta(): Boolean {
+        if (foro.usuario != null) return true
+        compartidas = emptyList()
+        if (::adaptador.isInitialized) adaptador.submitList(emptyList())
+        if (::vistaDiscreta.isInitialized && vistaDiscreta.estaVisible()) return false
+        if (!isFinishing) avisarSinCuenta()
+        return false
     }
 
     private fun configurarAccionesForo() {
@@ -102,26 +110,23 @@ class ForoActivity : AppCompatActivity() {
         if (foro.configurado) findViewById<View>(R.id.foroAccionesCuenta).visibility = View.VISIBLE
         actualizar.setOnClickListener { cargarPublicaciones() }
         findViewById<Button>(R.id.foroAbrirCuenta).setOnClickListener {
-            publicarTrasLaCuenta = false
-            abrirCuenta.launch(Intent(this, CuentaForoActivity::class.java))
+            if (verificarCuenta()) startActivity(Intent(this, CuentaForoActivity::class.java))
         }
         findViewById<ImageButton>(R.id.foroAbrirMapa).setOnClickListener {
-            startActivity(Intent(this, MapaForoActivity::class.java))
+            if (verificarCuenta()) startActivity(Intent(this, MapaForoActivity::class.java))
         }
         findViewById<Button>(R.id.foroNuevaPublicacion).setOnClickListener {
             buscador.clearFocus()
             when {
                 !foro.configurado -> Toast.makeText(this, R.string.foro_sin_servidor, Toast.LENGTH_LONG).show()
-                foro.usuario == null -> {
-                    publicarTrasLaCuenta = true
-                    abrirCuenta.launch(Intent(this, CuentaForoActivity::class.java))
-                }
+                !verificarCuenta() -> Unit
                 else -> abrirPublicacion.launch(Intent(this, PublicarForoActivity::class.java))
             }
         }
     }
 
     private fun cargarPublicaciones() {
+        if (!verificarCuenta()) return
         val carga = ++versionCarga
         val usuarioSolicitante = foro.usuario
         if (usuarioMostrado != usuarioSolicitante) {
@@ -131,7 +136,7 @@ class ForoActivity : AppCompatActivity() {
         actualizar.isEnabled = false
         informacion.setText(R.string.foro_cargando)
         tareas.ejecutar(foro::publicaciones) { resultado ->
-            if (carga != versionCarga) return@ejecutar
+            if (carga != versionCarga || !verificarCuenta()) return@ejecutar
             if (usuarioSolicitante != foro.usuario) {
                 cargarPublicaciones()
                 return@ejecutar
@@ -161,10 +166,10 @@ class ForoActivity : AppCompatActivity() {
 
     private fun configurarFiltros() {
         botonesFiltro = mapOf(
-            FiltroForo.TODOS to findViewById(R.id.foroFiltroTodos),
-            FiltroForo.RECIENTES to findViewById(R.id.foroFiltroRecientes),
-            FiltroForo.MI_DISTRITO to findViewById(R.id.foroFiltroDistrito),
-            FiltroForo.MIS_PUBLICACIONES to findViewById(R.id.foroFiltroPropias)
+            FiltroForo.TODOS to findViewById<Button>(R.id.foroFiltroTodos),
+            FiltroForo.RECIENTES to findViewById<Button>(R.id.foroFiltroRecientes),
+            FiltroForo.MI_DISTRITO to findViewById<Button>(R.id.foroFiltroDistrito),
+            FiltroForo.MIS_PUBLICACIONES to findViewById<Button>(R.id.foroFiltroPropias)
         )
         botonesFiltro.forEach { (opcion, boton) ->
             boton.setOnClickListener {
@@ -194,6 +199,7 @@ class ForoActivity : AppCompatActivity() {
     }
 
     private fun mostrarPublicaciones(volverAlInicio: Boolean = false) {
+        if (!verificarCuenta()) return
         val consulta = buscador.query.toString()
         val distrito = repositorio.miDistrito
         val publicaciones = repositorio.publicaciones(filtro, consulta, compartidas.takeIf { foro.configurado })
@@ -292,15 +298,15 @@ class ForoActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        if (!::buscador.isInitialized) return
         outState.putString("filtro", filtro.name)
         outState.putString("consulta", buscador.query.toString())
         outState.putBoolean("pantallaOculta", vistaDiscreta.estaVisible())
-        outState.putBoolean("publicarTrasLaCuenta", publicarTrasLaCuenta)
     }
 
     @Deprecated("Se conserva el comportamiento de Atrás de las demás pantallas.")
     override fun onBackPressed() {
-        if (!vistaDiscreta.volverSiEstaVisible()) super.onBackPressed()
+        if (!::vistaDiscreta.isInitialized || !vistaDiscreta.volverSiEstaVisible()) super.onBackPressed()
     }
 
     override fun onDestroy() {

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="comunidad_participacion_titulo">Participación</string>
+    <string name="comunidad_iniciar_sesion">Iniciar sesión para participar</string>
+    <string name="comunidad_verificar">Verificar con Google</string>
+    <string name="comunidad_error_google">Verificación incompleta. Elige la cuenta de Google con el correo de tu perfil.</string>
     <string name="comunidad_participacion_subtitulo">Recibir alertas cercanas</string>
     <string name="comunidad_participacion_explicacion">Necesitas una cuenta verificada y las notificaciones activas. Usamos el GPS para enviar tu zona redondeada al servidor y buscar alertas a 1 km durante un máximo de 15 minutos. Al desactivar la recepción, se pausa en toda tu cuenta.</string>
     <string name="comunidad_participacion_activa">Estás disponible para recibir alertas cercanas.</string>

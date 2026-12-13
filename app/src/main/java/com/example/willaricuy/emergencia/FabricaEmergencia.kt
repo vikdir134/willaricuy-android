@@ -7,7 +7,7 @@ import com.example.willaricuy.contactos.ContactoRepository
 import com.example.willaricuy.contactos.ContactoRepositoryLocal
 import com.example.willaricuy.emergencia.integracion.PrivacidadLocalPorDefecto
 import com.example.willaricuy.emergencia.integracion.PrivacidadProvider
-import com.example.willaricuy.emergencia.integracion.SesionInvitadoPorDefecto
+import com.example.willaricuy.cuenta.SesionManager
 import com.example.willaricuy.emergencia.integracion.SesionProvider
 import com.example.willaricuy.emergencia.red.AlertaRepositoryRemoto
 import com.example.willaricuy.emergencia.red.ApiClient
@@ -17,7 +17,7 @@ class FabricaEmergencia private constructor(contexto: Context) {
 
     val preferencias: EmergenciaPreferences by lazy { EmergenciaPreferences(this.contexto) }
 
-    var sesionProvider: SesionProvider = SesionInvitadoPorDefecto(preferencias)
+    var sesionProvider: SesionProvider = SesionManager.obtener(this.contexto)
     var privacidadProvider: PrivacidadProvider = PrivacidadLocalPorDefecto(this.contexto)
 
     private val apiClient: ApiClient?
@@ -25,7 +25,8 @@ class FabricaEmergencia private constructor(contexto: Context) {
             ?.let { ApiClient(it, sesionProvider) }
 
     fun contactos(): ContactoRepository =
-        ContactoRepositoryLocal(preferencias, privacidadProvider, apiClient?.let { ContactoRemotoApi(it) })
+        ContactoRepositoryLocal(preferencias, privacidadProvider, BuildConfig.API_COMUNITARIA_URL
+            .takeIf { it.isNotBlank() }?.let { ContactoRemotoApi(ApiClient(it, sesionProvider, BuildConfig.DEBUG)) })
 
     fun alertas(): AlertaRepository {
         val almacen = AlmacenAlertasLocal(preferencias, privacidadProvider)

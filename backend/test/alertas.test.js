@@ -3,7 +3,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { GoogleAuth } from 'google-auth-library';
+import { GoogleAuth, OAuth2Client } from 'google-auth-library';
 import pg from 'pg';
 import { consultas } from '../src/consultas.js';
 
@@ -46,7 +46,8 @@ test('API comunitaria sobre el modelo del equipo', async (t) => {
     await once(servidor, 'listening');
 
     async function solicitar(ruta, token, metodo = 'GET', cuerpo, codigo = 200) {
-        const respuesta = await fetch('http://127.0.0.1:' + servidor.address().port + '/api' + ruta, {
+        const base = 'http://127.0.0.1:' + servidor.address().port;
+        const respuesta = await fetch(base + (ruta.startsWith('/v1/') ? ruta : '/api' + ruta), {
             method: metodo, body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(5000),
             headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
         });
@@ -200,5 +201,66 @@ test('API comunitaria sobre el modelo del equipo', async (t) => {
             SET registrado_en = now() - interval '31 days', credencial_expira_en = now() - interval '1 day'
             WHERE credencial_hash = $1`, [resumen(emisor)]);
         await emitir(randomUUID(), emisor, 410);
+    });
+
+    const perfil = { alias: 'Prueba', correo: 'prueba@example.org', clave: secreto(), respaldoContactos: false };
+    let token;
+    await t.test('migraciones repetibles, cuenta, sesión de foro y respaldo voluntario', async () => {
+        for (let i = 0; i < 2; i++) {
+            for (const nombre of ['002_foro_comunitario', '003_cuenta_privacidad', '004_foro_cuenta_unica', '005_cuenta_alertas']) {
+                await db.query(await readFile(new URL('../sql/' + nombre + '.sql', import.meta.url), 'utf8'));
+            }
+        }
+        const { rows: [estado] } = await db.query(consultas.verificar);
+        assert.ok(estado.migracion && estado.cuenta && estado.foro_cuenta && estado.cuenta_alertas);
+        const alta = await solicitar('/auth/registro', null, 'POST', perfil, 201);
+        token = alta.token;
+        assert.equal((await solicitar('/usuarios/me', token)).correo, perfil.correo);
+        await solicitar('/foro/distritos', null, 'GET', undefined, 401);
+        assert.ok((await solicitar('/foro/distritos', token)).length > 0);
+        const ruta = '/v1/contactos/respaldo';
+        const contactos = [{ id: randomUUID(), nombre: 'Ejemplo', telefono: '000000000', esFavorito: true }];
+        const copia = { usuarioId: alta.usuario.id, contactos };
+        await solicitar(ruta, token, 'POST', copia, 403);
+        await solicitar('/usuarios/preferencias', token, 'PUT', { respaldoContactos: true });
+        await solicitar(ruta, token, 'POST', copia, 204);
+        assert.deepEqual((await solicitar(ruta, token)).contactos, contactos);
+        await solicitar('/usuarios/preferencias', token, 'PUT', { respaldoContactos: false });
+        await solicitar(ruta, token, 'GET', undefined, 403);
+        assert.equal((await db.query('SELECT 1 FROM willaricuy_cuenta.respaldo_contactos')).rowCount, 0);
+    });
+
+    await t.test('la identidad de Google debe corresponder al perfil y a la sesión actual', async sub => {
+        process.env.GOOGLE_WEB_CLIENT_ID = 'demo.apps.googleusercontent.com';
+        const ruta = '/usuarios/receptor/';
+        const credencial = 'cuenta.' + token;
+        await activar(credencial, {}, 401);
+        const { nonce, clienteId } = await solicitar(ruta + 'verificar', token, 'POST', {});
+        assert.equal(clienteId, process.env.GOOGLE_WEB_CLIENT_ID);
+        const identidad = { email: perfil.correo, sub: randomUUID(), email_verified: true, nonce };
+        sub.mock.method(OAuth2Client.prototype, 'verifyIdToken', async ({ idToken, audience }) => {
+            if (audience !== clienteId || idToken === 'invalido') throw Error('Inválido');
+            return { getPayload: () => ({ ...identidad, ...JSON.parse(idToken) }) };
+        });
+        const vincular = (datos, codigo) => solicitar(ruta + 'vincular', token, 'POST', { idToken: JSON.stringify(datos) }, codigo);
+        await solicitar(ruta + 'vincular', token, 'POST', { idToken: 'invalido' }, 403);
+        await vincular({ email: 'ajeno@example.org' }, 403);
+        await vincular({ nonce: secreto() }, 409);
+        await vincular({ email_verified: false }, 403);
+        await vincular({}, 200);
+        await vincular({}, 409);
+        const aviso = randomUUID();
+        await activar(credencial, { tokenFcm: aviso });
+        const solicitud = await emitir(randomUUID(), secreto());
+        assert.equal(solicitud.destinatarios, 1);
+        const respuesta = await solicitar(alertas + '/' + solicitud.id + '/respuesta', credencial, 'PUT', { respuesta: 'ACEPTADA' });
+        assert.equal(respuesta.latitud, -12.05);
+        const otro = await solicitar('/auth/login', null, 'POST', perfil);
+        await activar('cuenta.' + otro.token, {}, 401);
+        await solicitar('/auth/logout', token, 'POST', {}, 204);
+        await solicitar('/foro/distritos', token, 'GET', undefined, 401);
+        await solicitar(participacion, credencial, 'GET', undefined, 401);
+        assert.equal((await db.query('SELECT 1 FROM willaricuy.dispositivo WHERE token_push=$1', [aviso])).rowCount, 0);
+        assert.equal((await emitir(randomUUID(), secreto())).destinatarios, 0);
     });
 });

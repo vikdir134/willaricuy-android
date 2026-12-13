@@ -2,21 +2,26 @@ package com.example.willaricuy.alertas
 
 import android.content.Context
 import com.example.willaricuy.BuildConfig
+import com.example.willaricuy.cuenta.SesionManager
 import java.security.SecureRandom
 import java.util.UUID
 
 internal class InstalacionComunitaria(contexto: Context) {
+    private val app = contexto.applicationContext
+    fun tokenReceptor(): String? = SesionManager.obtener(app).cuenta()?.takeIf { it.receptora }?.let { "cuenta.${it.token}" }
     // Guardo la identidad y el estado en el teléfono. La ubicación se envía solo al usar la función.
     private val preferencias = contexto.getSharedPreferences(
         "alertas_comunitarias_${BuildConfig.API_COMUNITARIA_URL.hashCode()}", Context.MODE_PRIVATE
     )
 
-    fun token(): String = synchronized(InstalacionComunitaria::class.java) {
+    fun token(): String = tokenReceptor() ?: tokenInvitado()
+
+    fun tokenInvitado(): String = synchronized(InstalacionComunitaria::class.java) {
         preferencias.getString("token", null) ?: crearToken()
     }
 
     fun renovarInvitado(vencido: String): String = synchronized(InstalacionComunitaria::class.java) {
-        val actual = token()
+        val actual = tokenInvitado()
         if (actual == vencido) crearToken() else actual
     }
 
@@ -31,7 +36,7 @@ internal class InstalacionComunitaria(contexto: Context) {
     fun tiempoRestanteParticipacionMs(): Long =
         (preferencias.getLong("participacionHasta", 0L) - System.currentTimeMillis()).coerceAtLeast(0L)
 
-    fun participacionVigente(): Boolean = tiempoRestanteParticipacionMs() > 0L
+    fun participacionVigente(): Boolean = tokenReceptor() != null && tiempoRestanteParticipacionMs() > 0L
 
     fun guardarParticipacion(hasta: Long) {
         preferencias.edit().putLong("participacionHasta", hasta).apply()

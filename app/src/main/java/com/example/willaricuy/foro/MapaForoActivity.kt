@@ -8,9 +8,11 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import com.example.willaricuy.R
+import com.example.willaricuy.VistaDiscreta
 import com.example.willaricuy.alertas.ImagenMapaEmergencia
 
 class MapaForoActivity : AppCompatActivity() {
+    private var discreta: VistaDiscreta? = null
     private val foro by lazy { ForoComunitario(this) }
     private val tareas = TareasForo(this)
     private val tareasMapa = TareasForo(this)
@@ -25,8 +27,9 @@ class MapaForoActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (foro.usuario == null) { finish(); return }
         setContentView(R.layout.activity_mapa_foro)
-        configurarTituloForo(R.string.foro_mapa_calor)
+        discreta = configurarTituloForo(R.string.foro_mapa_calor, savedInstanceState)
         mapa = findViewById(R.id.foroMapaDistritos)
         lista = findViewById(R.id.foroListaMapa)
         buscador = findViewById(R.id.foroBuscarDistritoMapa)
@@ -67,6 +70,7 @@ class MapaForoActivity : AppCompatActivity() {
                 cargado = true
                 mostrarDistritos()
             }.onFailure {
+                if (it is ErrorForo && it.codigo == 401) { finish(); return@ejecutar }
                 estado.text = it.mensajeForo(this)
                 actualizar.visibility = View.VISIBLE
             }
@@ -100,10 +104,22 @@ class MapaForoActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (foro.usuario == null) finish()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putBoolean("pantallaOculta", discreta?.estaVisible() == true)
+        if (!::buscador.isInitialized) return
         outState.putString("seleccionado", seleccionado)
         outState.putString("consulta", buscador.query.toString())
+    }
+
+    @Deprecated("Mantiene la vista discreta al volver.")
+    override fun onBackPressed() {
+        if (discreta?.volverSiEstaVisible() != true) super.onBackPressed()
     }
 
     override fun onDestroy() {
