@@ -22,6 +22,7 @@ import com.example.willaricuy.emergencia.Alerta
 import com.example.willaricuy.emergencia.AlertaRepository
 import com.example.willaricuy.emergencia.DestinatarioAlerta
 import com.example.willaricuy.emergencia.FabricaEmergencia
+import com.example.willaricuy.emergencia.PosicionUbicacion
 import com.example.willaricuy.emergencia.TipoAlerta
 import com.example.willaricuy.emergencia.integracion.QuickEscapeNavigator
 import com.example.willaricuy.emergencia.util.EjecutorTareas
@@ -153,19 +154,19 @@ class EmergenciaMenuActivity : AppCompatActivity() {
                 actualizarAccionComunitaria()
                 mostrarEstado(R.string.comunidad_ubicacion_no_disponible)
             } else {
-                enviarAlertaComunitaria(posicion.latitud, posicion.longitud)
+                enviarAlertaComunitaria(posicion)
             }
         }
     }
 
-    private fun enviarAlertaComunitaria(latitud: Double, longitud: Double) {
+    private fun enviarAlertaComunitaria(posicion: PosicionUbicacion) {
         emitiendoAlerta = true
         actualizarAccionComunitaria(R.string.comunidad_emitiendo)
         val instalacion = InstalacionComunitaria(applicationContext)
         val repositorio = RepositorioAlertasComunitarias.obtener(this)
         // Si falla la conexión, conservo el identificador para que reintentar no duplique la alerta.
         EjecutorTareas.enSegundoPlano({
-            repositorio.emitir(latitud, longitud, instalacion.solicitudPendiente()).also {
+            repositorio.emitir(posicion, instalacion.solicitudPendiente()).also {
                 instalacion.cerrarSolicitud()
             }
         }) { resultado ->

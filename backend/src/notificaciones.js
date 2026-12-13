@@ -30,21 +30,21 @@ async function enviarAviso(aviso, acceso) {
     });
 
     if (respuesta.ok) {
-        await respuesta.body?.cancel();
-        return { reintentarEn: null };
+        const { name } = await respuesta.json();
+        return { identificador: name, reintentarEn: null };
     }
 
     const cuerpo = await respuesta.json().catch(() => ({}));
     const sinRegistro = cuerpo.error?.details?.some((dato) => dato.errorCode === 'UNREGISTERED');
     if (sinRegistro) {
-        await db.query(consultas.retirarTokenVencido, [aviso.receptor_hash, aviso.token_fcm]);
-        return { reintentarEn: 60 };
+        await db.query(consultas.retirarTokenVencido, [aviso.dispositivo_id, aviso.token_fcm]);
+        return { reintentarEn: null };
     }
 
     const reintento = respuesta.headers.get('retry-after');
     const segundosIndicados = reintento && (Number(reintento)
         || (Date.parse(reintento) - Date.now()) / 1000);
-    const espera = Math.min(3600, Math.max(60, Math.ceil(segundosIndicados || 0), 30 * aviso.intentos_aviso));
+    const espera = Math.min(3600, Math.max(60, Math.ceil(segundosIndicados || 0), 30 * aviso.intentos));
     return { reintentarEn: espera };
 }
 
@@ -55,14 +55,18 @@ export async function procesarAvisos() {
     const { rows } = await db.query(consultas.reservarAvisos);
     if (!rows.length) return;
 
-    const acceso = await autenticacion.getAccessToken();
-    if (!acceso) throw new Error('Firebase no devolvió un token de acceso.');
-
+    const acceso = autenticacion.getAccessToken();
     const resultados = await Promise.allSettled(rows.map(async (aviso) => {
-        const { reintentarEn } = await enviarAviso(aviso, acceso);
-        await db.query(consultas.actualizarAviso, [
-            aviso.alerta_id, aviso.receptor_hash, reintentarEn, aviso.intentos_aviso,
-        ]);
+        let resultado = { reintentarEn: 90 };
+        try {
+            const token = await acceso;
+            if (!token) throw new Error('Firebase no devolvió un token de acceso.');
+            resultado = await enviarAviso(aviso, token);
+        } finally {
+            await db.query(consultas.actualizarAviso, [
+                aviso.envio_id, aviso.intentos, resultado.identificador ?? null, resultado.reintentarEn,
+            ]);
+        }
     }));
 
     if (resultados.some((resultado) => resultado.status === 'rejected')) {

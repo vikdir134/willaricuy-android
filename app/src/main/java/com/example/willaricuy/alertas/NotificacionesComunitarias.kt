@@ -21,28 +21,29 @@ internal object NotificacionesComunitarias {
             NotificationManagerCompat.from(contexto).areNotificationsEnabled()
     }
 
-    // Si no hay permiso para mostrar avisos, la bandeja sigue disponible.
-    fun registrarSiCorresponde(contexto: Context, alTerminar: (Boolean) -> Unit = {}) {
+    fun obtenerToken(contexto: Context, alTerminar: (String?) -> Unit) {
         val aplicacion = contexto.applicationContext
-        if (!configuradas(aplicacion) || !InstalacionComunitaria(aplicacion).participacionVigente()) {
-            alTerminar(false)
-            return
-        }
-        if (!permitidas(aplicacion)) {
-            enviarToken(aplicacion, null, alTerminar)
+        if (!configuradas(aplicacion) || !permitidas(aplicacion)) {
+            alTerminar(null)
             return
         }
         FirebaseMessaging.getInstance().token.addOnCompleteListener { resultado ->
-            if (resultado.isSuccessful) enviarToken(aplicacion, resultado.result, alTerminar)
-            else alTerminar(false)
+            alTerminar(if (resultado.isSuccessful && permitidas(aplicacion)) resultado.result else null)
         }
     }
 
-    fun enviarToken(contexto: Context, token: String?, alTerminar: (Boolean) -> Unit = {}) {
-        EjecutorTareas.enSegundoPlano({
-            val tokenAutorizado = token.takeIf { permitidas(contexto) }
-            RepositorioAlertasComunitarias.obtener(contexto).actualizarTokenFcm(tokenAutorizado)
-            tokenAutorizado != null
-        }) { alTerminar(it.getOrDefault(false)) }
+    fun sincronizarPermiso(contexto: Context) {
+        val aplicacion = contexto.applicationContext
+        if (!InstalacionComunitaria(aplicacion).participacionVigente()) return
+        if (!permitidas(aplicacion)) enviarToken(aplicacion, null)
+        else obtenerToken(aplicacion) { token -> if (token != null) enviarToken(aplicacion, token) }
+    }
+
+    fun enviarToken(contexto: Context, token: String?) {
+        val aplicacion = contexto.applicationContext
+        EjecutorTareas.enSegundoPlano {
+            val tokenAutorizado = token.takeIf { permitidas(aplicacion) }
+            RepositorioAlertasComunitarias.obtener(aplicacion).actualizarTokenFcm(tokenAutorizado)
+        }
     }
 }

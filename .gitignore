@@ -15,5 +15,6 @@ key.properties
 !.env.example
 node_modules/
 backend/credenciales-firebase*.json
+app/google-services.json
 .DS_Store
 __pycache__/

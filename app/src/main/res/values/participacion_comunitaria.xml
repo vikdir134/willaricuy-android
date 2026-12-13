@@ -2,24 +2,23 @@
 <resources>
     <string name="comunidad_participacion_titulo">Participación</string>
     <string name="comunidad_participacion_subtitulo">Recibir alertas cercanas</string>
-    <string name="comunidad_participacion_explicacion">Al activar tu disponibilidad, se usa tu ubicación aproximada para enviarte alertas cercanas durante 15 minutos. Puedes desactivarla cuando quieras.</string>
+    <string name="comunidad_participacion_explicacion">Necesitas una cuenta verificada y las notificaciones activas. Usamos el GPS para enviar tu zona redondeada al servidor y buscar alertas a 1 km durante un máximo de 15 minutos. Al desactivar la recepción, se pausa en toda tu cuenta.</string>
     <string name="comunidad_participacion_activa">Estás disponible para recibir alertas cercanas.</string>
     <string name="comunidad_participacion_inactiva">Tu disponibilidad está desactivada.</string>
     <string name="comunidad_activar_participacion">Activar por 15 minutos</string>
     <string name="comunidad_actualizar_participacion">Actualizar disponibilidad</string>
     <string name="comunidad_desactivar_participacion">Dejar de recibir alertas</string>
-    <string name="comunidad_guardando_participacion">Guardando tu disponibilidad…</string>
-    <string name="comunidad_permiso_avisos">Activar notificaciones</string>
-    <string name="comunidad_avisos_listos">Notificaciones activadas.</string>
-    <string name="comunidad_avisos_no_disponibles">Puedes consultar las alertas en la bandeja. Revisa el permiso y los ajustes de notificaciones para recibir avisos.</string>
+    <string name="comunidad_guardando_participacion">Comprobando tu disponibilidad…</string>
+    <string name="comunidad_sin_firebase">Esta versión no tiene configuradas las notificaciones necesarias para recibir alertas.</string>
+    <string name="comunidad_avisos_no_disponibles">Para recibir alertas, revisa la conexión y activa las notificaciones de la app y del teléfono.</string>
     <string name="comunidad_notificacion_titulo">Aviso de Willaricuy</string>
     <string name="comunidad_notificacion_texto">Abre la app para revisar un aviso.</string>
     <string name="comunidad_sin_servidor">La conexión para alertas comunitarias aún no está configurada.</string>
     <string name="comunidad_error_servidor">No se pudo completar la solicitud. Comprueba tu conexión e inténtalo de nuevo.</string>
-    <string name="comunidad_ubicacion_permisos">Permite el acceso a la ubicación para continuar.</string>
-    <string name="comunidad_ubicacion_no_disponible">No se encontró una ubicación reciente. Activa la ubicación e inténtalo de nuevo.</string>
+    <string name="comunidad_ubicacion_permisos">Permite el acceso a la ubicación precisa para buscar personas cercanas.</string>
+    <string name="comunidad_ubicacion_no_disponible">Se necesita una ubicación reciente con un margen de hasta 100 m. Revisa el GPS y vuelve a intentarlo.</string>
     <string name="comunidad_buscando_ubicacion">Buscando una ubicación reciente…</string>
     <string name="comunidad_confirmar_envio">Enviar alerta comunitaria</string>
-    <string name="comunidad_confirmar_envio_mensaje">Tu zona aproximada se compartirá con las personas cercanas que acepten ayudar.</string>
+    <string name="comunidad_confirmar_envio_mensaje">El servidor usará tu ubicación precisa para buscar personas a 1 km. Solo quienes acepten ayudar verán tu zona aproximada. La alerta dura hasta una hora y puedes cancelarla antes.</string>
     <string name="comunidad_emitiendo">Enviando alerta…</string>
 </resources>

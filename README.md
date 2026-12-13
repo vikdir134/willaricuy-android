@@ -10,7 +10,7 @@ Aplicación Android de acompañamiento y ayuda ante situaciones de violencia, de
 - Perfil y configuración de privacidad, notificaciones e idioma, con preferencias guardadas en el teléfono.
 - Opción **Ocultar**, que muestra una vista discreta con fecha y hora.
 
-El proyecto está en desarrollo. Las cuentas del foro son independientes de las alertas. Para probar las alertas, cada instalación usa su propia credencial y la disponibilidad como receptor se activa desde la bandeja. La aplicación consulta la API del backend, que se conecta a PostgreSQL.
+El proyecto está en desarrollo. Las alertas comunitarias usan el esquema PostgreSQL `willaricuy` del equipo a través de la API. Se puede emitir como invitado. Para recibir hace falta que el dispositivo esté vinculado a una cuenta verificada, tenga notificaciones activas y comparta su zona desde la bandeja. La cuenta del foro es independiente.
 
 ## Tecnologías
 
@@ -31,7 +31,7 @@ Para generar el APK de depuración desde PowerShell con JDK 17 configurado:
 
 El APK se genera en `app/build/outputs/apk/debug/app-debug.apk`.
 
-Para usar las alertas, configura la URL de la API al compilar. El [README del backend](backend/README.md) explica la conexión a PostgreSQL, la migración, la compilación para el emulador y los avisos con Firebase.
+Para usar las alertas, configura la URL de la API al compilar. El [README del backend](backend/README.md) explica cómo verificar el modelo 2.1, hacer pruebas locales, compilar para el emulador y configurar Firebase.
 
 El foro compartido usa la misma `API_COMUNITARIA_URL`. La sección [Foro y revisión de publicaciones](backend/README.md#foro-y-revisión-de-publicaciones) explica cómo revisar los envíos y publicarlos.
 
@@ -40,6 +40,6 @@ El foro compartido usa la misma `API_COMUNITARIA_URL`. La sección [Foro y revis
 - `app/src/main/java/com/example/willaricuy/`: pantallas y comportamiento de la aplicación.
 - `app/src/main/java/com/example/willaricuy/alertas/`: conexión con la API y recepción de avisos del módulo de alertas comunitarias.
 - `app/src/main/res/`: diseños, textos, colores, imágenes y fuentes.
-- `backend/`: API, conexión a PostgreSQL, consultas y migración de alertas comunitarias.
+- `backend/`: API, conexión a PostgreSQL, consultas y pruebas de alertas comunitarias.
 - `gradle/`: configuración del Gradle Wrapper.
 - `licencias/`: licencias de las fuentes Inter y Nunito.

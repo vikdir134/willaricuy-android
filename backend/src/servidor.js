@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
+import { pathToFileURL } from 'node:url';
 import { consultas } from './consultas.js';
 import { db } from './db.js';
 import { crearManejadorForo, ErrorForo } from './foro.js';
 import { procesarAvisos } from './notificaciones.js';
 import {
-    ErrorApi, guardarParticipacion, actualizarToken, listarAlertas, verAlerta,
+    ErrorApi, consultarParticipacion, guardarParticipacion, actualizarToken, listarAlertas, verAlerta,
     emitirAlerta, responderAlerta, cancelarAlerta,
 } from './servicio.js';
 
@@ -54,10 +55,14 @@ async function leerJson(solicitud, maximo = 4096) {
     return datos;
 }
 
-function validarCoordenadas({ latitud, longitud }) {
+function validarCoordenadas({ latitud, longitud, precisionM, edadMs }) {
     if (!Number.isFinite(latitud) || Math.abs(latitud) > 90
         || !Number.isFinite(longitud) || Math.abs(longitud) > 180) {
         throw new ErrorApi(400, 'La ubicación enviada no es válida.');
+    }
+    if (!Number.isFinite(precisionM) || precisionM < 0.01 || precisionM > 100
+        || !Number.isInteger(edadMs) || edadMs < 0 || edadMs > 120000) {
+        throw new ErrorApi(400, 'Se necesita una ubicación reciente con un margen de hasta 100 m.');
     }
 }
 
@@ -69,7 +74,7 @@ function validarToken(token) {
 
 const atenderForo = crearManejadorForo(db, responder, leerJson);
 
-const servidor = createServer({ requestTimeout: 15000 }, async (solicitud, respuesta) => {
+export const servidor = createServer({ requestTimeout: 15000 }, async (solicitud, respuesta) => {
     try {
         const url = new URL(solicitud.url, 'http://localhost');
         const ruta = url.pathname;
@@ -77,14 +82,18 @@ const servidor = createServer({ requestTimeout: 15000 }, async (solicitud, respu
 
         if (metodo === 'GET' && ruta === '/api/salud') {
             const { rows } = await db.query(consultas.verificar);
-            const { migracion } = rows[0];
-            return responder(respuesta, migracion ? 200 : 503, { baseDatos: true, migracion });
+            const { migracion, foro } = rows[0];
+            return responder(respuesta, migracion ? 200 : 503, { baseDatos: true, migracion, foro });
         }
 
         if (ruta.startsWith('/api/foro/')) return await atenderForo(solicitud, respuesta, ruta);
 
         const credencial = obtenerCredencial(solicitud);
         const comunidad = '/api/comunidad';
+
+        if (metodo === 'GET' && ruta === comunidad + '/participacion') {
+            return responder(respuesta, 200, await consultarParticipacion(credencial));
+        }
 
         if (metodo === 'PUT' && ruta === comunidad + '/participacion') {
             const datos = await leerJson(solicitud);
@@ -166,22 +175,25 @@ function ejecutarPeriodicamente(operacion, intervalo, mensaje) {
     return setInterval(ejecutar, intervalo);
 }
 
-const puerto = Number(process.env.PORT || 3000);
-const host = process.env.HOST || '127.0.0.1';
+// Al importar el servidor para las pruebas no se inicia la limpieza ni se envía FCM.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    const puerto = Number(process.env.PORT || 3000);
+    const host = process.env.HOST || '127.0.0.1';
 
-servidor.listen(puerto, host, () => {
-    console.log(`API comunitaria en http://${host}:${puerto}`);
-});
-
-const limpieza = ejecutarPeriodicamente(
-    () => db.query(consultas.depurarDatos), 60000, 'No se pudo limpiar la ubicación vencida.',
-);
-const avisos = ejecutarPeriodicamente(procesarAvisos, 5000, 'Firebase no pudo enviar los avisos.');
-
-for (const señal of ['SIGINT', 'SIGTERM']) {
-    process.once(señal, () => {
-        clearInterval(limpieza);
-        clearInterval(avisos);
-        servidor.close(() => db.end());
+    servidor.listen(puerto, host, () => {
+        console.log(`API comunitaria en http://${host}:${puerto}`);
     });
+
+    const limpieza = ejecutarPeriodicamente(
+        () => db.query(consultas.depurarDatos), 60000, 'No se pudo limpiar la ubicación vencida.',
+    );
+    const avisos = ejecutarPeriodicamente(procesarAvisos, 5000, 'Firebase no pudo enviar los avisos.');
+
+    for (const señal of ['SIGINT', 'SIGTERM']) {
+        process.once(señal, () => {
+            clearInterval(limpieza);
+            clearInterval(avisos);
+            servidor.close(() => db.end());
+        });
+    }
 }

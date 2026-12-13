@@ -15,6 +15,11 @@ internal class InstalacionComunitaria(contexto: Context) {
         preferencias.getString("token", null) ?: crearToken()
     }
 
+    fun renovarInvitado(vencido: String): String = synchronized(InstalacionComunitaria::class.java) {
+        val actual = token()
+        if (actual == vencido) crearToken() else actual
+    }
+
     private fun crearToken(): String {
         val bytes = ByteArray(32).apply { SecureRandom().nextBytes(this) }
         val token = bytes.joinToString("") { "%02x".format(it.toInt() and 0xff) }
@@ -23,8 +28,10 @@ internal class InstalacionComunitaria(contexto: Context) {
         return token
     }
 
-    fun participacionVigente(): Boolean =
-        preferencias.getLong("participacionHasta", 0L) > System.currentTimeMillis()
+    fun tiempoRestanteParticipacionMs(): Long =
+        (preferencias.getLong("participacionHasta", 0L) - System.currentTimeMillis()).coerceAtLeast(0L)
+
+    fun participacionVigente(): Boolean = tiempoRestanteParticipacionMs() > 0L
 
     fun guardarParticipacion(hasta: Long) {
         preferencias.edit().putLong("participacionHasta", hasta).apply()

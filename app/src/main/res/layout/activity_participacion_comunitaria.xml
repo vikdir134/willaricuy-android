@@ -56,15 +56,6 @@
                     android:textColor="@android:color/white"/>
 
                 <Button
-                    android:id="@+id/botonActivarAvisos"
-                    style="@style/BotonWillaricuy"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/comunidad_permiso_avisos"
-                    android:visibility="gone"/>
-
-                <Button
                     android:id="@+id/botonDesactivarParticipacion"
                     style="@style/BotonWillaricuy"
                     android:layout_width="match_parent"

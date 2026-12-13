@@ -233,6 +233,7 @@ abstract class PantallaAlertasActivity : AppCompatActivity() {
 
     private fun estadoVisible(alerta: AlertaComunitaria): Int = when (alerta.estado) {
         "CANCELADA" -> R.string.alerta_estado_cancelada
+        "FINALIZADA" -> R.string.alerta_estado_finalizada
         "EXPIRADA" -> R.string.alerta_estado_expirada
         else -> when (alerta.respuesta) {
             "ACEPTADA" -> R.string.alerta_estado_aceptada

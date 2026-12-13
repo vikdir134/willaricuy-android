@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
@@ -12,11 +14,13 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
 import com.example.willaricuy.alertas.ErrorComunitario
 import com.example.willaricuy.alertas.InstalacionComunitaria
 import com.example.willaricuy.alertas.NotificacionesComunitarias
 import com.example.willaricuy.alertas.RepositorioAlertasComunitarias
 import com.example.willaricuy.alertas.UbicacionComunitaria
+import com.example.willaricuy.emergencia.PosicionUbicacion
 import com.example.willaricuy.emergencia.integracion.QuickEscapeNavigator
 import com.example.willaricuy.emergencia.util.EjecutorTareas
 
@@ -26,14 +30,17 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
     private lateinit var ubicacion: UbicacionComunitaria
     private var buscandoUbicacion = false
     private var enviando = false
+    private val reloj = Handler(Looper.getMainLooper())
+    private val alVencerParticipacion = Runnable { actualizarPantalla() }
 
-    private val permisoUbicacion = registerForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
-        if (concedido && !quickEscape.estaVisible()) activar()
-        else if (!concedido) mostrarMensaje(R.string.comunidad_ubicacion_permisos)
+    private val permisoUbicacion = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        if (!quickEscape.estaVisible()) {
+            if (ubicacion.tienePermiso()) activar() else mostrarMensaje(R.string.comunidad_ubicacion_permisos)
+        }
     }
 
     private val permisoAvisos = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-        registrarAvisos()
+        if (!quickEscape.estaVisible()) solicitarUbicacion()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,13 +62,13 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
             quickEscape.mostrar()
         }
         findViewById<View>(R.id.botonActivarParticipacion).setOnClickListener { confirmarActivacion() }
-        findViewById<View>(R.id.botonDesactivarParticipacion).setOnClickListener { cambiarParticipacion(false) }
-        findViewById<View>(R.id.botonActivarAvisos).setOnClickListener { pedirPermisoAvisos() }
+        findViewById<View>(R.id.botonDesactivarParticipacion).setOnClickListener { cambiarParticipacion(null, null) }
     }
 
     override fun onResume() {
         super.onResume()
         actualizarPantalla()
+        if (instalacion.participacionVigente() && !enviando && !buscandoUbicacion) consultarEstado()
     }
 
     private fun confirmarActivacion() {
@@ -69,15 +76,43 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
             mostrarMensaje(R.string.comunidad_sin_servidor)
             return
         }
+        if (!NotificacionesComunitarias.configuradas(this)) {
+            mostrarMensaje(R.string.comunidad_sin_firebase)
+            return
+        }
         AlertDialog.Builder(this)
             .setTitle(R.string.comunidad_activar_participacion)
             .setMessage(R.string.comunidad_participacion_explicacion)
             .setNegativeButton(R.string.cancelar, null)
-            .setPositiveButton(R.string.aceptar) { _, _ ->
-                if (ubicacion.tienePermiso()) activar()
-                else permisoUbicacion.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
-            }
+            .setPositiveButton(R.string.aceptar) { _, _ -> consultarEstado(activarDespues = true) }
             .show()
+    }
+
+    // Comprueba la cuenta antes de solicitar permisos o enviar una posición.
+    private fun consultarEstado(activarDespues: Boolean = false) {
+        enviando = true
+        actualizarPantalla()
+        val repositorio = RepositorioAlertasComunitarias.obtener(this)
+        EjecutorTareas.enSegundoPlano({ repositorio.consultarParticipacion() }) { resultado ->
+            enviando = false
+            if (isFinishing || isDestroyed) return@enSegundoPlano
+            actualizarPantalla()
+            if (quickEscape.estaVisible() || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@enSegundoPlano
+            resultado.onFailure(::mostrarError).onSuccess {
+                if (activarDespues) pedirPermisoAvisos()
+                else NotificacionesComunitarias.sincronizarPermiso(this)
+            }
+        }
+    }
+
+    private fun solicitarUbicacion() {
+        if (!NotificacionesComunitarias.permitidas(this)) {
+            mostrarMensaje(R.string.comunidad_avisos_no_disponibles)
+        } else if (ubicacion.tienePermiso()) {
+            activar()
+        } else {
+            permisoUbicacion.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+        }
     }
 
     private fun activar() {
@@ -89,26 +124,30 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
                 actualizarPantalla()
                 mostrarMensaje(R.string.comunidad_ubicacion_no_disponible)
             } else {
-                cambiarParticipacion(true, posicion.latitud, posicion.longitud)
+                enviando = true
+                actualizarPantalla()
+                NotificacionesComunitarias.obtenerToken(this) { token ->
+                    enviando = false
+                    if (isFinishing || isDestroyed) return@obtenerToken
+                    actualizarPantalla()
+                    if (!quickEscape.estaVisible() && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                        cambiarParticipacion(posicion, token)
+                    }
+                }
             }
         }
     }
 
-    private fun cambiarParticipacion(activa: Boolean, latitud: Double = 0.0, longitud: Double = 0.0) {
+    private fun cambiarParticipacion(posicion: PosicionUbicacion?, token: String?) {
         enviando = true
         actualizarPantalla()
         val repositorio = RepositorioAlertasComunitarias.obtener(this)
-        EjecutorTareas.enSegundoPlano({ repositorio.cambiarParticipacion(activa, latitud, longitud) }) { resultado ->
+        EjecutorTareas.enSegundoPlano({ repositorio.cambiarParticipacion(posicion, token) }) { resultado ->
             enviando = false
             if (isFinishing || isDestroyed) return@enSegundoPlano
             actualizarPantalla()
             if (quickEscape.estaVisible()) return@enSegundoPlano
-            resultado.onSuccess {
-                if (activa && NotificacionesComunitarias.permitidas(this)) registrarAvisos(mostrarResultado = false)
-            }.onFailure { error ->
-                val mensaje = (error as? ErrorComunitario)?.message ?: getString(R.string.comunidad_error_servidor)
-                Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
-            }
+            resultado.onFailure(::mostrarError)
         }
     }
 
@@ -118,25 +157,29 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
         ) {
             permisoAvisos.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
-            registrarAvisos()
+            solicitarUbicacion()
         }
     }
 
-    private fun registrarAvisos(mostrarResultado: Boolean = true) {
-        NotificacionesComunitarias.registrarSiCorresponde(this) { registrados ->
-            if (mostrarResultado && !isFinishing && !isDestroyed && !quickEscape.estaVisible()) {
-                val mensaje = if (registrados) R.string.comunidad_avisos_listos else R.string.comunidad_avisos_no_disponibles
-                mostrarMensaje(mensaje)
-            }
-        }
+    private fun mostrarError(error: Throwable) {
+        val mensaje = (error as? ErrorComunitario)?.message ?: getString(R.string.comunidad_error_servidor)
+        Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
     }
 
     private fun actualizarPantalla() {
-        val vigente = instalacion.participacionVigente()
+        val restante = instalacion.tiempoRestanteParticipacionMs()
+        val vigente = restante > 0L
+        // Si se renueva la participación, solo cuenta el último vencimiento del servidor.
+        reloj.removeCallbacks(alVencerParticipacion)
+        if (vigente && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            reloj.postDelayed(alVencerParticipacion, restante)
+        }
+
         val ocupado = buscandoUbicacion || enviando
         findViewById<TextView>(R.id.textoEstadoParticipacion).setText(when {
             buscandoUbicacion -> R.string.comunidad_buscando_ubicacion
             enviando -> R.string.comunidad_guardando_participacion
+            vigente && !NotificacionesComunitarias.permitidas(this) -> R.string.comunidad_avisos_no_disponibles
             vigente -> R.string.comunidad_participacion_activa
             else -> R.string.comunidad_participacion_inactiva
         })
@@ -146,10 +189,6 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.botonDesactivarParticipacion).apply {
             visibility = if (vigente) View.VISIBLE else View.GONE
-            isEnabled = !ocupado
-        }
-        findViewById<View>(R.id.botonActivarAvisos).apply {
-            visibility = if (vigente && NotificacionesComunitarias.configuradas(context)) View.VISIBLE else View.GONE
             isEnabled = !ocupado
         }
     }
@@ -164,6 +203,7 @@ class ParticipacionComunitariaActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
+        reloj.removeCallbacks(alVencerParticipacion)
         if (buscandoUbicacion) cancelarBusqueda()
     }
 

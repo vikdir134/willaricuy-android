@@ -11,16 +11,31 @@ npm.cmd ci
 npm.cmd run db:verificar
 ```
 
-`db:verificar` comprueba la conexión con una consulta de lectura e indica si la migración está instalada. Para Supabase, usa `PGSSL=true` y `PGSSLROOTCERT=prod-ca-2021.crt`. El certificado incluido es el que publica Supabase para verificar sus conexiones. `PGSSLROOTCERT` también acepta una ruta absoluta o relativa a `backend`. [Certificado de Supabase](https://supabase.com/docs/guides/integrations/build-a-supabase-oauth-integration/database-token-access-for-trusted-partners#step-4-connect)
+`db:verificar` ejecuta [una consulta de solo lectura](sql/001_alertas_comunitarias.sql) que comprueba las tablas y firmas de funciones del esquema `willaricuy`. Lista los objetos ausentes e informa por separado sobre el foro. Para Supabase, usa `PGSSL=true` y `PGSSLROOTCERT=prod-ca-2021.crt`. La ruta del certificado puede ser absoluta o relativa a `backend`.
 
-Aplica la migración cuando quieras crear las tablas y luego arranca el servidor.
+Si el equipo ya instaló el modelo 2.1 y la verificación pasa, las alertas no requieren migraciones. Para una base vacía usa una sola vez el archivo del equipo `BaseDatos/01_modelo_willaricuy.sql`. El rol de la API debe tener acceso privado al esquema, las tablas, las secuencias y las funciones necesarias. Conserva RLS y las credenciales de PostgreSQL en el servidor.
+
+Para arrancar la API comprueba antes la base elegida. El servidor inicia la limpieza de ubicaciones y alertas comunitarias vencidas y procesa los avisos si configuraste FCM.
 
 ```powershell
-npm.cmd run db:migrar
 npm.cmd start
 ```
 
-El archivo [001_alertas_comunitarias.sql](sql/001_alertas_comunitarias.sql) crea las tablas en `willaricuy_comunidad` y se puede aplicar nuevamente. Usa para la API el mismo rol que instaló la migración. Verifica el estado en [http://127.0.0.1:3000/api/salud](http://127.0.0.1:3000/api/salud).
+En [la ruta de salud](http://127.0.0.1:3000/api/salud), `migracion` indica si existen los objetos de alertas y `foro` identifica la instalación independiente del foro.
+
+## Emisión y participación
+
+- La primera emisión registra una instalación invitada si la credencial es nueva. El servidor almacena el SHA-256 de la credencial. Una solicitud repetida con el mismo UUID devuelve la misma alerta durante su conservación. Cada cuenta puede crear hasta tres alertas en cinco minutos.
+- Para recibir se requiere que la autenticación del equipo vincule el dispositivo a una cuenta `REGISTRADO` y `ACTIVO` con identidad verificada en `identidad_acceso`. El inicio de sesión general aún está pendiente en Android. La integración debe usar la misma credencial de `InstalacionComunitaria.token()` y asociar su resumen a `dispositivo.credencial_hash` desde el servidor tras verificar la identidad. El UUID que facilite el cliente, la cuenta del foro y el token FCM no acreditan la identidad.
+- Android consulta `GET /api/comunidad/participacion` antes de pedir GPS. Se activa con `PUT` en la misma ruta, con `activo`, `tokenFcm`, `latitud`, `longitud`, `precisionM` y `edadMs`. Al pausar se envía únicamente `{"activo":false}` y el modelo retira las muestras de todos los dispositivos de la cuenta.
+- Tanto la activación como la emisión requieren una muestra de hasta dos minutos con margen de hasta 100 m. Android redondea a tres decimales la posición del receptor y la disponibilidad vence 15 minutos después de la captura. La emisión incluye el UUID en `id` y la posición del emisor. La función `preparar_alerta_comunitaria` elige a las personas habilitadas en un radio de 1 km y crea sus avisos.
+- La alerta dura una hora como máximo. El emisor puede cancelarla. El receptor solo accede a la zona redondeada a dos decimales tras aceptar. El cierre impide consultar el mapa. El servidor limpia las posiciones vencidas y conserva los metadatos hasta 24 horas tras el cierre o hasta 30 días si se autorizó el historial.
+
+## Pruebas locales
+
+Con PostgreSQL local, Node.js y las dependencias instaladas, ejecuta `npm.cmd test` desde `backend`. En la sesión de PowerShell define `PGHOST=127.0.0.1`, `PGPORT`, `PGUSER` y `PGPASSWORD` de una instancia local de pruebas con permiso para crear bases. Las pruebas exigen esos valores antes de leer `.env`. Buscan el modelo del equipo en `../../BaseDatos/01_modelo_willaricuy.sql` o en la ruta indicada por `MODELO_WILLARICUY`.
+
+La suite crea una base temporal de nombre aleatorio, instala el modelo, prueba las rutas HTTP con identidades ficticias, simula FCM y retira la base al terminar. No requiere credenciales de Supabase ni de Firebase.
 
 ## Abrir la app con este backend
 
@@ -40,11 +55,11 @@ Con un teléfono conectado por ADB, usa `adb reverse tcp:3000 tcp:3000` y compil
 2. Habilita Firebase Cloud Messaging API para el proyecto. En el backend configura `FIREBASE_PROJECT_ID` y credenciales de aplicación de Google con permiso de envío. Si usas un archivo de cuenta de servicio, guárdalo fuera del repositorio y señala su ruta en `GOOGLE_APPLICATION_CREDENTIALS`. [Configuración de FCM HTTP v1](https://firebase.google.com/docs/cloud-messaging/send/v1-api)
 3. Reinicia el backend, instala la app, concede permiso para avisos y activa la recepción. Para recibir avisos por FCM, el dispositivo tiene que poder conectarse a Google Play Services.
 
-La bandeja funciona con la API aunque no se haya configurado Firebase o se retrase un aviso. El aviso lleva un ID y la app consulta el estado al abrirlo.
+El modelo requiere un token push y permiso de notificaciones para seleccionar receptores. Si el servidor tiene desactivado FCM, los avisos quedan en cola y la bandeja permite consultar las solicitudes ya asignadas. El aviso lleva solo el ID y la app consulta el estado al abrirlo.
 
 ## Foro y revisión de publicaciones
 
-`db:migrar` aplica también [002_foro_comunitario.sql](sql/002_foro_comunitario.sql). Android usa la misma `API_COMUNITARIA_URL` y abre el foro desde **Guía**. La lectura y el mapa están disponibles para visitantes. Para publicar se crea una cuenta del foro con nombre de usuario y contraseña. El autor puede consultar el estado en **Mis publicaciones**.
+`db:migrar` aplica únicamente [002_foro_comunitario.sql](sql/002_foro_comunitario.sql). Android usa la misma `API_COMUNITARIA_URL` y abre el foro desde **Guía**. La lectura y el mapa están disponibles para visitantes. Para publicar se crea una cuenta del foro con nombre de usuario y contraseña. El autor puede consultar el estado en **Mis publicaciones**.
 
 Desde `backend`, el equipo revisor usa la conexión privada a PostgreSQL para ver los envíos y decidir qué texto se publica.
 
@@ -65,5 +80,4 @@ Para publicar el relato tal como se envió, omite `texto-publico.txt` al aprobar
 - [consultas.js](src/consultas.js) contiene las consultas parametrizadas que ejecuta PostgreSQL.
 - [notificaciones.js](src/notificaciones.js) toma los avisos pendientes, llama a Firebase y programa reintentos.
 - [db.js](src/db.js) lee la configuración y abre las conexiones a PostgreSQL.
-
-El prototipo identifica cada instalación con una credencial aleatoria. La base guarda el resumen de esa credencial. La cuenta del usuario se podrá integrar cuando esté listo el módulo de autenticación. La participación necesita actualizar su posición cada 15 minutos. Una alerta vence en una hora o al cancelarla. El emisor ve la ubicación que compartió. Quien acepta ve una ubicación aproximada. El proceso de limpieza elimina coordenadas vencidas y retira el registro de la alerta 24 horas después de finalizar.
+- [alertas.test.js](test/alertas.test.js) cubre el flujo comunitario sobre el modelo original.

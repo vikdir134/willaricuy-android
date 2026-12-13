@@ -35,7 +35,8 @@ class NotificacionesAlertasService : FirebaseMessagingService() {
             data = Uri.parse("willaricuy://alertas/$id")
             putExtra(ExtrasAlerta.ID, id)
         }
-        val accion = PendingIntent.getActivity(this, 0, abrirAlerta, PendingIntent.FLAG_IMMUTABLE)
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+        val accion = PendingIntent.getActivity(this, 0, abrirAlerta, flags)
 
         // El aviso no muestra ubicación ni detalles de la alerta en la pantalla bloqueada.
         val notificacion = NotificationCompat.Builder(this, CANAL)

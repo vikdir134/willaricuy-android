@@ -14,6 +14,7 @@
     <string name="alerta_emitida_resumen">Personas seleccionadas: %1$d\nAceptaron ayudar: %2$d</string>
     <string name="alerta_estado_activa">Activa</string>
     <string name="alerta_estado_cancelada">Cancelada</string>
+    <string name="alerta_estado_finalizada">Finalizada</string>
     <string name="alerta_estado_expirada">Vencida</string>
     <string name="alerta_estado_pendiente">Pendiente</string>
     <string name="alerta_estado_aceptada">Aceptada</string>

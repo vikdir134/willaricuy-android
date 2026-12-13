@@ -3,6 +3,7 @@ package com.example.willaricuy.alertas
 import android.content.Context
 import com.example.willaricuy.BuildConfig
 import com.example.willaricuy.R
+import com.example.willaricuy.emergencia.PosicionUbicacion
 import com.example.willaricuy.emergencia.red.ApiClient
 import com.example.willaricuy.emergencia.red.RespuestaApi
 import org.json.JSONObject
@@ -22,9 +23,15 @@ class RepositorioAlertasComunitarias private constructor(private val contexto: C
         ApiClient(url, permitirHttpLocal = BuildConfig.DEBUG)
     }
 
-    fun emitir(latitud: Double, longitud: Double, idSolicitud: String): AlertaComunitaria {
-        val cuerpo = coordenadas(latitud, longitud).put("id", idSolicitud)
-        return leerAlerta(validar(api.post(ALERTAS, cuerpo, instalacion.token())).objeto())
+    fun emitir(posicion: PosicionUbicacion, idSolicitud: String): AlertaComunitaria {
+        val cuerpo = coordenadas(posicion).put("id", idSolicitud)
+        val token = instalacion.token()
+        val respuesta = api.post(ALERTAS, cuerpo, token)
+        // Solo el invitado vencido recibe 410. Una revocación o suspensión conserva el bloqueo.
+        val resultado = if (respuesta.codigo == 410) {
+            api.post(ALERTAS, cuerpo, instalacion.renovarInvitado(token))
+        } else respuesta
+        return leerAlerta(validar(resultado).objeto())
     }
 
     fun emitidas(): List<AlertaComunitaria> = listar("emitidas")
@@ -43,12 +50,24 @@ class RepositorioAlertasComunitarias private constructor(private val contexto: C
     fun cancelar(id: String): AlertaComunitaria =
         leerAlerta(validar(api.put("${rutaAlerta(id)}/cancelacion", token = instalacion.token())).objeto())
 
-    internal fun cambiarParticipacion(activo: Boolean, latitud: Double = 0.0, longitud: Double = 0.0) {
-        // Para participar solo necesito la zona. Reduzco la precisión antes de enviar los datos.
-        val cuerpo = if (activo) coordenadas(round(latitud * 1000) / 1000, round(longitud * 1000) / 1000) else JSONObject()
-        cuerpo.put("activo", activo)
-        val respuesta = validar(api.put(PARTICIPACION, cuerpo, instalacion.token())).objeto()
-        val fecha = if (respuesta.getBoolean("activo")) fechaEnMilisegundos(respuesta.getString("expiraEn")) else 0L
+    internal fun consultarParticipacion() {
+        guardarEstado(api.get(PARTICIPACION, instalacion.token()))
+    }
+
+    internal fun cambiarParticipacion(posicion: PosicionUbicacion?, tokenFcm: String?) {
+        val cuerpo = if (posicion == null) JSONObject().put("activo", false) else {
+            if (tokenFcm.isNullOrBlank() || !NotificacionesComunitarias.permitidas(contexto)) {
+                throw ErrorComunitario(contexto.getString(R.string.comunidad_avisos_no_disponibles))
+            }
+            coordenadas(posicion, aproximada = true).put("activo", true).put("tokenFcm", tokenFcm)
+        }
+        guardarEstado(api.put(PARTICIPACION, cuerpo, instalacion.token()))
+    }
+
+    private fun guardarEstado(respuesta: RespuestaApi) {
+        if (respuesta.codigo == 403) instalacion.guardarParticipacion(0L)
+        val estado = validar(respuesta).objeto()
+        val fecha = if (estado.getBoolean("activo")) fechaEnMilisegundos(estado.getString("expiraEn")) else 0L
         instalacion.guardarParticipacion(fecha)
     }
 
@@ -89,8 +108,14 @@ class RepositorioAlertasComunitarias private constructor(private val contexto: C
 
     private fun rutaAlerta(id: String) = "$ALERTAS/${UUID.fromString(id)}"
 
-    private fun coordenadas(latitud: Double, longitud: Double) =
-        JSONObject().put("latitud", latitud).put("longitud", longitud)
+    private fun coordenadas(posicion: PosicionUbicacion, aproximada: Boolean = false): JSONObject {
+        fun valor(coordenada: Double) = if (aproximada) round(coordenada * 1000) / 1000 else coordenada
+        return JSONObject()
+            .put("latitud", valor(posicion.latitud))
+            .put("longitud", valor(posicion.longitud))
+            .put("precisionM", posicion.precisionM.toDouble())
+            .put("edadMs", System.currentTimeMillis() - posicion.capturadaEn)
+    }
 
     private fun fechaEnMilisegundos(fecha: String): Long {
         val formato = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)

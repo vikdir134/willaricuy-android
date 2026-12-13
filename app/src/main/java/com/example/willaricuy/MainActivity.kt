@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
 
 // Inicio reúne las dos formas de pedir ayuda y el acceso a los avisos.
 class MainActivity : AppCompatActivity() {
@@ -14,6 +15,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         vistaDiscreta = VistaDiscreta(this)
+        ViewCompat.setAccessibilityHeading(findViewById(R.id.tituloInicio), true)
+        findViewById<View>(R.id.logoInicio).clipToOutline = true
         configurarNavegacionPrincipal(PestanaPrincipal.INICIO)
         initListeners()
 
@@ -25,14 +28,21 @@ class MainActivity : AppCompatActivity() {
     private fun initListeners() {
         findViewById<Button>(R.id.botonOcultar).setOnClickListener { vistaDiscreta.mostrar() }
 
+        val tarjetaEmergencia = findViewById<View>(R.id.tarjetaEmergencia)
+        val tarjetaPedirAyuda = findViewById<View>(R.id.tarjetaPedirAyuda)
+        for (tarjeta in listOf(tarjetaEmergencia, tarjetaPedirAyuda)) {
+            tarjeta.clipToOutline = true
+            ViewCompat.setScreenReaderFocusable(tarjeta, true)
+        }
+
         // El botón de emergencia usa el mismo flujo del 105 que el menú de ayuda.
-        findViewById<View>(R.id.tarjetaEmergencia).setOnClickListener {
+        tarjetaEmergencia.setOnClickListener {
             val emergencia = Intent(this, EmergenciaMenuActivity::class.java)
             emergencia.putExtra(EmergenciaMenuActivity.EXTRA_LLAMAR_EMERGENCIA, true)
             startActivity(emergencia)
         }
 
-        findViewById<View>(R.id.tarjetaPedirAyuda).setOnClickListener {
+        tarjetaPedirAyuda.setOnClickListener {
             startActivity(Intent(this, EmergenciaMenuActivity::class.java))
         }
 

@@ -1,189 +1,214 @@
-// Aquí quedan las consultas SQL. Los valores de la app pasan como parámetros.
-export const consultas = {
-    verificar: `
-        SELECT to_regclass('willaricuy_comunidad.destinatario') IS NOT NULL AS migracion
-    `,
+import { readFileSync } from 'node:fs';
 
-    registrarInstalacion: `
-        INSERT INTO willaricuy_comunidad.instalacion (credencial_hash)
-        VALUES ($1)
-        ON CONFLICT DO NOTHING
+// Solo la credencial de instalación identifica al dispositivo. La cuenta y su
+// verificación se resuelven en el servidor, nunca a partir del JSON de Android.
+const dispositivo = `
+    SELECT d.dispositivo_id, d.usuario_id, d.revocado_en IS NULL
+            AND d.credencial_expira_en > now() AND u.estado = 'ACTIVO' AS vigente,
+        u.tipo_cuenta = 'REGISTRADO' AND EXISTS (
+            SELECT 1 FROM willaricuy.identidad_acceso i WHERE i.usuario_id = u.usuario_id
+        ) AS verificada,
+        u.tipo_cuenta = 'INVITADO' AND u.estado = 'ACTIVO' AND d.revocado_en IS NULL
+            AND d.credencial_expira_en <= now() AS invitado_vencido
+    FROM willaricuy.dispositivo d
+    JOIN willaricuy.usuario u USING (usuario_id)
+    WHERE d.credencial_hash = $1
+`;
+
+export const consultas = {
+    verificar: readFileSync(new URL('../sql/001_alertas_comunitarias.sql', import.meta.url), 'utf8'),
+
+    // Serializa dos primeras emisiones simultáneas antes de que exista el dispositivo.
+    bloquearInstalacion: 'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',
+    bloquearDispositivo: dispositivo + ' FOR UPDATE OF d, u',
+    consultarParticipacion: `
+        WITH actor AS (${dispositivo})
+        SELECT x.verificada AND x.vigente AS verificada,
+            l.expira_en AS "expiraEn", l.expira_en IS NOT NULL AS activo
+        FROM actor x
+        LEFT JOIN willaricuy.participacion_ayuda h ON h.usuario_id = x.usuario_id AND h.estado = 'HABILITADA'
+        LEFT JOIN willaricuy.ubicacion_receptor l ON l.usuario_id = h.usuario_id
+            AND l.dispositivo_id = x.dispositivo_id AND l.expira_en > now()
+    `,
+    registrarInvitado: `
+        WITH invitado AS (INSERT INTO willaricuy.usuario DEFAULT VALUES RETURNING usuario_id)
+        INSERT INTO willaricuy.dispositivo (usuario_id, credencial_hash)
+        SELECT usuario_id, $1 FROM invitado RETURNING dispositivo_id, usuario_id
     `,
 
     habilitarParticipacion: `
-        INSERT INTO willaricuy_comunidad.instalacion (
-            credencial_hash, participa, latitud, longitud, token_fcm, ubicacion_hasta
+        INSERT INTO willaricuy.participacion_ayuda (usuario_id, estado)
+        VALUES ($1, 'HABILITADA')
+        ON CONFLICT (usuario_id) DO UPDATE SET estado = 'HABILITADA', aceptada_en = now()
+    `,
+    actualizarUbicacion: `
+        INSERT INTO willaricuy.ubicacion_receptor (
+            dispositivo_id, usuario_id, latitud, longitud, precision_m, observada_en, expira_en
         )
-        VALUES ($1, true, $2, $3, $4, now() + interval '15 minutes')
-        ON CONFLICT (credencial_hash) DO UPDATE SET
-            participa = true,
-            latitud = EXCLUDED.latitud,
-            longitud = EXCLUDED.longitud,
-            token_fcm = CASE WHEN $5 THEN EXCLUDED.token_fcm ELSE instalacion.token_fcm END,
-            ubicacion_hasta = EXCLUDED.ubicacion_hasta,
-            actualizada_en = now()
-        RETURNING participa AS activo, ubicacion_hasta AS "expiraEn"
+        SELECT $1, $2, round($3::numeric, 3), round($4::numeric, 3), $5,
+            muestra, muestra + interval '15 minutes'
+        FROM (SELECT now() - $6::integer * interval '1 millisecond' AS muestra) t
+        ON CONFLICT (dispositivo_id) DO UPDATE SET
+            latitud = EXCLUDED.latitud, longitud = EXCLUDED.longitud, precision_m = EXCLUDED.precision_m,
+            observada_en = EXCLUDED.observada_en, expira_en = EXCLUDED.expira_en
+        RETURNING true AS activo, expira_en AS "expiraEn"
     `,
-
+    // El trigger pausar_recepcion retira las muestras de toda la cuenta.
     pausarParticipacion: `
-        UPDATE willaricuy_comunidad.instalacion
-        SET participa = false, latitud = NULL, longitud = NULL,
-            token_fcm = NULL, ubicacion_hasta = NULL, actualizada_en = now()
-        WHERE credencial_hash = $1
+        UPDATE willaricuy.participacion_ayuda SET estado = 'PAUSADA'
+        WHERE usuario_id = $1 AND estado = 'HABILITADA'
     `,
-
     actualizarToken: `
-        UPDATE willaricuy_comunidad.instalacion
-        SET token_fcm = $2, actualizada_en = now()
-        WHERE credencial_hash = $1 AND participa AND ubicacion_hasta > now()
-    `,
-
-    bloquearEmisor: `
-        SELECT 1 FROM willaricuy_comunidad.instalacion WHERE credencial_hash = $1 FOR UPDATE
+        UPDATE willaricuy.dispositivo d
+        SET token_push = $2, permite_notificaciones = $2::text IS NOT NULL, ultima_actividad_en = now()
+        WHERE d.dispositivo_id = $1 AND ($2::text IS NULL OR EXISTS (
+            SELECT 1 FROM willaricuy.ubicacion_receptor l
+            JOIN willaricuy.participacion_ayuda h USING (usuario_id)
+            WHERE l.dispositivo_id = d.dispositivo_id AND l.expira_en > now() AND h.estado = 'HABILITADA'
+        ))
     `,
 
     buscarAlertaExistente: `
-        SELECT emisor_hash FROM willaricuy_comunidad.alerta WHERE alerta_id = $1
+        SELECT alerta_id FROM willaricuy.alerta
+        WHERE dispositivo_id = $1 AND clave_solicitud = $2 AND tipo = 'COMUNITARIA'
     `,
-
     contarAlertasRecientes: `
-        SELECT count(*)::integer AS cantidad
-        FROM willaricuy_comunidad.alerta
-        WHERE emisor_hash = $1 AND creada_en > now() - interval '5 minutes'
+        SELECT count(*)::integer AS cantidad FROM willaricuy.alerta
+        WHERE usuario_id = $1 AND tipo = 'COMUNITARIA' AND creada_en > now() - interval '5 minutes'
     `,
-
     crearAlerta: `
-        INSERT INTO willaricuy_comunidad.alerta (alerta_id, emisor_hash, latitud, longitud)
-        VALUES ($2, $1, $3, $4)
-        ON CONFLICT DO NOTHING
+        INSERT INTO willaricuy.alerta (
+            alerta_id, clave_solicitud, usuario_id, dispositivo_id, tipo, compartir_comunidad,
+            latitud_aproximada, longitud_aproximada
+        ) VALUES ($1, $1, $2, $3, 'COMUNITARIA', true, round($4::numeric, 2), round($5::numeric, 2))
+        ON CONFLICT DO NOTHING RETURNING expira_en
     `,
-
-    // Uso la distancia en línea recta para elegir hasta 30 instalaciones a 1 km.
-    elegirDestinatarios: `
-        WITH distancias AS (
-            SELECT credencial_hash,
-                12742017.6 * asin(sqrt(least(1.0,
-                    power(sin(radians(latitud - $3::float8) / 2), 2) +
-                    cos(radians($3::float8)) * cos(radians(latitud)) *
-                    power(sin(radians(longitud - $4::float8) / 2), 2)
-                ))) AS metros
-            FROM willaricuy_comunidad.instalacion
-            WHERE credencial_hash <> $1 AND participa AND ubicacion_hasta > now()
+    registrarPosicion: `
+        WITH sesion AS (
+            INSERT INTO willaricuy.sesion_ubicacion (alerta_id, expira_en)
+            SELECT alerta_id, expira_en FROM willaricuy.alerta WHERE alerta_id = $1
+            RETURNING sesion_id
         )
-        INSERT INTO willaricuy_comunidad.destinatario (alerta_id, receptor_hash)
-        SELECT $2, credencial_hash FROM distancias
-        WHERE metros <= 1000
-        ORDER BY metros, credencial_hash
-        LIMIT 30
+        INSERT INTO willaricuy.posicion_ubicacion (sesion_id, latitud, longitud, precision_m)
+        SELECT sesion_id, $2, $3, $4 FROM sesion
     `,
+    elegirDestinatarios: 'SELECT willaricuy.preparar_alerta_comunitaria($1)',
 
-    // Solo el emisor ve su ubicación precisa. Si alguien acepta, ve una zona aproximada.
+    // El mapa de la base ya aplica la vigencia. Además, Android solo recibe
+    // la zona aproximada del emisor después de aceptar la solicitud.
     alertasVisibles: `
+        WITH actor AS (${dispositivo})
         SELECT a.alerta_id AS id, a.creada_en AS "creadaEn", a.expira_en AS "expiraEn",
-            CASE WHEN a.cancelada_en IS NOT NULL THEN 'CANCELADA'
-                WHEN a.expira_en <= now() THEN 'EXPIRADA' ELSE 'ACTIVA' END AS estado,
-            d.respuesta,
-            CASE WHEN a.cancelada_en IS NULL AND a.expira_en > now() THEN
-                CASE WHEN a.emisor_hash = $1 THEN a.latitud
-                    WHEN d.respuesta = 'ACEPTADA' THEN round(a.latitud::numeric, 2)::float8 END
-            END AS latitud,
-            CASE WHEN a.cancelada_en IS NULL AND a.expira_en > now() THEN
-                CASE WHEN a.emisor_hash = $1 THEN a.longitud
-                    WHEN d.respuesta = 'ACEPTADA' THEN round(a.longitud::numeric, 2)::float8 END
-            END AS longitud,
-            CASE WHEN a.emisor_hash = $1 THEN (
-                SELECT count(*)::integer FROM willaricuy_comunidad.destinatario x
-                WHERE x.alerta_id = a.alerta_id
-            ) END AS destinatarios,
-            CASE WHEN a.emisor_hash = $1 THEN (
-                SELECT count(*)::integer FROM willaricuy_comunidad.destinatario x
-                WHERE x.alerta_id = a.alerta_id AND x.respuesta = 'ACEPTADA'
-            ) END AS aceptadas
-        FROM willaricuy_comunidad.alerta a
-        LEFT JOIN willaricuy_comunidad.destinatario d
-            ON d.alerta_id = a.alerta_id AND d.receptor_hash = $1
-        LEFT JOIN willaricuy_comunidad.instalacion i ON i.credencial_hash = d.receptor_hash
-        WHERE (
-            (a.emisor_hash = $1 AND $3 <> 'recibidas')
-            OR (i.participa AND $3 <> 'emitidas')
-        ) AND ($2::uuid IS NULL OR a.alerta_id = $2)
-        ORDER BY a.creada_en DESC, a.alerta_id DESC
-        LIMIT 50
+            CASE WHEN a.estado = 'ACTIVA' AND a.expira_en <= now() THEN 'EXPIRADA'
+                ELSE a.estado END AS estado,
+            CASE WHEN d.estado_respuesta = 'VISTA' THEN 'PENDIENTE' ELSE d.estado_respuesta END AS respuesta,
+            m.latitud::float8, m.longitud::float8, totales.destinatarios, totales.aceptadas
+        FROM actor x
+        JOIN willaricuy.alerta a ON a.tipo = 'COMUNITARIA'
+        LEFT JOIN willaricuy.destinatario_comunitario d
+            ON d.alerta_id = a.alerta_id AND d.usuario_id = x.usuario_id
+        LEFT JOIN willaricuy.participacion_ayuda h ON h.usuario_id = d.usuario_id
+        LEFT JOIN LATERAL willaricuy.mapa_alerta_usuario(a.alerta_id, x.usuario_id) m
+            ON a.usuario_id = x.usuario_id OR d.estado_respuesta = 'ACEPTADA'
+        LEFT JOIN LATERAL (
+            SELECT count(*)::int AS destinatarios,
+                count(*) FILTER (WHERE t.estado_respuesta = 'ACEPTADA')::int AS aceptadas
+            FROM willaricuy.destinatario_comunitario t WHERE t.alerta_id = a.alerta_id
+        ) totales ON a.usuario_id = x.usuario_id
+        WHERE x.vigente AND ($2::uuid IS NULL OR a.alerta_id = $2) AND (
+            (a.usuario_id = x.usuario_id AND $3 <> 'recibidas')
+            OR (x.verificada AND h.estado = 'HABILITADA' AND $3 <> 'emitidas')
+        )
+        ORDER BY a.creada_en DESC, a.alerta_id DESC LIMIT 50
     `,
-
     bloquearAlerta: `
-        SELECT a.cancelada_en IS NULL AND a.expira_en > now() AS activa, d.respuesta
-        FROM willaricuy_comunidad.alerta a
-        LEFT JOIN willaricuy_comunidad.destinatario d
-            ON d.alerta_id = a.alerta_id AND d.receptor_hash = $1
-        LEFT JOIN willaricuy_comunidad.instalacion i ON i.credencial_hash = d.receptor_hash
-        WHERE a.alerta_id = $2 AND (a.emisor_hash = $1 OR i.participa)
-        FOR UPDATE OF a
+        SELECT a.estado = 'ACTIVA' AND least(a.expira_en, d.expira_en, s.expira_en) > now()
+                AND s.detenida_en IS NULL AS activa, d.estado_respuesta AS respuesta
+        FROM willaricuy.alerta a
+        JOIN willaricuy.sesion_ubicacion s USING (alerta_id)
+        JOIN willaricuy.destinatario_comunitario d USING (alerta_id)
+        JOIN willaricuy.participacion_ayuda h ON h.usuario_id = d.usuario_id
+        WHERE d.usuario_id = $1 AND a.alerta_id = $2 AND a.tipo = 'COMUNITARIA' AND h.estado = 'HABILITADA'
+        FOR UPDATE OF a, d
     `,
-
     responderAlerta: `
-        UPDATE willaricuy_comunidad.destinatario d
-        SET respuesta = $3, proximo_aviso_en = NULL
-        FROM willaricuy_comunidad.instalacion i
-        WHERE d.receptor_hash = $1 AND d.alerta_id = $2
-            AND i.credencial_hash = d.receptor_hash AND i.participa
+        UPDATE willaricuy.destinatario_comunitario
+        SET estado_respuesta = $3, respondida_en = now()
+        WHERE usuario_id = $1 AND alerta_id = $2 AND estado_respuesta IN ('PENDIENTE', 'VISTA')
     `,
-
     cancelarAlerta: `
-        UPDATE willaricuy_comunidad.alerta
-        SET cancelada_en = now(), latitud = NULL, longitud = NULL
-        WHERE emisor_hash = $1 AND alerta_id = $2 AND cancelada_en IS NULL AND expira_en > now()
+        UPDATE willaricuy.alerta SET estado = 'CANCELADA', finalizada_en = now()
+        WHERE usuario_id = $1 AND alerta_id = $2 AND tipo = 'COMUNITARIA'
+            AND estado = 'ACTIVA' AND expira_en > now()
+    `,
+    retirarPosicion: `
+        DELETE FROM willaricuy.posicion_ubicacion p USING willaricuy.sesion_ubicacion s
+        WHERE p.sesion_id = s.sesion_id AND s.alerta_id = $1 AND s.detenida_en IS NOT NULL
     `,
 
-    // Reservo cada aviso para evitar que dos instancias envíen el mismo lote a la vez.
+    // Solo se reservan envíos comunitarios pendientes para dispositivos elegibles.
+    // SKIP LOCKED permite ejecutar varios trabajadores sin tomar el mismo aviso.
     reservarAvisos: `
         WITH pendientes AS (
-            SELECT d.alerta_id, d.receptor_hash, i.token_fcm, a.expira_en
-            FROM willaricuy_comunidad.destinatario d
-            JOIN willaricuy_comunidad.alerta a USING (alerta_id)
-            JOIN willaricuy_comunidad.instalacion i ON i.credencial_hash = d.receptor_hash
-            WHERE d.proximo_aviso_en <= now() AND d.intentos_aviso < 10
-                AND d.respuesta = 'PENDIENTE' AND i.participa AND i.token_fcm IS NOT NULL
-                AND a.cancelada_en IS NULL AND a.expira_en > now()
-            ORDER BY d.proximo_aviso_en
-            LIMIT 10 FOR UPDATE OF d SKIP LOCKED
+            SELECT e.envio_id, n.alerta_id, d.dispositivo_id, d.token_push AS token_fcm,
+                least(a.expira_en, n.expira_en, r.expira_en, l.expira_en, d.credencial_expira_en) AS expira_en
+            FROM willaricuy.envio_notificacion e
+            JOIN willaricuy.notificacion n USING (notificacion_id)
+            JOIN willaricuy.alerta a USING (alerta_id)
+            JOIN willaricuy.destinatario_comunitario r ON r.alerta_id = a.alerta_id AND r.usuario_id = e.usuario_id
+            JOIN willaricuy.participacion_ayuda h ON h.usuario_id = e.usuario_id
+            JOIN willaricuy.dispositivo d ON d.dispositivo_id = e.dispositivo_id
+            JOIN willaricuy.ubicacion_receptor l ON l.dispositivo_id = d.dispositivo_id
+            JOIN willaricuy.usuario u ON u.usuario_id = e.usuario_id
+            WHERE e.estado = 'PENDIENTE' AND e.intentos < 10
+                AND (e.proximo_intento_en IS NULL OR e.proximo_intento_en <= now())
+                AND a.tipo = 'COMUNITARIA' AND a.estado = 'ACTIVA' AND a.expira_en > now()
+                AND n.tipo = 'ALERTA' AND n.expira_en > now() AND r.expira_en > now()
+                AND r.estado_respuesta = 'PENDIENTE' AND h.estado = 'HABILITADA'
+                AND u.estado = 'ACTIVO' AND u.tipo_cuenta = 'REGISTRADO'
+                AND EXISTS (SELECT 1 FROM willaricuy.identidad_acceso i WHERE i.usuario_id = u.usuario_id)
+                AND d.revocado_en IS NULL AND d.credencial_expira_en > now()
+                AND d.permite_notificaciones AND d.token_push IS NOT NULL AND l.expira_en > now()
+            ORDER BY n.creada_en, e.envio_id LIMIT 10 FOR UPDATE OF e SKIP LOCKED
         )
-        UPDATE willaricuy_comunidad.destinatario d
-        SET intentos_aviso = d.intentos_aviso + 1,
-            proximo_aviso_en = now() + interval '90 seconds'
-        FROM pendientes p
-        WHERE d.alerta_id = p.alerta_id AND d.receptor_hash = p.receptor_hash
-        RETURNING d.alerta_id, d.receptor_hash, d.intentos_aviso, p.token_fcm, p.expira_en
+        UPDATE willaricuy.envio_notificacion e
+        SET intentos = e.intentos + 1, ultimo_intento_en = now(), proximo_intento_en = now() + interval '90 seconds'
+        FROM pendientes p WHERE e.envio_id = p.envio_id
+        RETURNING e.envio_id, e.intentos, p.alerta_id, p.dispositivo_id, p.token_fcm, p.expira_en
     `,
-
     actualizarAviso: `
-        UPDATE willaricuy_comunidad.destinatario
-        SET proximo_aviso_en = now() + $3::integer * interval '1 second'
-        WHERE alerta_id = $1 AND receptor_hash = $2 AND intentos_aviso = $4
-            AND respuesta = 'PENDIENTE'
+        UPDATE willaricuy.envio_notificacion
+        SET estado = CASE WHEN $3::text IS NOT NULL THEN 'ACEPTADO_PROVEEDOR'
+                WHEN $4::integer IS NULL OR intentos >= 10 THEN 'FALLIDO' ELSE 'PENDIENTE' END,
+            identificador_proveedor = $3,
+            proximo_intento_en = CASE WHEN intentos < 10 THEN now() + $4 * interval '1 second' END
+        WHERE envio_id = $1 AND intentos = $2 AND estado = 'PENDIENTE'
     `,
-
     retirarTokenVencido: `
-        UPDATE willaricuy_comunidad.instalacion SET token_fcm = NULL
-        WHERE credencial_hash = $1 AND token_fcm = $2
+        UPDATE willaricuy.dispositivo SET token_push = NULL
+        WHERE dispositivo_id = $1 AND token_push = $2
     `,
 
+    // La depuración global del modelo abarca otros módulos. Este trabajador
+    // solo limpia las ubicaciones de receptores y las alertas comunitarias.
     depurarDatos: `
-        UPDATE willaricuy_comunidad.alerta SET latitud = NULL, longitud = NULL
-        WHERE expira_en <= now() AND latitud IS NOT NULL;
+        UPDATE willaricuy.alerta SET estado = 'EXPIRADA', finalizada_en = expira_en
+        WHERE tipo = 'COMUNITARIA' AND estado = 'ACTIVA' AND expira_en <= now();
 
-        UPDATE willaricuy_comunidad.instalacion
-        SET latitud = NULL, longitud = NULL, ubicacion_hasta = NULL
-        WHERE ubicacion_hasta <= now();
+        DELETE FROM willaricuy.posicion_ubicacion p USING willaricuy.sesion_ubicacion s, willaricuy.alerta a
+        WHERE p.sesion_id = s.sesion_id AND s.alerta_id = a.alerta_id AND a.tipo = 'COMUNITARIA'
+            AND (s.expira_en <= now() OR s.detenida_en IS NOT NULL);
 
-        DELETE FROM willaricuy_comunidad.alerta
-        WHERE coalesce(cancelada_en, expira_en) < now() - interval '24 hours';
+        DELETE FROM willaricuy.ubicacion_receptor WHERE expira_en <= now();
 
-        DELETE FROM willaricuy_comunidad.instalacion i
-        WHERE actualizada_en < now() - interval '30 days'
-            AND NOT EXISTS (SELECT 1 FROM willaricuy_comunidad.alerta a
-                WHERE a.emisor_hash = i.credencial_hash)
-            AND NOT EXISTS (SELECT 1 FROM willaricuy_comunidad.destinatario d
-                WHERE d.receptor_hash = i.credencial_hash);
+        DELETE FROM willaricuy.notificacion n USING willaricuy.alerta a
+        WHERE n.alerta_id = a.alerta_id AND a.tipo = 'COMUNITARIA' AND n.tipo = 'ALERTA'
+            AND n.expira_en < now() - interval '7 days';
+
+        DELETE FROM willaricuy.alerta a WHERE a.tipo = 'COMUNITARIA' AND a.estado <> 'ACTIVA'
+            AND (a.finalizada_en < now() - interval '30 days' OR
+                (a.finalizada_en < now() - interval '24 hours' AND NOT EXISTS (
+                    SELECT 1 FROM willaricuy.preferencia_usuario p WHERE p.usuario_id = a.usuario_id AND p.guardar_historial
+                )));
     `,
 };

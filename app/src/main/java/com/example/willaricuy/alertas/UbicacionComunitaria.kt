@@ -13,7 +13,7 @@ internal class UbicacionComunitaria(contexto: Context) {
     private val manejador = Handler(Looper.getMainLooper())
     private var esperando = false
 
-    fun tienePermiso(): Boolean = ubicacion.tienePermiso()
+    fun tienePermiso(): Boolean = ubicacion.tienePermisoPreciso()
 
     // Espero una ubicación reciente y dejo de buscar apenas la obtengo.
     fun obtener(alTerminar: (PosicionUbicacion?) -> Unit) {
@@ -28,7 +28,9 @@ internal class UbicacionComunitaria(contexto: Context) {
         manejador.postDelayed({ terminar(null) }, TIEMPO_ESPERA_MS)
         ubicacion.iniciar(object : UbicacionListener {
             override fun alRecibirPosicion(posicion: PosicionUbicacion) {
-                if (System.currentTimeMillis() - posicion.capturadaEn in 0..EDAD_MAXIMA_MS) terminar(posicion)
+                if (posicion.precisionM in 0.01f..100f &&
+                    System.currentTimeMillis() - posicion.capturadaEn in 0..EDAD_MAXIMA_MS
+                ) terminar(posicion)
             }
 
             override fun alFallar(motivo: MotivoFalloUbicacion) = terminar(null)

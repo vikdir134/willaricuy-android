@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node src/servidor.js",
+    "test": "node --test test/alertas.test.js",
     "db:verificar": "node src/administrar.js verificar",
     "db:migrar": "node src/administrar.js migrar",
     "foro:revisar": "node src/moderar-foro.js"

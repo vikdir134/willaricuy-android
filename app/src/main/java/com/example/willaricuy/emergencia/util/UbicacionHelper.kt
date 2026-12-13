@@ -63,9 +63,18 @@ class UbicacionHelper(contexto: Context) {
         }
     }
 
+    // En API 21 y 22 removeUpdates exige uno de los dos permisos de ubicación.
+    // Lint no reconoce la comprobación que se hace en tienePermiso().
+    @SuppressLint("MissingPermission")
     fun detener() {
-        escuchaActiva?.let { manager.removeUpdates(it) }
+        val escucha = escuchaActiva ?: return
         escuchaActiva = null
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M && !tienePermiso()) return
+        try {
+            manager.removeUpdates(escucha)
+        } catch (_: SecurityException) {
+            // El usuario pudo retirar el permiso mientras se buscaba la ubicación.
+        }
     }
 
     private fun proveedoresActivos(): List<String> {

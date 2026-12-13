@@ -9,6 +9,7 @@ import android.widget.ImageButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.example.willaricuy.alertas.NotificacionesComunitarias
 
 // Reúne los ajustes del perfil y guarda las preferencias en el teléfono.
 class ConfiguracionActivity : AppCompatActivity() {
@@ -59,9 +60,11 @@ class ConfiguracionActivity : AppCompatActivity() {
         AlertDialog.Builder(this).setTitle(R.string.notificaciones)
             .setMultiChoiceItems(R.array.opciones_notificaciones, seleccion) { _, posicion, marcada -> seleccion[posicion] = marcada }
             .setPositiveButton(R.string.guardar) { _, _ ->
+                val cambioAlertas = preferencias.getBoolean(claves[0], true) != seleccion[0]
                 val editor = preferencias.edit()
                 for (posicion in claves.indices) editor.putBoolean(claves[posicion], seleccion[posicion])
                 editor.apply()
+                if (cambioAlertas) NotificacionesComunitarias.sincronizarPermiso(this)
             }.setNegativeButton(R.string.cancelar, null).show()
     }
 
