@@ -42,6 +42,7 @@ test('API comunitaria sobre el modelo del equipo', async (t) => {
     assert.equal((await db.query('SELECT current_database() AS nombre')).rows[0].nombre, nombre);
     assert.equal((await db.query(consultas.verificar)).rows[0].migracion, false);
     await db.query(modelo);
+    await db.query(await readFile(new URL('../sql/008_encuentro_alerta.sql', import.meta.url), 'utf8'));
     ({ servidor } = await import('../src/servidor.js'));
     servidor.listen(0, '127.0.0.1');
     await once(servidor, 'listening');
@@ -230,12 +231,45 @@ test('API comunitaria sobre el modelo del equipo', async (t) => {
         await emitir(randomUUID(), emisor, 410);
     });
 
+    await t.test('GPS mutuo solo tras aceptar, por alerta y hasta revocar o cancelar', async () => {
+        const origen = secreto(), ayudante = secreto(), otro = secreto();
+        for (const participante of [ayudante, otro]) {
+            await receptor(participante);
+            await activar(participante);
+        }
+        const id = randomUUID(), ruta = alertas + '/' + id;
+        await solicitar(alertas, origen, 'POST', { ...posicion, id, encuentro: true }, 201);
+        const punto = { ...posicion, latitud: -12.044321 };
+        const aceptar = () => solicitar(ruta+'/respuesta', ayudante, 'PUT', { respuesta: 'ACEPTADA', punto });
+        assert.equal((await solicitar(ruta, ayudante)).latitud, null);
+        await solicitar(ruta+'/ubicacion', ayudante, 'PUT', punto, 404);
+        await solicitar(ruta+'/respuesta', ayudante, 'PUT', { respuesta: 'ACEPTADA', punto: {...punto,precisionM:150} }, 400);
+        assert.equal((await aceptar()).latitud, posicion.latitud);
+        assert.equal((await solicitar(ruta, origen)).ayudantes[0].latitud, punto.latitud);
+        const tercero = await solicitar(ruta, otro);
+        assert.equal(tercero.latitud, null);
+        assert.equal(tercero.ayudantes, null);
+        await solicitar(ruta+'/ubicacion', ayudante, 'PUT', { ...punto, latitud:-12.043333 });
+        assert.equal((await solicitar(ruta, origen)).ayudantes[0].latitud,-12.043333);
+        await solicitar(ruta+'/ubicacion', origen, 'PUT', { ...posicion, latitud:-12.034321 });
+        assert.equal((await solicitar(ruta, ayudante)).latitud,-12.034321);
+        await solicitar(ruta+'/zona', ayudante, 'PUT', { compartir:false });
+        assert.equal((await solicitar(ruta, origen)).ayudantes, null);
+        assert.equal((await solicitar(ruta, ayudante)).gpsMutuo, false);
+        await solicitar(ruta+'/ubicacion', ayudante, 'PUT', punto, 409);
+        await aceptar();
+        await solicitar(ruta+'/cancelacion', origen, 'PUT');
+        assert.equal((await solicitar(ruta, ayudante)).latitud, null);
+        assert.equal((await db.query('SELECT 1 FROM willaricuy.encuentro_alerta WHERE alerta_id=$1',[id])).rowCount,0);
+        for (const participante of [ayudante, otro]) await solicitar(participacion, participante, 'PUT', { activo:false });
+    });
+
     const perfil = { alias: 'Prueba', correo: 'prueba@example.org', clave: secreto(), respaldoContactos: false };
     let token;
     let tokenMapa;
     await t.test('migraciones repetibles, cuenta, sesión de foro y respaldo voluntario', async () => {
         for (let i = 0; i < 2; i++) {
-            for (const nombre of ['002_foro_comunitario', '003_cuenta_privacidad', '004_foro_cuenta_unica', '005_cuenta_alertas', '006_roles_ayuda', '007_interacciones_foro']) {
+            for (const nombre of ['002_foro_comunitario', '003_cuenta_privacidad', '004_foro_cuenta_unica', '005_cuenta_alertas', '006_roles_ayuda', '007_interacciones_foro', '008_encuentro_alerta']) {
                 await db.query(await readFile(new URL('../sql/' + nombre + '.sql', import.meta.url), 'utf8'));
             }
         }

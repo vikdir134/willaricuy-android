@@ -97,7 +97,8 @@ export const servidor = createServer({ requestTimeout: 15000 }, async (solicitud
         }
 
         if (metodo === 'GET' && ruta === '/api/comunidad/mensajeria') {
-            return responder(respuesta, 200, estadoMensajeria());
+            const { rows: [estado] } = await db.query("SELECT to_regclass('willaricuy.encuentro_alerta') IS NOT NULL AS gps");
+            return responder(respuesta, 200, { ...estadoMensajeria(), gpsMutuo: estado.gps });
         }
         if (await manejarCuenta(solicitud, respuesta, ruta, metodo, leerJson, responder)) return;
         if (ruta === '/api/ayuda' || ruta.startsWith('/api/ayuda/')) {
@@ -162,11 +163,12 @@ export const servidor = createServer({ requestTimeout: 15000 }, async (solicitud
                 return responder(respuesta, 200, await compartirZona(credencial, id, compartir));
             }
             if (metodo === 'PUT' && accion === 'respuesta') {
-                const { respuesta: decision } = await leerJson(solicitud);
+                const { respuesta: decision, punto } = await leerJson(solicitud);
+                if (punto != null) validarCoordenadas(punto);
                 if (decision !== 'ACEPTADA' && decision !== 'RECHAZADA') {
                     throw new ErrorApi(400, 'Elige aceptar o rechazar la solicitud.');
                 }
-                return responder(respuesta, 200, await responderAlerta(credencial, id, decision));
+                return responder(respuesta, 200, await responderAlerta(credencial, id, decision, punto));
             }
             if (metodo === 'PUT' && accion === 'cancelacion') {
                 return responder(respuesta, 200, await cancelarAlerta(credencial, id));

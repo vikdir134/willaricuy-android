@@ -114,17 +114,34 @@ export const consultas = {
     `,
     elegirDestinatarios: 'SELECT willaricuy.preparar_alerta_comunitaria($1)',
 
-    // El mapa de la base ya aplica la vigencia. Además, Android solo recibe
-    // la zona aproximada del emisor después de aceptar la solicitud.
+    autorizarEncuentro: `
+        INSERT INTO willaricuy.encuentro_alerta (alerta_id, usuario_id, dispositivo_id, latitud, longitud)
+        VALUES ($1,$2,$3,$4,$5)
+        ON CONFLICT (alerta_id,usuario_id) DO UPDATE SET
+            dispositivo_id=excluded.dispositivo_id, latitud=excluded.latitud, longitud=excluded.longitud, actualizada_en=now()
+    `,
+    moverAyudante: `
+        UPDATE willaricuy.encuentro_alerta SET latitud=$3, longitud=$4, actualizada_en=now()
+        WHERE alerta_id=$1 AND dispositivo_id=$2 AND latitud IS NOT NULL
+    `,
+    retirarAyudante: `
+        DELETE FROM willaricuy.encuentro_alerta WHERE usuario_id=$1 AND latitud IS NOT NULL
+          AND ($2::uuid IS NULL OR alerta_id=$2)
+    `,
+    // La función mapa_alerta_usuario comprueba vigencia. El detalle preciso requiere
+    // además el permiso del origen y la aceptación GPS del dispositivo consultante.
     alertasVisibles: `
         WITH actor AS (${dispositivo})
         SELECT a.alerta_id AS id, a.creada_en AS "creadaEn", a.expira_en AS "expiraEn",
             CASE WHEN a.estado = 'ACTIVA' AND a.expira_en <= now() THEN 'EXPIRADA'
                 ELSE a.estado END AS estado,
             CASE WHEN d.estado_respuesta = 'VISTA' THEN 'PENDIENTE' ELSE d.estado_respuesta END AS respuesta,
+            (origen.alerta_id IS NOT NULL AND a.estado='ACTIVA' AND a.expira_en > now()) AS encuentro,
+            (m.latitud IS NOT NULL AND propio.latitud IS NOT NULL AND origen.alerta_id IS NOT NULL AND $2::uuid IS NOT NULL) AS "gpsMutuo",
+            coalesce(z.actualizada, m.actualizada_en) AS "actualizadaEn",
             coalesce(z.latitud, m.latitud)::float8 AS latitud,
-            coalesce(z.longitud, m.longitud)::float8 AS longitud, totales.destinatarios, totales.aceptadas, zonas.puntos AS ayudantes,
-            COALESCE(zonas.comparte, false) AS "comparteZona"
+            coalesce(z.longitud, m.longitud)::float8 AS longitud, totales.destinatarios, totales.aceptadas, coalesce(gps.puntos, zonas.puntos) AS ayudantes,
+            (propio.latitud IS NOT NULL OR COALESCE(zonas.comparte, false)) AS "comparteZona"
         FROM actor x
         JOIN willaricuy.alerta a ON a.tipo = 'COMUNITARIA'
         LEFT JOIN willaricuy.destinatario_comunitario d
@@ -132,11 +149,28 @@ export const consultas = {
         LEFT JOIN willaricuy.participacion_ayuda h ON h.usuario_id = d.usuario_id
         LEFT JOIN LATERAL willaricuy.mapa_alerta_usuario(a.alerta_id, x.usuario_id) m
             ON a.usuario_id = x.usuario_id OR d.estado_respuesta = 'ACEPTADA'
-        -- La zona inicial se conserva para la selección. Solo se proyecta la última
-        -- posición redondeada cuando el mapa ya autorizó al receptor que aceptó.
+        LEFT JOIN willaricuy.encuentro_alerta origen ON origen.alerta_id=a.alerta_id
+            AND origen.usuario_id=a.usuario_id AND origen.latitud IS NULL
+        LEFT JOIN willaricuy.encuentro_alerta propio ON propio.alerta_id=a.alerta_id
+            AND propio.usuario_id=x.usuario_id AND propio.dispositivo_id=x.dispositivo_id AND d.estado_respuesta='ACEPTADA'
         LEFT JOIN LATERAL (
-            SELECT round(p.latitud, 2) AS latitud, round(p.longitud, 2) AS longitud
+            SELECT json_agg(json_build_object('latitud',g.latitud,'longitud',g.longitud,
+                'actualizadaEn',g.actualizada_en) ORDER BY g.usuario_id) AS puntos
+            FROM willaricuy.encuentro_alerta g
+            JOIN willaricuy.destinatario_comunitario t USING (alerta_id,usuario_id)
+            JOIN willaricuy.usuario u ON u.usuario_id=g.usuario_id AND u.estado='ACTIVO'
+            JOIN willaricuy.participacion_ayuda h2 ON h2.usuario_id=g.usuario_id AND h2.estado='HABILITADA'
+            JOIN willaricuy.dispositivo e ON e.dispositivo_id=g.dispositivo_id AND e.usuario_id=g.usuario_id
+                AND e.revocado_en IS NULL AND e.credencial_expira_en > now()
+            WHERE g.alerta_id=a.alerta_id AND g.latitud IS NOT NULL AND t.estado_respuesta='ACEPTADA'
+                AND t.expira_en>now() AND a.dispositivo_id=x.dispositivo_id AND a.usuario_id=x.usuario_id
+        ) gps ON $2::uuid IS NOT NULL AND origen.alerta_id IS NOT NULL AND m.latitud IS NOT NULL
+        LEFT JOIN LATERAL (
+            SELECT CASE WHEN autorizado THEN p.latitud ELSE round(p.latitud, 2) END AS latitud,
+                CASE WHEN autorizado THEN p.longitud ELSE round(p.longitud, 2) END AS longitud, p.registrada_en AS actualizada
             FROM willaricuy.sesion_ubicacion s JOIN willaricuy.posicion_ubicacion p USING (sesion_id)
+            CROSS JOIN LATERAL (SELECT origen.alerta_id IS NOT NULL AND propio.latitud IS NOT NULL
+                AND $2::uuid IS NOT NULL AS autorizado) permiso
             WHERE s.alerta_id = a.alerta_id AND m.nivel_ubicacion = 'APROXIMADA'
             ORDER BY p.registrada_en DESC LIMIT 1
         ) z ON true
@@ -166,7 +200,8 @@ export const consultas = {
     `,
     bloquearAlerta: `
         SELECT a.estado = 'ACTIVA' AND least(a.expira_en, d.expira_en, s.expira_en) > now()
-                AND s.detenida_en IS NULL AS activa, d.estado_respuesta AS respuesta
+                AND s.detenida_en IS NULL AS activa, d.estado_respuesta AS respuesta,
+            EXISTS (SELECT 1 FROM willaricuy.encuentro_alerta g WHERE g.alerta_id=a.alerta_id AND g.usuario_id=a.usuario_id AND g.latitud IS NULL) AS encuentro
         FROM willaricuy.alerta a
         JOIN willaricuy.sesion_ubicacion s USING (alerta_id)
         JOIN willaricuy.destinatario_comunitario d USING (alerta_id)
@@ -242,6 +277,8 @@ export const consultas = {
         WHERE p.sesion_id = s.sesion_id AND s.alerta_id = a.alerta_id AND a.tipo = 'COMUNITARIA'
             AND (s.expira_en <= now() OR s.detenida_en IS NOT NULL);
 
+        DELETE FROM willaricuy.encuentro_alerta g USING willaricuy.alerta a
+        WHERE g.alerta_id=a.alerta_id AND (a.estado <> 'ACTIVA' OR a.expira_en <= now());
         DELETE FROM willaricuy.ubicacion_receptor WHERE expira_en <= now();
 
         DELETE FROM willaricuy.notificacion n USING willaricuy.alerta a

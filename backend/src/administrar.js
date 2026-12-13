@@ -10,14 +10,15 @@ try {
         process.exitCode = 1;
     } else if (process.argv[2] === 'migrar') {
         for (const archivo of ['002_foro_comunitario.sql', '003_cuenta_privacidad.sql',
-            '004_foro_cuenta_unica.sql', '005_cuenta_alertas.sql', '006_roles_ayuda.sql', '007_interacciones_foro.sql']) {
+            '004_foro_cuenta_unica.sql', '005_cuenta_alertas.sql', '006_roles_ayuda.sql', '007_interacciones_foro.sql', '008_encuentro_alerta.sql']) {
             await db.query(await readFile(new URL('../sql/' + archivo, import.meta.url), 'utf8'));
             console.log('Migración aplicada', archivo);
         }
     }
     const { rows: [estado] } = await db.query(consultas.verificar);
+    estado.encuentro = (await db.query("SELECT to_regclass('willaricuy.encuentro_alerta') IS NOT NULL AS gps")).rows[0].gps;
     for (const [clave, nombre] of Object.entries({
-        roles: 'Roles y chat profesional', migracion: 'Alertas 2.1', foro: 'Foro', cuenta: 'Cuenta y respaldo',
+        encuentro: 'GPS mutuo en alertas', roles: 'Roles y chat profesional', migracion: 'Alertas 2.1', foro: 'Foro', cuenta: 'Cuenta y respaldo',
         foro_cuenta: 'Cuenta en foro', cuenta_alertas: 'Cuenta en alertas',
     })) {
         console.log(nombre, estado[clave] ? 'disponible' : 'pendiente');

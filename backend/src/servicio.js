@@ -47,6 +47,7 @@ export function guardarParticipacion(credencial, datos) {
         const dispositivo = await obtenerDispositivo(conexion, credencial);
         if (!datos.activo) {
             if (dispositivo?.verificada) {
+                await conexion.query(consultas.retirarAyudante, [dispositivo.usuario_id, null]);
                 await conexion.query(consultas.pausarParticipacion, [dispositivo.usuario_id]);
             }
             return { activo: false, expiraEn: null };
@@ -94,6 +95,8 @@ export async function compartirZona(credencial, id, compartir) {
         if (!alerta?.activa || alerta.respuesta !== 'ACEPTADA') {
             throw new ErrorApi(409, 'Solo puedes compartir en una solicitud activa que aceptaste.');
         }
+        if (alerta.encuentro && compartir) throw new ErrorApi(409, 'Abre la versión actualizada para compartir tu GPS.');
+        if (!compartir) await conexion.query(consultas.retirarAyudante, [actor.usuario_id, id]);
         const equipo = actor.dispositivo_id;
         const { rows: [zona] } = await conexion.query(consultas.muestraParaCompartir, [equipo]);
         if (compartir && !zona) throw new ErrorApi(409, 'Renueva tu participación antes de compartir.');
@@ -120,7 +123,16 @@ export function moverAlerta(credencial, id, { latitud, longitud, precisionM }) {
         const actor = await obtenerDispositivo(conexion, credencial);
         if (!actor) throw new ErrorApi(404, 'Alerta no disponible.');
         const { rows: [sesion] } = await conexion.query(consultas.moverOrigen, [id, actor.dispositivo_id]);
-        if (!sesion) throw new ErrorApi(404, 'Alerta no disponible.');
+        if (!sesion) {
+            if (!actor.verificada) throw new ErrorApi(404, 'Alerta no disponible.');
+            const { rows: [alerta] } = await conexion.query(consultas.bloquearAlerta, [actor.usuario_id, id]);
+            if (!alerta?.activa || alerta.respuesta !== 'ACEPTADA' || !alerta.encuentro) {
+                throw new ErrorApi(404, 'Alerta no disponible.');
+            }
+            const actualizada = await conexion.query(consultas.moverAyudante, [id, actor.dispositivo_id, latitud, longitud]);
+            if (!actualizada.rowCount) throw new ErrorApi(409, 'Ya no compartes tu ubicación.');
+            return verAlerta(credencial, id, conexion);
+        }
         const cambio = await conexion.query(consultas.moverPosicion, [sesion.sesion_id, latitud, longitud, precisionM]);
         if (cambio.rowCount !== 1) throw new ErrorApi(409, 'Ubicación no disponible.');
         return verAlerta(credencial, id, conexion);
@@ -133,7 +145,7 @@ export async function verAlerta(credencial, id, conexion = db) {
     return rows[0];
 }
 
-export function emitirAlerta(credencial, { id, latitud, longitud, precisionM }) {
+export function emitirAlerta(credencial, { id, latitud, longitud, precisionM, encuentro }) {
     return transaccion(async (conexion) => {
         await conexion.query(consultas.bloquearInstalacion, [credencial]);
         const dispositivo = await obtenerDispositivo(conexion, credencial)
@@ -151,12 +163,13 @@ export function emitirAlerta(credencial, { id, latitud, longitud, precisionM }) 
         const creada = await conexion.query(consultas.crearAlerta, [id, usuario_id, dispositivo_id, latitud, longitud]);
         if (!creada.rowCount) throw new ErrorApi(409, 'Esta solicitud ya existe.');
         await conexion.query(consultas.registrarPosicion, [id, latitud, longitud, precisionM]);
+        if (encuentro === true) await conexion.query(consultas.autorizarEncuentro, [id, usuario_id, dispositivo_id, null, null]);
         await conexion.query(consultas.elegirDestinatarios, [id]);
         return verAlerta(credencial, id, conexion);
     });
 }
 
-export function responderAlerta(credencial, id, respuesta) {
+export function responderAlerta(credencial, id, respuesta, punto) {
     return transaccion(async (conexion) => {
         const dispositivo = await obtenerDispositivo(conexion, credencial);
         exigirCuenta(dispositivo);
@@ -168,6 +181,11 @@ export function responderAlerta(credencial, id, respuesta) {
         } else if (alerta.respuesta !== respuesta) {
             throw new ErrorApi(409, 'Ya respondiste a esta alerta.');
         }
+        if (punto) {
+            if (!alerta.encuentro || respuesta !== 'ACEPTADA') throw new ErrorApi(409, 'Esta alerta no admite GPS mutuo.');
+            await conexion.query(consultas.autorizarEncuentro, [id, dispositivo.usuario_id, dispositivo.dispositivo_id,
+                punto.latitud, punto.longitud]);
+        }
         return verAlerta(credencial, id, conexion);
     });
 }
@@ -177,7 +195,10 @@ export function cancelarAlerta(credencial, id) {
         const dispositivo = await obtenerDispositivo(conexion, credencial);
         if (!dispositivo) throw new ErrorApi(404, 'No encontramos esta alerta.');
         const { rowCount } = await conexion.query(consultas.cancelarAlerta, [dispositivo.usuario_id, id]);
-        if (rowCount) await conexion.query(consultas.retirarPosicion, [id]);
+        if (rowCount) {
+            await conexion.query(consultas.retirarPosicion, [id]);
+            await conexion.query('DELETE FROM willaricuy.encuentro_alerta WHERE alerta_id=$1', [id]);
+        }
         const alerta = await verAlerta(credencial, id, conexion);
         if (alerta.respuesta !== null) throw new ErrorApi(404, 'No encontramos esta alerta.');
         return alerta;
