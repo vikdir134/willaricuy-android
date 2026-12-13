@@ -7,6 +7,28 @@ const autenticacion = firebase && new GoogleAuth({
     scopes: ['https://www.googleapis.com/auth/firebase.messaging'],
 });
 
+// Comprobar la credencial del entorno sin notificar a ningún dispositivo.
+let estadoFcm = firebase ? 'verificando' : 'sin_configuracion';
+export function estadoMensajeria() {
+    return { fcm: estadoFcm, verificacionGoogle: Boolean(process.env.GOOGLE_WEB_CLIENT_ID?.trim()) };
+}
+
+export async function validarMensajeria() {
+    if (!autenticacion) return;
+    try {
+        const acceso = await autenticacion.getAccessToken();
+        const respuesta = await fetch(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(firebase)}/messages:send`, {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + acceso, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ validate_only: true, message: { topic: 'willaricuy-validacion', data: { verificacion: '1' } } }),
+            signal: AbortSignal.timeout(12000),
+        });
+        estadoFcm = respuesta.ok ? 'autorizado' : 'no_autorizado';
+    } catch {
+        estadoFcm = 'no_disponible';
+    }
+}
+
 async function enviarAviso(aviso, acceso) {
     const segundos = Math.floor((aviso.expira_en.getTime() - Date.now()) / 1000);
     if (segundos < 1) return { reintentarEn: null };
@@ -31,6 +53,7 @@ async function enviarAviso(aviso, acceso) {
 
     if (respuesta.ok) {
         const { name } = await respuesta.json();
+        estadoFcm = 'autorizado';
         return { identificador: name, reintentarEn: null };
     }
 

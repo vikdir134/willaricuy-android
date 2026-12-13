@@ -3,6 +3,9 @@ const TAMANO_FOTO = 1024 * 1024;
 const listarPublicaciones = `
     SELECT p.id, p.tipo, d.nombre AS distrito, p.estado,
         CASE WHEN p.estado = 'APROBADA' THEN p.texto_publico ELSE p.relato END AS mensaje,
+        (SELECT count(*)::int FROM willaricuy_foro.abrazo a WHERE a.publicacion_id=p.id) AS abrazos,
+        EXISTS (SELECT 1 FROM willaricuy_foro.abrazo a WHERE a.publicacion_id=p.id AND a.usuario_id=$1) AS "abrazoEnviado",
+        (SELECT count(*)::int FROM willaricuy_foro.comentario c WHERE c.publicacion_id=p.id) AS "cantidadComentarios",
         COALESCE(p.usuario_id = $1::uuid, false) AS propia,
         trunc(extract(epoch FROM p.creada_en) * 1000)::bigint AS fecha
     FROM willaricuy_foro.publicaciones p
@@ -134,6 +137,38 @@ export function crearManejadorForo(db, responder, leerJson, autenticarCuenta) {
         if (metodo === 'GET' && distrito) {
             const { rows } = await db.query(distrito[2] === 'avisos' ? listarAvisos : listarRecientes, [distrito[1]]);
             return responder(respuesta, 200, rows);
+        }
+        const accion = /^\/api\/foro\/publicaciones\/([^/]+)\/(abrazo|comentarios)$/.exec(ruta);
+        if (accion && UUID.test(accion[1])) {
+            const [, id, tipo] = accion;
+            const aprobada = "SELECT id FROM willaricuy_foro.publicaciones WHERE id=$1 AND estado='APROBADA'";
+            const acceso = await db.query(aprobada, [id]);
+            if (!acceso.rows.length) throw new ErrorForo(404, 'Publicación no disponible.');
+            if (tipo === 'comentarios' && metodo === 'GET') {
+                const { rows } = await db.query(
+                    'SELECT texto FROM willaricuy_foro.comentario WHERE publicacion_id=$1 ORDER BY creado_en, solicitud',
+                    [id]);
+                return responder(respuesta, 200, rows);
+            }
+            if (metodo === 'PUT' && tipo === 'abrazo') {
+                const { activo } = await leerJson(solicitud, 1024);
+                if (typeof activo !== 'boolean') throw new ErrorForo(400, 'Indica si deseas dar un abrazo.');
+                await db.query(activo
+                    ? 'INSERT INTO willaricuy_foro.abrazo (publicacion_id, usuario_id) VALUES ($1,$2) ON CONFLICT DO NOTHING'
+                    : 'DELETE FROM willaricuy_foro.abrazo WHERE publicacion_id=$1 AND usuario_id=$2',
+                    [id, usuarioId]);
+                return responder(respuesta, 200, { activo });
+            }
+            if (metodo === 'POST' && tipo === 'comentarios') {
+                const { texto, solicitud: clave } = await leerJson(solicitud, 4096);
+                if (!UUID.test(clave) || typeof texto !== 'string' || !texto.trim() ||
+                    texto.trim().length > 400 || texto.includes('\0')) {
+                    throw new ErrorForo(400, 'Escribe un comentario de 1 a 400 caracteres.');
+                }
+                await db.query('INSERT INTO willaricuy_foro.comentario (publicacion_id, usuario_id, solicitud, texto) ' +
+                    'VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [id, usuarioId, clave, texto.trim()]);
+                return responder(respuesta, 200, { guardado: true });
+            }
         }
         if (ruta === '/api/foro/publicaciones') {
             if (metodo === 'GET') {

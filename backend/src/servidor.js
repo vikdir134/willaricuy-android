@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { consultas } from './consultas.js';
 import { db } from './db.js';
 import { crearManejadorForo, ErrorForo } from './foro.js';
-import { procesarAvisos } from './notificaciones.js';
+import { procesarAvisos, validarMensajeria, estadoMensajeria } from './notificaciones.js';
 import {
     ErrorApi, consultarParticipacion, guardarParticipacion, actualizarToken, listarAlertas, verAlerta,
     emitirAlerta, responderAlerta, cancelarAlerta, compartirZona, moverAlerta,
@@ -96,6 +96,9 @@ export const servidor = createServer({ requestTimeout: 15000 }, async (solicitud
             return responder(respuesta, 403, { mensaje: 'Esta demostración requiere una compilación autorizada.' });
         }
 
+        if (metodo === 'GET' && ruta === '/api/comunidad/mensajeria') {
+            return responder(respuesta, 200, estadoMensajeria());
+        }
         if (await manejarCuenta(solicitud, respuesta, ruta, metodo, leerJson, responder)) return;
         if (ruta === '/api/ayuda' || ruta.startsWith('/api/ayuda/')) {
             return await atenderAyuda(solicitud, respuesta, url, leerJson, responder);
@@ -216,6 +219,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const limpieza = ejecutarPeriodicamente(
         () => db.query(consultas.depurarDatos), 60000, 'No se pudo limpiar la ubicación vencida.',
     );
+    void validarMensajeria();
     const avisos = ejecutarPeriodicamente(procesarAvisos, 5000, 'Firebase no pudo enviar los avisos.');
 
     for (const señal of ['SIGINT', 'SIGTERM']) {

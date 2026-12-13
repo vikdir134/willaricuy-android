@@ -235,7 +235,7 @@ test('API comunitaria sobre el modelo del equipo', async (t) => {
     let tokenMapa;
     await t.test('migraciones repetibles, cuenta, sesión de foro y respaldo voluntario', async () => {
         for (let i = 0; i < 2; i++) {
-            for (const nombre of ['002_foro_comunitario', '003_cuenta_privacidad', '004_foro_cuenta_unica', '005_cuenta_alertas', '006_roles_ayuda']) {
+            for (const nombre of ['002_foro_comunitario', '003_cuenta_privacidad', '004_foro_cuenta_unica', '005_cuenta_alertas', '006_roles_ayuda', '007_interacciones_foro']) {
                 await db.query(await readFile(new URL('../sql/' + nombre + '.sql', import.meta.url), 'utf8'));
             }
         }
@@ -364,6 +364,9 @@ test('API comunitaria sobre el modelo del equipo', async (t) => {
         const [item] = await solicitar(ruta, a.token);
         const detalle = ruta + '/' + item.id;
         assert.equal((await solicitar(detalle, a.token)).referencia, 'Referencia privada');
+        const interaccion = '/foro/publicaciones/' + item.id;
+        await solicitar(interaccion + '/abrazo', u.token, 'PUT', { activo: true }, 404);
+        await solicitar(interaccion + '/comentarios', u.token, 'GET', undefined, 404);
         const decision = { estado: 'APROBADA', texto: 'Texto moderado' };
         await solicitar(detalle, u.token, 'PUT', decision, 403);
         await solicitar(detalle, a.token, 'PUT', { ...decision, texto: ' ' }, 400);
@@ -373,6 +376,19 @@ test('API comunitaria sobre el modelo del equipo', async (t) => {
         assert.equal(mapa.find(m => m.id === item.id).mensaje, decision.texto);
         assert.equal((await db.query('SELECT revisor_id FROM willaricuy_foro.publicaciones WHERE id=$1',
             [item.id])).rows[0].revisor_id, a.id);
+        const comentario = { solicitud: randomUUID(), texto: '  Gracias  ' };
+        for (let intento = 0; intento < 2; intento++) {
+            await solicitar(interaccion + '/comentarios', u.token, 'POST', comentario);
+            await solicitar(interaccion + '/abrazo', u.token, 'PUT', { activo: true });
+        }
+        assert.deepEqual(await solicitar(interaccion + '/comentarios', a.token), [{ texto: 'Gracias' }]);
+        const leer = async cuenta => (await solicitar('/foro/publicaciones', cuenta.token)).find(p => p.id === item.id);
+        assert.equal((await leer(u)).abrazoEnviado, true);
+        assert.equal((await leer(a)).abrazoEnviado, false);
+        assert.equal((await leer(a)).abrazos, 1);
+        assert.equal((await leer(a)).cantidadComentarios, 1);
+        await solicitar(interaccion + '/abrazo', u.token, 'PUT', { activo: false });
+        assert.equal((await leer(a)).abrazos, 0);
         for (const autor of [a, u]) {
             const id = randomUUID();
             await solicitar('/foro/publicaciones', autor.token, 'POST',

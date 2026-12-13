@@ -10,7 +10,7 @@ try {
         process.exitCode = 1;
     } else if (process.argv[2] === 'migrar') {
         for (const archivo of ['002_foro_comunitario.sql', '003_cuenta_privacidad.sql',
-            '004_foro_cuenta_unica.sql', '005_cuenta_alertas.sql', '006_roles_ayuda.sql']) {
+            '004_foro_cuenta_unica.sql', '005_cuenta_alertas.sql', '006_roles_ayuda.sql', '007_interacciones_foro.sql']) {
             await db.query(await readFile(new URL('../sql/' + archivo, import.meta.url), 'utf8'));
             console.log('Migración aplicada', archivo);
         }
