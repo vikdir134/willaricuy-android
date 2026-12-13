@@ -11,7 +11,7 @@ Aplicación Android de acompañamiento y ayuda ante situaciones de violencia, de
 - Cuenta, perfil y preferencias de privacidad, notificaciones e idioma. Configuración inicial opcional con contactos, PIN local y respaldo voluntario.
 - Opción **Ocultar**, que muestra una vista discreta con fecha y hora.
 
-Se puede entrar como invitado, consultar orientación y emitir una alerta. El foro y el respaldo voluntario usan la cuenta de Perfil. Para recibir alertas, la sesión se verifica con Google desde Participación y el servidor vincula el dispositivo con el modelo 2.1 de PostgreSQL. La ubicación de contactos y el chat profesional siguen en modo de demostración. Las llamadas y los mensajes se confirman en la aplicación externa.
+Se puede entrar como invitado, consultar orientación y emitir una alerta. El foro, la ayuda profesional y el respaldo voluntario usan la cuenta de Perfil. Para recibir alertas, la sesión se verifica con Google desde Participación y el servidor vincula el dispositivo con el modelo 2.1 de PostgreSQL. Los aprobadores revisan el foro y los profesionales responden desde su bandeja. Consulta la [configuración del equipo y el chat](backend/README.md#equipo-y-conversaciones). Las llamadas y el envío de ubicación por WhatsApp o SMS se confirman en la aplicación externa.
 
 ## Tecnologías
 

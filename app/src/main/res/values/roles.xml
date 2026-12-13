@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="revisar_publicaciones">Revisar publicaciones</string>
+    <string name="revision_titulo">Revisión</string>
+    <string name="revision_cola">Por revisar · %1$d</string>
+    <string name="revision_intro">Revisa primero las publicaciones más antiguas. Tu decisión se reflejará en el foro y en el mapa.</string>
+    <string name="revision_vacia">Estás al día. No hay publicaciones pendientes.</string>
+    <string name="revision_original">Original privado</string>
+    <string name="revision_foto">Foto adjunta para revisión privada</string>
+    <string name="revision_publico">Texto para el foro</string>
+    <string name="revision_privada">Retira nombres y datos que identifiquen a alguien. Solo se publicarán el texto revisado y el distrito.</string>
+    <string name="revision_mensaje">Mensaje</string>
+    <string name="revision_aprobar">Aprobar</string>
+    <string name="revision_rechazar">Rechazar</string>
+    <string name="revision_confirmar">¿Publicar el texto revisado en el foro?</string>
+    <string name="revision_descartar">¿Rechazar la publicación? Solo quien la envió podrá consultar el resultado.</string>
+    <string name="revision_numero">%1$d</string>
+    <string name="flecha_fila">›</string>
+    <string name="revision_exito">Decisión guardada</string>
+    <string name="ayuda_ingresar">Inicia sesión para ver el directorio y conversar.</string>
+    <string name="ayuda_directorio">Directorio</string>
+    <string name="ayuda_chats">Mis chats</string>
+    <string name="ayuda_pro_titulo">Mis consultas</string>
+    <string name="ayuda_pro_subtitulo">Bandeja profesional</string>
+    <string name="ayuda_pro_info">Aquí aparecen las personas que te han escrito. Elige una conversación para responder.</string>
+    <string name="ayuda_chats_vacio">Aún no hay conversaciones. Elige un perfil del directorio para empezar.</string>
+    <string name="ayuda_pro_vacio">Aún no te han escrito. Las nuevas consultas aparecerán aquí.</string>
+    <string name="ayuda_sin_perfiles">No hay perfiles disponibles en esta categoría.</string>
+    <string name="ayuda_disponible">Disponible 24/7</string>
+    <string name="ayuda_abrir">Abrir chat</string>
+    <string name="ayuda_tu_mensaje">Tú · %1$s</string>
+    <string name="ayuda_demo">Perfiles de prueba. El chat muestra tu alias y guarda tus mensajes. Evita compartir datos personales.</string>
+    <string name="ayuda_demo_corto">Disponible 24/7 · Prueba</string>
+    <string name="ayuda_categoria">%1$s %2$s</string>
+    <string name="ayuda_alias">Se compartirá tu alias. Los mensajes se guardan en el servidor.</string>
+    <string name="ayuda_mensaje">Escribe un mensaje</string>
+    <string name="ayuda_primer_mensaje">Escribe tu primera consulta para empezar.</string>
+    <string name="ayuda_enviando">Enviando…</string>
+    <string name="ayuda_reintentar">Reintentar</string>
+    <string name="error_privado">No se pudo completar la solicitud. Inténtalo de nuevo.</string>
+    <style name="BotonPrincipalRol" parent="BotonWillaricuy">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/fondo_turquesa</item>
+        <item name="android:textColor">@color/blanco</item>
+    </style>
+    <style name="EstadoPrivado" parent="TextoCuerpoChico">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">20dp</item>
+        <item name="android:layout_marginEnd">20dp</item>
+        <item name="android:accessibilityLiveRegion">polite</item>
+        <item name="android:text">@string/foro_cargando</item>
+        <item name="android:gravity">center</item>
+    </style>
+</resources>

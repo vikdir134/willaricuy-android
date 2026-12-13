@@ -5,11 +5,14 @@ import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import com.example.willaricuy.R
 import com.example.willaricuy.VistaDiscreta
 import com.example.willaricuy.alertas.ImagenMapaEmergencia
+import java.text.DateFormat
+import java.util.Date
 
 class MapaForoActivity : AppCompatActivity() {
     private var discreta: VistaDiscreta? = null
@@ -24,18 +27,25 @@ class MapaForoActivity : AppCompatActivity() {
     private var distritos = emptyList<DistritoForo>()
     private var seleccionado: String? = null
     private var cargado = false
+    private var avisoDialogo: AlertDialog? = null
+    private var solicitudAvisos = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (foro.usuario == null) { finish(); return }
         setContentView(R.layout.activity_mapa_foro)
-        discreta = configurarTituloForo(R.string.foro_mapa_calor, savedInstanceState)
+        discreta = configurarTituloForo(R.string.foro_mapa_calor, savedInstanceState) {
+            solicitudAvisos++
+            avisoDialogo?.dismiss()
+            mostrarDistritos()
+        }
         mapa = findViewById(R.id.foroMapaDistritos)
         lista = findViewById(R.id.foroListaMapa)
         buscador = findViewById(R.id.foroBuscarDistritoMapa)
         estado = findViewById(R.id.foroMapaEstado)
         actualizar = findViewById(R.id.foroActualizarMapa)
         seleccionado = savedInstanceState?.getString("seleccionado")
+        mapa.alPulsarDistrito = ::abrirDistrito
         buscador.setQuery(savedInstanceState?.getString("consulta").orEmpty(), false)
         buscador.clearFocus()
         buscador.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
@@ -51,12 +61,21 @@ class MapaForoActivity : AppCompatActivity() {
         })
         actualizar.setOnClickListener { cargarDistritos() }
         if (foro.configurado) cargarDistritos() else estado.setText(R.string.foro_sin_servidor)
+        findViewById<Button>(R.id.foroReintentarBase).setOnClickListener { cargarBase() }
+        cargarBase()
+    }
+
+    private fun cargarBase() {
+        val reintentarBase = findViewById<Button>(R.id.foroReintentarBase)
+        reintentarBase.visibility = View.GONE
         tareasMapa.ejecutar({
             ImagenMapaEmergencia(this).cargarBase(MapaDistritosForoView.CENTRO, MapaDistritosForoView.ACERCAMIENTO)
         }) { resultado ->
             resultado.onSuccess {
                 mapa.mostrarBase(it)
                 findViewById<TextView>(R.id.foroMapaAtribucion).visibility = View.VISIBLE
+            }.onFailure {
+                reintentarBase.visibility = View.VISIBLE
             }
         }
     }
@@ -93,15 +112,47 @@ class MapaForoActivity : AppCompatActivity() {
             fila.findViewById<TextView>(android.R.id.text2).text = resources.getQuantityString(
                 R.plurals.foro_mapa_conteo, distrito.reportes, distrito.reportes
             )
-            fila.isFocusable = true
+            fila.isFocusable = distrito.reportes > 0
             fila.isSelected = distrito.id == seleccionado
-            fila.setOnClickListener {
-                buscador.clearFocus()
-                seleccionado = distrito.id
-                mostrarDistritos()
-            }
+            if (distrito.reportes > 0) fila.setOnClickListener { abrirDistrito(distrito) }
             lista.addView(fila)
         }
+    }
+
+    private fun abrirDistrito(distrito: DistritoForo) {
+        buscador.clearFocus()
+        seleccionado = distrito.id
+        mostrarDistritos()
+        estado.setText(R.string.foro_cargando)
+        val solicitud = ++solicitudAvisos
+        tareas.ejecutar({ foro.avisosDistrito(distrito) }) { resultado ->
+            if (solicitud != solicitudAvisos || discreta?.estaVisible() == true) return@ejecutar
+            mostrarDistritos()
+            resultado.onSuccess { avisos ->
+                if (avisos.isEmpty()) {
+                    // La moderación pudo cambiar mientras el mapa estaba abierto.
+                    cargarDistritos()
+                } else mostrarAvisos(distrito, avisos)
+            }.onFailure {
+                if (it is ErrorForo && it.codigo == 401) finish()
+                else estado.text = it.mensajeForo(this)
+            }
+        }
+    }
+
+    private fun mostrarAvisos(distrito: DistritoForo, avisos: List<AvisoDistrito>) {
+        val formato = DateFormat.getDateInstance()
+        val resumenes = avisos.map { aviso ->
+            val resumen = if (aviso.mensaje.length > 100) aviso.mensaje.take(100).trimEnd() + "…" else aviso.mensaje
+            "${formato.format(Date(aviso.fecha))}\n$resumen"
+        }.toTypedArray()
+        avisoDialogo = AlertDialog.Builder(this).setTitle(distrito.nombre)
+            .setItems(resumenes) { _, indice ->
+                avisoDialogo = AlertDialog.Builder(this).setTitle(distrito.nombre)
+                    .setMessage(avisos[indice].mensaje)
+                    .setNegativeButton(R.string.foro_volver) { _, _ -> mostrarAvisos(distrito, avisos) }
+                    .setPositiveButton(R.string.aceptar, null).show()
+            }.setPositiveButton(R.string.aceptar, null).show()
     }
 
     override fun onResume() {
@@ -123,6 +174,7 @@ class MapaForoActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        avisoDialogo?.dismiss()
         tareas.cerrar()
         tareasMapa.cerrar()
         super.onDestroy()

@@ -51,8 +51,8 @@ class OrientacionActivity : AppCompatActivity() {
                 cargarArticulos("FAQ")
             }
             "DIRECTORIO" -> {
-                tituloView.setText(R.string.opcion_directorio)
-                cargarDirectorio()
+                startActivity(Intent(this, AyudaProfesionalActivity::class.java))
+                finish()
             }
             "CENTROS" -> {
                 tituloView.setText(R.string.opcion_centros)
@@ -83,18 +83,6 @@ class OrientacionActivity : AppCompatActivity() {
                     accion = null
                 )
             }
-        }
-    }
-
-    private fun cargarDirectorio() {
-        contenedorTarjetas.removeAllViews()
-        for (prof in RepositorioOrientacion.listaProfesionales) {
-            agregarTarjetaVisual(
-                titulo = prof.getTitulo(),
-                detalle = "${prof.obtenerResumen()}\nTeléfono directo: ${prof.telefonoContacto}",
-                textoBoton = "Llamar ahora",
-                accion = { prof.ejecutarAccion(this) }
-            )
         }
     }
 

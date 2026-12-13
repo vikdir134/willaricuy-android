@@ -15,7 +15,7 @@ npm.cmd run db:verificar
 
 Para una base vacía, instala primero el modelo original del equipo `BaseDatos/01_modelo_willaricuy.sql`. Si el esquema `willaricuy` ya está instalado, conserva sus tablas y funciones. El rol privado de la API necesita permisos de acceso sin desactivar RLS.
 
-`npm.cmd run db:migrar` comprueba el modelo antes de ejecutar los scripts 002 a 005. Revisa el destino y haz una prueba en una base local antes de aplicarlos en Supabase. El archivo 001 solo verifica el modelo. `db:verificar` indica por separado si faltan cuenta, foro o sus vínculos y devuelve un código distinto de cero si falta alguna parte de la base.
+`npm.cmd run db:migrar` comprueba el modelo antes de ejecutar los scripts 002 a 006. Revisa el destino y haz una prueba en una base local antes de aplicarlos en Supabase. El archivo 001 solo verifica el modelo. `db:verificar` indica por separado si faltan cuenta, foro, roles o sus vínculos y devuelve un código distinto de cero si falta alguna parte de la base.
 
 Para arrancar la API comprueba antes la base elegida. El servidor inicia la limpieza de ubicaciones y alertas comunitarias vencidas y procesa los avisos si configuraste FCM.
 
@@ -63,9 +63,9 @@ El modelo requiere un token push y permiso de notificaciones para seleccionar re
 
 ## Foro y revisión de publicaciones
 
-El foro usa la cuenta de Perfil para leer, acceder al mapa y publicar desde **Guía**. El autor puede consultar el estado en **Mis publicaciones**. Las publicaciones antiguas se conservan sin reasignar sus autores.
+El foro usa la cuenta de Perfil para leer, acceder al mapa y publicar desde **Guía**. El autor puede consultar el estado en **Mis publicaciones**. Las publicaciones antiguas se conservan sin reasignar sus autores. En el mapa, toca la zona de calor o elige un distrito de la lista para abrir sus avisos aprobados. Si un distrito solo tiene avisos pendientes o publicaciones de tipo mensaje, no aparece como zona de calor.
 
-Desde `backend`, el equipo revisor usa la conexión privada a PostgreSQL para ver los envíos y decidir qué texto se publica.
+Con una cuenta de rol `APROBADOR` entra a **Guía → Foro → Revisar publicaciones**. Abre una publicación, revisa su evidencia y ajusta el texto público antes de aprobar o rechazar. El servidor registra el revisor, impide la autoaprobación y solo acepta la primera decisión. El equipo también puede usar la consola de administración desde `backend` si tiene conexión privada a PostgreSQL.
 
 ```powershell
 npm.cmd run foro:revisar -- pendientes
@@ -76,6 +76,16 @@ npm.cmd run foro:revisar -- rechazar <id>
 ```
 
 Para publicar el relato tal como se envió, omite `texto-publico.txt` al aprobar. Revisa que el texto público no identifique a personas ni revele direcciones. La referencia del lugar y la foto se guardan para el equipo revisor y quedan fuera de la API pública. El mapa agrupa por distrito los avisos comunitarios aprobados. La etiqueta de aviso describe lo reportado por la comunidad.
+
+## Equipo y conversaciones
+
+[006](sql/006_roles_ayuda.sql) agrega los roles y el historial de chat a las cuentas que realmente inician sesión en la app. Esta parte funciona sin la vinculación de Google para alertas. El registro público siempre crea un `USUARIO`. El servidor comprueba la sesión y el rol en cada solicitud.
+
+En **Guía → Información → Ayuda profesional**, un usuario ve el directorio filtrado por especialidad y sus chats. El primer mensaje abre el hilo. Un `PROFESIONAL` solo ve las personas que le escribieron. Un aprobador puede consultar el directorio. Los mensajes se guardan en PostgreSQL, sin cifrado de extremo a extremo. La app consulta mensajes nuevos cada 3 segundos con el chat abierto y la bandeja cada 6 segundos. No hay avisos de chat en segundo plano.
+
+Las cuentas de clase están marcadas con `demo=true`. Para probarlas con el servidor local configura `HOST=127.0.0.1`, `ROLES_DEMO=true` y el puerto de tu APK en `backend/.env`. No expongas este servidor mediante un proxy o túnel. En producción desactiva `ROLES_DEMO`, usa `NODE_ENV=production` y crea cuentas individuales verificadas con claves propias. Los perfiles de prueba tienen disponibilidad continua y no acreditan atención real.
+
+En una base de desarrollo nueva se puede ejecutar `node src/crear-equipo.js` desde `backend` con un arreglo JSON de 13 objetos con campos `correo` y `clave` por entrada estándar. Los tres primeros son aprobadores. Los diez siguientes reciben las especialidades del directorio. El script cancela el lote si un correo ya existe y nunca reasigna cuentas. No almacenes el arreglo en Git.
 
 ## Dónde está cada parte
 
@@ -93,4 +103,4 @@ Para publicar el relato tal como se envió, omite `texto-publico.txt` al aprobar
 - `/api/auth/registro`, `/api/auth/login` y `/api/auth/logout` administran la sesión de siete días. `/api/usuarios/me` y `/api/usuarios/preferencias` gestionan el perfil. Revocar el consentimiento elimina la copia de `/v1/contactos/respaldo`.
 - Los POST a `/api/usuarios/receptor/verificar` y `/api/usuarios/receptor/vincular` usan el token de la cuenta. Para las rutas comunitarias, Android envía `Bearer cuenta.<token>` tras verificar. La API resuelve el dispositivo en la sesión. La credencial de invitado solo mantiene las emisiones locales anteriores.
 - El PIN protege el perfil y la salida de la vista discreta en Android 6 o superior. Las emergencias siguen accesibles desde Inicio. Android 5 conserva la sesión solo en memoria.
-- Quedan pendientes la recuperación de contraseña y la sincronización de comentarios y abrazos. El envío a contactos y el chat profesional son simulaciones.
+- Quedan pendientes la recuperación de contraseña y la sincronización de comentarios y abrazos. Compartir ubicación prepara el mensaje para que el usuario confirme el envío en WhatsApp o SMS.

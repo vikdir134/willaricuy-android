@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/fondo">
+    android:layout_height="match_parent">
 
     <LinearLayout
         android:id="@+id/contenidoPantalla"
@@ -41,6 +40,7 @@
                     style="@style/TextoTitulo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:id="@+id/tituloEncabezado"
                     android:text="@string/info_profesional_titulo"
                     android:textSize="20sp" />
 
@@ -48,6 +48,7 @@
                     style="@style/TextoCuerpo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:id="@+id/subtituloAyuda"
                     android:text="@string/ayuda_prof_subtitulo"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -89,13 +90,30 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:lineSpacingExtra="2dp"
+                android:id="@+id/avisoAyuda"
                 android:text="@string/banner_confidencialidad"
                 android:textColor="@color/texto"
                 android:textSize="13sp" />
         </LinearLayout>
 
+        <LinearLayout android:id="@+id/pestanasAyuda" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="horizontal" android:visibility="gone"
+            android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginBottom="10dp">
+            <Button android:id="@+id/abrirDirectorio" style="@style/BotonFiltroForo"
+                android:layout_marginEnd="8dp" android:text="@string/ayuda_directorio"/>
+            <Button android:id="@+id/abrirBandeja" style="@style/BotonFiltroForo"
+                android:text="@string/ayuda_chats"/>
+        </LinearLayout>
+
+        <TextView android:id="@+id/estadoPrivado" style="@style/EstadoPrivado"/>
+        <Button android:id="@+id/accionAyuda" style="@style/BotonPrincipalRol"
+            android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginTop="10dp"
+            android:visibility="gone" android:text="@string/foro_iniciar_sesion"/>
+
         <!-- Filtros horizontales: Todos | Psicología | Asesoría legal | Trabajo social -->
         <HorizontalScrollView
+            android:id="@+id/filtrosAyuda"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"

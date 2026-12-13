@@ -19,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.willaricuy.cuenta.SesionManager
 import com.example.willaricuy.R
 import com.example.willaricuy.VistaDiscreta
 import kotlin.math.roundToInt
@@ -87,6 +88,19 @@ class ForoActivity : AppCompatActivity() {
         super.onResume()
         if (!::vistaDiscreta.isInitialized) return
         if (!verificarCuenta()) return
+        val aprobador = SesionManager.obtener(this).cuenta()?.usuario?.rol == "APROBADOR"
+        findViewById<Button>(R.id.foroNuevaPublicacion).apply {
+            setText(if (aprobador) R.string.revisar_publicaciones else R.string.foro_nueva_publicacion)
+            setOnClickListener {
+                buscador.clearFocus()
+                when {
+                    !foro.configurado -> Toast.makeText(this@ForoActivity, R.string.foro_sin_servidor, Toast.LENGTH_LONG).show()
+                    !verificarCuenta() -> Unit
+                    aprobador -> startActivity(Intent(this@ForoActivity, RevisionForoActivity::class.java))
+                    else -> abrirPublicacion.launch(Intent(this@ForoActivity, PublicarForoActivity::class.java))
+                }
+            }
+        }
         if (foro.configurado) cargarPublicaciones()
     }
 
@@ -114,14 +128,6 @@ class ForoActivity : AppCompatActivity() {
         }
         findViewById<ImageButton>(R.id.foroAbrirMapa).setOnClickListener {
             if (verificarCuenta()) startActivity(Intent(this, MapaForoActivity::class.java))
-        }
-        findViewById<Button>(R.id.foroNuevaPublicacion).setOnClickListener {
-            buscador.clearFocus()
-            when {
-                !foro.configurado -> Toast.makeText(this, R.string.foro_sin_servidor, Toast.LENGTH_LONG).show()
-                !verificarCuenta() -> Unit
-                else -> abrirPublicacion.launch(Intent(this, PublicarForoActivity::class.java))
-            }
         }
     }
 

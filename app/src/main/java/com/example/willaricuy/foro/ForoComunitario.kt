@@ -23,6 +23,8 @@ internal data class DistritoForo(
 
 internal class ErrorForo(mensaje: String, val codigo: Int = 0) : Exception(mensaje)
 
+internal data class AvisoDistrito(val mensaje: String, val fecha: Long)
+
 internal class ForoComunitario(private val contexto: Context) {
     private val sesion = SesionManager.obtener(contexto)
     init {
@@ -69,6 +71,14 @@ internal class ForoComunitario(private val contexto: Context) {
                 distrito.getString("id"), distrito.getString("nombre"),
                 distrito.getDouble("latitud"), distrito.getDouble("longitud"), distrito.getInt("reportes")
             )
+        }
+    }
+
+    fun avisosDistrito(distrito: DistritoForo): List<AvisoDistrito> {
+        val token = tokenRequerido()
+        val respuesta = api.get("/api/foro/distritos/${distrito.id}/avisos", token)
+        return arreglo(respuestaAutenticada(token, respuesta)) {
+            AvisoDistrito(it.getString("mensaje"), it.getLong("fecha"))
         }
     }
 

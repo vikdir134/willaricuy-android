@@ -14,7 +14,7 @@
         <activity android:name=".AyudaProfesionalActivity" android:exported="false" android:parentActivityName=".InformacionActivity"/>
         <activity android:name=".InformacionActivity" android:exported="false" android:parentActivityName=".ComunidadActivity"/>
         <activity android:name=".DenunciarActivity" android:exported="false" android:parentActivityName=".ComunidadActivity"/>
-        <activity android:name=".ChatSimuladoActivity" android:exported="false" android:parentActivityName=".ComunidadActivity"/>
+        <activity android:name=".ChatProfesionalActivity" android:exported="false" android:parentActivityName=".AyudaProfesionalActivity" android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".OrientacionActivity" android:exported="false" android:parentActivityName=".ComunidadActivity"/>
 
         <!-- Servicios y pantallas de Alertas / Comunidad -->
@@ -31,6 +31,7 @@
         <activity android:name=".ParticipacionComunitariaActivity" android:exported="false"/>
 
         <!-- Módulo Foro -->
+        <activity android:name=".foro.RevisionForoActivity" android:exported="false" android:parentActivityName=".foro.ForoActivity" android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".foro.ForoActivity" android:exported="false" android:parentActivityName=".ComunidadActivity" android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".foro.CuentaForoActivity" android:exported="false" android:parentActivityName=".foro.ForoActivity" android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".foro.PublicarForoActivity" android:exported="false" android:parentActivityName=".foro.ForoActivity" android:windowSoftInputMode="adjustResize"/>

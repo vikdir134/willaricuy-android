@@ -26,6 +26,9 @@
                 <TextView android:id="@+id/foroMapaAtribucion" style="@style/TextoCuerpoChico"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:gravity="end" android:text="@string/mapa_emergencia_atribucion" android:visibility="gone" />
+                <Button android:id="@+id/foroReintentarBase" style="@style/BotonWillaricuy"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/foro_mapa_reintentar_base" android:visibility="gone" />
                 <TextView android:id="@+id/foroMapaEstado" style="@style/TextoCuerpoChico"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite" />

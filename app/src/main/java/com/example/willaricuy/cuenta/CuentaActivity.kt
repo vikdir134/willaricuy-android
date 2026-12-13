@@ -27,7 +27,11 @@ class CuentaActivity : AppCompatActivity() {
         if (modo == PERFIL && usuario == null) { finish(); return }
         findViewById<TextView>(R.id.tituloEncabezado).text = when(modo) {
             REGISTRO -> "Crear cuenta"
-            PERFIL -> "Editar perfil"
+            PERFIL -> when (usuario?.rol) {
+                "PROFESIONAL" -> "Perfil profesional"
+                "APROBADOR" -> "Perfil de aprobador"
+                else -> "Editar perfil"
+            }
             else -> "Iniciar sesión"
         }
         findViewById<ImageButton>(R.id.botonVolver).apply {

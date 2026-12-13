@@ -16,74 +16,6 @@ object RepositorioOrientacion {
         CentroAyuda(5, "CEM Los Olivos", "Apoyo emocional y defensa legal.", "Los Olivos", "Av. Carlos Izaguirre 813", "015218890", false, "Referencia: Frente a la Municipalidad de Los Olivos.")
     )
 
-    val listaProfesionales: List<ProfesionalAyuda> = listOf(
-        ProfesionalAyuda(
-            id = 10,
-            nombre = "Dra. Lucía Fernández",
-            especialidad = "Psicóloga clínica · Trauma y ansiedad",
-            institucion = "Línea 100 - MIMP",
-            telefonoContacto = "100",
-            gratuito = true,
-            categoria = "Psicología",
-            estadoDisponibilidad = "Disponible hoy · 9:00 – 18:00",
-            disponibleAhora = true,
-            inicialAvatar = "L",
-            colorAvatar = "AZUL"
-        ),
-        ProfesionalAyuda(
-            id = 11,
-            nombre = "Dr. Jorge Ramírez",
-            especialidad = "Terapeuta de crisis · Primeros auxilios emocionales",
-            institucion = "CEM Lima",
-            telefonoContacto = "014197260",
-            gratuito = true,
-            categoria = "Psicología",
-            estadoDisponibilidad = "Disponible ahora",
-            disponibleAhora = true,
-            inicialAvatar = "J",
-            colorAvatar = "SALVIA"
-        ),
-        ProfesionalAyuda(
-            id = 12,
-            nombre = "Dra. Melissa Torres",
-            especialidad = "Consejería emocional · Duelo y autoestima",
-            institucion = "Consultorio de Apoyo",
-            telefonoContacto = "100",
-            gratuito = true,
-            categoria = "Psicología",
-            estadoDisponibilidad = "Vuelve mañana · 10:00 – 14:00",
-            disponibleAhora = false,
-            inicialAvatar = "M",
-            colorAvatar = "CORAL"
-        ),
-        ProfesionalAyuda(
-            id = 13,
-            nombre = "Dra. Elena Mendoza",
-            especialidad = "Abogada penalista · Medidas de protección",
-            institucion = "Defensa Pública - MINJUSDH",
-            telefonoContacto = "1884",
-            gratuito = true,
-            categoria = "Asesoría legal",
-            estadoDisponibilidad = "Disponible hoy · 8:30 – 17:00",
-            disponibleAhora = true,
-            inicialAvatar = "E",
-            colorAvatar = "AZUL"
-        ),
-        ProfesionalAyuda(
-            id = 14,
-            nombre = "Lic. Rosa Quispe",
-            especialidad = "Trabajadora social · Acogida y acompañamiento",
-            institucion = "CEM San Juan de Lurigancho",
-            telefonoContacto = "014582100",
-            gratuito = true,
-            categoria = "Trabajo social",
-            estadoDisponibilidad = "Disponible ahora",
-            disponibleAhora = true,
-            inicialAvatar = "R",
-            colorAvatar = "SALVIA"
-        )
-    )
-
     val listaArticulos: List<ArticuloGuia> = listOf(
         // INFORMACIÓN
         ArticuloGuia(20, "¿Qué es la violencia familiar?", "Es cualquier acción u omisión que cause daño físico, psicológico, sexual o económico dentro del entorno familiar o de pareja.", "INFO"),
@@ -96,22 +28,11 @@ object RepositorioOrientacion {
         ArticuloGuia(34, "Recibe seguimiento", "Se te brindará un número de caso y contacto para hacer seguimiento.", "DENUNCIA", 5),
         // PREGUNTAS FRECUENTES
         ArticuloGuia(40, "¿Mis datos están protegidos?", "Sí. Toda tu información se guarda de forma privada y solo se comparte con quien tú decidas.", "FAQ"),
-        ArticuloGuia(41, "¿Puedo usar la app sin crear una cuenta?", "Sí, puedes acceder a todas las funciones de ayuda sin necesidad de iniciar sesión.", "FAQ"),
+        ArticuloGuia(41, "¿Puedo usar la app sin crear una cuenta?", "Sí. Para publicar en el foro o conversar con profesionales necesitas una cuenta.", "FAQ"),
         ArticuloGuia(42, "¿Qué pasa si activo una alerta por error?", "Puedes cancelarla en cualquier momento desde la misma pantalla, sin ninguna consecuencia.", "FAQ"),
         ArticuloGuia(43, "¿Quién ve mis publicaciones en el foro?", "Las publicaciones son anónimas y no muestran tu nombre real ni tu foto.", "FAQ")
     )
 
-    // Filtra los profesionales según el chip seleccionado ("Todos", "Psicología", "Asesoría legal", "Trabajo social")
-    fun filtrarProfesionalesPorCategoria(categoriaSeleccionada: String): List<ProfesionalAyuda> {
-        val resultado = mutableListOf<ProfesionalAyuda>()
-        for (prof in listaProfesionales) {
-            if (categoriaSeleccionada == "Todos" || prof.categoria.equals(categoriaSeleccionada, ignoreCase = true)) {
-                resultado.add(prof)
-            }
-        }
-        return resultado
-    }
-    
     // Obtiene únicamente los 5 pasos de la guía de denuncia ordenados
     fun obtenerPasosDenuncia(): List<ArticuloGuia> {
         val pasos = mutableListOf<ArticuloGuia>()
@@ -161,38 +82,4 @@ object RepositorioOrientacion {
         return contador
     }
 
-    // Uso de DO-WHILE y CAST SEGURO (toIntOrNull) para validar entradas
-    fun generarRespuestaChat(mensajeUsuario: String): String {
-        val texto = mensajeUsuario.lowercase().trim()
-        val numeroDetectado: Int? = texto.toIntOrNull() 
-
-        // Estructura WHEN
-        return when {
-            numeroDetectado == 1 || texto.contains("peligro") || texto.contains("emergencia") || texto.contains("golpe") ->
-                "🚨 Si estás en peligro ahora mismo, llama gratis al 100 o al 105. También puedes pulsar el botón 'Llamar a Línea 100' arriba."
-            numeroDetectado == 2 || texto.contains("denuncia") || texto.contains("comisaria") ->
-                "📋 Para denunciar no necesitas abogado ni DNI físico. Ve a la comisaría más cercana o a un CEM. Revisa la sección 'Guía de Denuncia' para ver los 3 pasos."
-            numeroDetectado == 3 || texto.contains("centro") || texto.contains("distrito") || texto.contains("donde") ->
-                "📍 Tenemos Centros Emergencia Mujer (CEM) en Lima Cercado, SJL, Miraflores, VES y Los Olivos. Entra a 'Centros por Distrito' para ver direcciones sin usar GPS."
-            numeroDetectado == 4 || texto.contains("psicologo") || texto.contains("abogado") ->
-                "👩‍⚕️ Puedes recibir apoyo psicológico y legal gratuito en el 'Directorio Profesional' o escribiendo al Chat 100 del MIMP."
-            else -> {
-                val palabrasClave = listOf("ayuda", "miedo", "orientacion")
-                var i = 0
-                var encontrada = false
-                do {
-                    if (texto.contains(palabrasClave[i])) {
-                        encontrada = true
-                    }
-                    i++
-                } while (i < palabrasClave.size && !encontrada)
-
-                if (encontrada) {
-                    "Estoy aquí para orientarte de forma confidencial. Escribe un número:\n1. Peligro urgente\n2. Cómo denunciar\n3. Centros cercanos\n4. Apoyo legal/psicológico"
-                } else {
-                    "No entendí bien tu consulta, pero no estás sola. Elige una opción:\n1️⃣ Emergencia\n2️⃣ Guía de denuncia\n3️⃣ Centros por distrito\n4️⃣ Directorio profesional"
-                }
-            }
-        }
-    }
 }

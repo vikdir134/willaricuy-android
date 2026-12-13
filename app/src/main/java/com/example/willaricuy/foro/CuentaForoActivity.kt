@@ -25,13 +25,16 @@ class CuentaForoActivity : AppCompatActivity() {
     }
 }
 
-internal fun AppCompatActivity.configurarTituloForo(titulo: Int, estado: Bundle?): VistaDiscreta {
+internal fun AppCompatActivity.configurarTituloForo(
+    titulo: Int, estado: Bundle?, alOcultar: () -> Unit = {}
+): VistaDiscreta {
     findViewById<TextView>(R.id.tituloEncabezado).setText(titulo)
     val discreta = VistaDiscreta(this)
     findViewById<View>(R.id.botonOcultar).setOnClickListener {
         (getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as InputMethodManager)
             .hideSoftInputFromWindow(it.windowToken, 0)
         currentFocus?.clearFocus()
+        alOcultar()
         discreta.mostrar()
     }
     findViewById<ImageButton>(R.id.botonVolver).apply {

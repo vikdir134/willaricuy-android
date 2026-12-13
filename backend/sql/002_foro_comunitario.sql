@@ -57,4 +57,9 @@ CREATE INDEX IF NOT EXISTS publicaciones_autora_fecha
 CREATE INDEX IF NOT EXISTS publicaciones_revision_fecha
     ON willaricuy_foro.publicaciones (estado, creada_en DESC);
 
+ALTER TABLE willaricuy_foro.cuentas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE willaricuy_foro.sesiones ENABLE ROW LEVEL SECURITY;
+ALTER TABLE willaricuy_foro.distritos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE willaricuy_foro.publicaciones ENABLE ROW LEVEL SECURITY;
+
 COMMIT;

@@ -10,14 +10,14 @@ try {
         process.exitCode = 1;
     } else if (process.argv[2] === 'migrar') {
         for (const archivo of ['002_foro_comunitario.sql', '003_cuenta_privacidad.sql',
-            '004_foro_cuenta_unica.sql', '005_cuenta_alertas.sql']) {
+            '004_foro_cuenta_unica.sql', '005_cuenta_alertas.sql', '006_roles_ayuda.sql']) {
             await db.query(await readFile(new URL('../sql/' + archivo, import.meta.url), 'utf8'));
             console.log('Migración aplicada', archivo);
         }
     }
     const { rows: [estado] } = await db.query(consultas.verificar);
     for (const [clave, nombre] of Object.entries({
-        migracion: 'Alertas 2.1', foro: 'Foro', cuenta: 'Cuenta y respaldo',
+        roles: 'Roles y chat profesional', migracion: 'Alertas 2.1', foro: 'Foro', cuenta: 'Cuenta y respaldo',
         foro_cuenta: 'Cuenta en foro', cuenta_alertas: 'Cuenta en alertas',
     })) {
         console.log(nombre, estado[clave] ? 'disponible' : 'pendiente');

@@ -5,7 +5,10 @@ import { prepararVerificacion, vincularReceptor } from './receptores.js';
 import { hashToken, crearToken, hashClave, verificarClave, correoNormalizado, aliasValido, claveValida, contactosValidos } from './cuenta-seguridad.js';
 
 const esquema = 'willaricuy_cuenta';
-const campos = 'id, alias, correo, respaldo_contactos AS "respaldoContactos"';
+const campos = 'id, alias, correo, rol, demo, respaldo_contactos AS "respaldoContactos"';
+// Las cuentas de clase quedan deshabilitadas por defecto, incluso con una sesión previa.
+export const permitirDemo = () => process.env.ROLES_DEMO === 'true' &&
+    (process.env.HOST || '127.0.0.1') === '127.0.0.1' && process.env.NODE_ENV !== 'production';
 const intentos = new Map();
 let derivaciones = 0;
 function limitar(ip) {
@@ -35,9 +38,9 @@ function tokenSolicitud(solicitud) {
     return hashToken(token);
 }
 async function usuarioSesion(conexion, hash, bloquear = false) {
-    const { rows } = await conexion.query(`SELECT u.id, u.alias, u.correo, u.respaldo_contactos AS "respaldoContactos"
+    const { rows } = await conexion.query(`SELECT u.id, u.alias, u.correo, u.rol, u.demo, u.respaldo_contactos AS "respaldoContactos"
         FROM ${esquema}.usuario u JOIN ${esquema}.sesion s ON s.usuario_id=u.id
-        WHERE s.token_hash=$1 AND s.expira_en>now() ${bloquear ? 'FOR UPDATE OF u, s' : ''}`, [hash]);
+        WHERE s.token_hash=$1 AND s.expira_en>now() AND (NOT u.demo OR $2) ${bloquear ? 'FOR UPDATE OF u, s' : ''}`, [hash, permitirDemo()]);
     if (!rows.length) throw new ErrorApi(401, 'Tu sesión ha vencido. Inicia sesión nuevamente.');
     return rows[0];
 }
@@ -70,7 +73,7 @@ export async function manejarCuenta(solicitud, respuesta, ruta, metodo, leerJson
             const { rows } = await db.query(`SELECT ${campos},clave_hash FROM ${esquema}.usuario WHERE correo=$1`, [correo]);
             const usuario = rows[0];
             const correcta = await conDerivacion(() => verificarClave(datos.clave, usuario?.clave_hash));
-            if (!correcta || !usuario) throw new ErrorApi(401, 'Correo o contraseña incorrectos.');
+            if (!correcta || !usuario || (usuario.demo && !permitirDemo())) throw new ErrorApi(401, 'Correo o contraseña incorrectos.');
             delete usuario.clave_hash;
             responder(respuesta, 200, await transaccion(c => nuevaSesion(c, usuario)));
         }

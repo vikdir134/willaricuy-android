@@ -58,7 +58,7 @@
     <string name="linea_100_titulo">Línea 100 • Atención 24/7</string>
     <string name="linea_100_desc">Orientación telefónica gratuita y confidencial del MIMP en español, quechua y aimara.</string>
     <string name="btn_llamar_100">Llamar gratis a la Línea 100</string>
-    <string name="opcion_chat">Chat de orientación simulado</string>
+    <string name="opcion_chat">Chat de orientación</string>
     <string name="opcion_chat_desc">Asistente rápido y privado para resolver dudas paso a paso.</string>
     <string name="opcion_info">Información sobre violencia</string>
     <string name="opcion_info_desc">Conoce tus derechos y los tipos de violencia reconocidos por ley.</string>
@@ -74,7 +74,7 @@
     <string name="opcion_externa_desc">Acceso directo al Chat 100 web, portal MIMP y Policía Nacional.</string>
     <string name="selecciona_distrito">Filtrar por distrito:</string>
     <string name="solo_24_horas">Mostrar solo atención 24 horas</string>
-    <string name="hint_chat">Escribe tu consulta o un número (1-4)...</string>
+    <string name="hint_chat">Escribe tu consulta</string>
     <string name="enviar">Enviar</string>
 
     <!-- Pantalla GUÍA Y COMUNIDAD -->
@@ -93,7 +93,7 @@
 
     <!-- Pantalla INFORMACIÓN -->
     <string name="info_profesional_titulo">Ayuda profesional</string>
-    <string name="info_profesional_subtitulo">Psicólogos y consejería</string>
+    <string name="info_profesional_subtitulo">Directorio y conversaciones</string>
     <string name="info_denunciar_titulo">Cómo denunciar</string>
     <string name="info_denunciar_subtitulo">Guía paso a paso</string>
     <string name="info_linea100_titulo">Línea 100</string>
@@ -112,8 +112,8 @@
     <string name="btn_ir_portal_oficial">Ir al portal oficial</string>
 
     <!-- Pantalla AYUDA PROFESIONAL -->
-    <string name="ayuda_prof_subtitulo">Psicólogos y servicios de apoyo emocional</string>
-    <string name="banner_confidencialidad">Directorio de demostración. La disponibilidad es referencial. El chat usa respuestas simuladas y no te conecta con una persona.</string>
+    <string name="ayuda_prof_subtitulo">Psicología, asesoría legal y trabajo social</string>
+    <string name="banner_confidencialidad">Elige un perfil para conversar. La disponibilidad no garantiza una respuesta inmediata.</string>
     <string name="filtro_todos">Todos</string>
     <string name="filtro_psicologia">Psicología</string>
     <string name="filtro_legal">Asesoría legal</string>
@@ -150,7 +150,7 @@
     <string name="opcion_llamar_emergencias">Llamar a emergencias</string>
     <string name="opcion_llamar_emergencias_desc">Contacta directamente con los servicios de emergencia.</string>
     <string name="opcion_compartir_ubicacion">Compartir mi ubicación</string>
-    <string name="opcion_compartir_ubicacion_desc">Vista previa del envío a tus contactos de confianza.</string>
+    <string name="opcion_compartir_ubicacion_desc">Comparte tu posición actual por WhatsApp o SMS.</string>
     <string name="opcion_contactar_confianza">Contactar persona de confianza</string>
     <string name="opcion_contactar_confianza_desc">Llama directamente a alguien cercano que pueda ayudarte.</string>
     <string name="opcion_alerta_comunitaria">Activar alerta comunitaria</string>
@@ -174,14 +174,14 @@
     <string name="seguir_aqui">Seguir aquí</string>
     <string name="servicios_emergencia_titulo">Servicios de Emergencia</string>
     <string name="servicios_emergencia_subtitulo">Línea de emergencia · Willaricuy</string>
-    <string name="aviso_marcador">Confirma la llamada en la app Teléfono. Este panel lleva el tiempo local y no envía alertas ni ubicación a tus contactos.</string>
+    <string name="aviso_marcador">Confirma la llamada en la app Teléfono. Usa Compartir ubicación si también quieres avisar a un contacto.</string>
     <string name="abrir_marcador">Abrir marcador</string>
     <string name="aviso_ubicacion_local">Simulación local. La ubicación y los avisos no se envían a los contactos.</string>
     <string name="ubicacion_local">Vista previa</string>
     <string name="ubicacion_privada">Ubicación desactivada en privacidad</string>
     <string name="habilitar_ubicacion_perfil">Habilita compartir ubicación desde Perfil para continuar.</string>
-    <string name="acerca_descripcion">Willaricuy %1$s es un proyecto académico. Las alertas comunitarias requieren conexión y personas disponibles. El chat profesional y el envío de ubicación a contactos son simulaciones.</string>
-    <string name="accion_ver_ubicacion">Ubicación</string>
+    <string name="acerca_descripcion">Willaricuy %1$s es un proyecto académico. El chat conecta cuentas y puede incluir perfiles de prueba. Las alertas comunitarias requieren conexión y personas disponibles.</string>
+    <string name="accion_ver_ubicacion">Compartir ubicación</string>
     <string name="accion_ver_contactos">Contactos</string>
     <string name="mensaje_boton">Mensaje</string>
     <string name="mensaje_pedir_ayuda">Necesito ayuda. Por favor, comunícate conmigo lo antes posible.</string>
@@ -207,6 +207,14 @@
 
     <!-- Compartir ubicación -->
     <string name="titulo_compartir_ubicacion">Compartir ubicación</string>
+    <string name="ubicacion_compartir_instrucciones">Elige un contacto para preparar un mensaje con un enlace a tu posición actual. Podrás confirmar el envío en WhatsApp o SMS.</string>
+    <string name="ubicacion_elegir_contacto">Compartir con %1$s</string>
+    <string name="ubicacion_confirmar_mensaje">Se abrirá un mensaje con un enlace a tu posición actual. El contacto podrá guardar o reenviar el enlace.</string>
+    <string name="ubicacion_abrir_mensaje">Abrir mensaje</string>
+    <string name="ubicacion_texto_mensaje">Te comparto mi ubicación actual: %1$s</string>
+    <string name="ubicacion_confirmar_en_app">Confirma el envío en la aplicación de mensajes.</string>
+    <string name="ubicacion_sin_posicion_reciente">No se obtuvo una ubicación reciente. Activa la ubicación e inténtalo de nuevo.</string>
+    <string name="cuenta_sin_api">Esta instalación no tiene configurada la dirección del servidor de Willaricuy.</string>
     <string name="en_vivo">En vivo</string>
     <string name="contactos_notificados">Contactos seleccionados</string>
     <string name="estado_envio_pendiente">Sin confirmar</string>

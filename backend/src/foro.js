@@ -17,6 +17,13 @@ const listarDistritos = `
         AND p.tipo = 'AVISO' AND p.estado = 'APROBADA'
     GROUP BY d.id ORDER BY d.nombre`;
 
+const listarAvisos = `
+    SELECT p.id, p.texto_publico AS mensaje,
+        trunc(extract(epoch FROM p.creada_en) * 1000)::bigint AS fecha
+    FROM willaricuy_foro.publicaciones p
+    WHERE p.distrito_id = $1 AND p.tipo = 'AVISO' AND p.estado = 'APROBADA'
+    ORDER BY p.creada_en DESC, p.id DESC`;
+
 export class ErrorForo extends Error {
     constructor(codigo, mensaje) {
         super(mensaje);
@@ -24,11 +31,14 @@ export class ErrorForo extends Error {
     }
 }
 
-export async function decidirPublicacion(db, id, estado, texto = null) {
+export async function decidirPublicacion(db, id, estado, texto = null, revisor = null) {
     const { rows } = await db.query(`UPDATE willaricuy_foro.publicaciones
         SET estado = $2, texto_publico = CASE WHEN $2 = 'APROBADA' THEN COALESCE($3, relato) END,
-            revisada_en = now()
-        WHERE id = $1 AND estado = 'EN_REVISION' RETURNING estado`, [id, estado, texto]);
+            revisada_en = now(), revisor_id = $4
+        WHERE id = $1 AND estado = 'EN_REVISION'
+            AND ($4::uuid IS NULL OR (usuario_id IS DISTINCT FROM $4 AND EXISTS (
+                SELECT 1 FROM willaricuy_cuenta.usuario WHERE id=$4 AND rol='APROBADOR')))
+        RETURNING estado`, [id, estado, texto, revisor]);
     if (!rows[0]) throw new ErrorForo(404, 'No hay una publicación pendiente con ese ID.');
     return rows[0].estado;
 }
@@ -82,9 +92,44 @@ export function crearManejadorForo(db, responder, leerJson, autenticarCuenta) {
         if (['/api/foro/registro', '/api/foro/sesion', '/api/foro/sesion/cerrar'].includes(ruta)) {
             throw new ErrorForo(410, 'Usa el registro o inicio de sesión general de Willaricuy.');
         }
-        const { id: usuarioId } = await autenticarCuenta(solicitud);
+        const { id: usuarioId, rol } = await autenticarCuenta(solicitud);
+        if (ruta.startsWith('/api/foro/revision')) {
+            if (rol !== 'APROBADOR') throw new ErrorForo(403, 'Solo el equipo de revisión puede acceder.');
+            if (metodo === 'GET' && ruta === '/api/foro/revision') {
+                const { rows } = await db.query(`SELECT p.id, p.tipo, d.nombre AS distrito,
+                    left(p.relato, 140) AS resumen, trunc(extract(epoch FROM p.creada_en)*1000)::bigint AS fecha
+                    FROM willaricuy_foro.publicaciones p JOIN willaricuy_foro.distritos d ON d.id=p.distrito_id
+                    WHERE p.estado='EN_REVISION' AND p.usuario_id IS DISTINCT FROM $1
+                    ORDER BY p.creada_en, p.id`, [usuarioId]);
+                return responder(respuesta, 200, rows);
+            }
+            const id = /^\/api\/foro\/revision\/([^/]+)$/.exec(ruta)?.[1];
+            if (!UUID.test(id || '')) throw new ErrorForo(404, 'Publicación no encontrada.');
+            if (metodo === 'GET') {
+                const { rows } = await db.query(`SELECT p.tipo, d.nombre AS distrito, p.relato, p.referencia, p.foto
+                    FROM willaricuy_foro.publicaciones p JOIN willaricuy_foro.distritos d ON d.id=p.distrito_id
+                    WHERE p.id=$1 AND p.estado='EN_REVISION' AND p.usuario_id IS DISTINCT FROM $2`, [id, usuarioId]);
+                if (!rows[0]) throw new ErrorForo(404, 'La publicación ya no está pendiente.');
+                return responder(respuesta, 200, { ...rows[0], foto: rows[0].foto?.toString('base64') });
+            }
+            if (metodo === 'PUT') {
+                const { estado, texto } = await leerJson(solicitud, 8192);
+                if (!['APROBADA', 'RECHAZADA'].includes(estado) || (estado === 'APROBADA' &&
+                    (typeof texto !== 'string' || !texto.trim() || texto.length > 1000 || texto.includes('\0')))) {
+                    throw new ErrorForo(400, 'Revisa la decisión y el texto público.');
+                }
+                const resultado = await decidirPublicacion(db, id, estado,
+                    estado === 'APROBADA' ? texto.trim() : null, usuarioId);
+                return responder(respuesta, 200, { estado: resultado });
+            }
+        }
         if (metodo === 'GET' && ruta === '/api/foro/distritos') {
             const { rows } = await db.query(listarDistritos);
+            return responder(respuesta, 200, rows);
+        }
+        const distrito = /^\/api\/foro\/distritos\/([a-z-]{1,32})\/avisos$/.exec(ruta)?.[1];
+        if (metodo === 'GET' && distrito) {
+            const { rows } = await db.query(listarAvisos, [distrito]);
             return responder(respuesta, 200, rows);
         }
         if (ruta === '/api/foro/publicaciones') {

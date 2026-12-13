@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:id="@id/contenidoPantalla" android:orientation="vertical"
+        android:layout_width="match_parent" android:layout_height="match_parent" android:focusableInTouchMode="true">
+        <include layout="@layout/encabezado"/>
+        <TextView android:id="@+id/estadoPrivado" style="@style/EstadoPrivado"/>
+        <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <LinearLayout android:orientation="vertical" android:padding="18dp"
+                android:layout_width="match_parent" android:layout_height="wrap_content">
+                <TextView android:id="@+id/revisionTitulo" style="@style/TextoTitulo"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <TextView android:id="@+id/revisionGuia" style="@style/TextoCuerpo"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp" android:layout_marginBottom="14dp" android:padding="14dp"
+                    android:background="@drawable/cuadro_turquesa" android:textColor="@color/texto"/>
+                <LinearLayout android:id="@+id/revisionLista" android:orientation="vertical"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <LinearLayout android:id="@+id/revisionDetalle" android:orientation="vertical"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone">
+                    <LinearLayout android:orientation="vertical" android:background="@drawable/fondo_pildora_faq"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="18dp">
+                        <TextView style="@style/TextoCuerpoChico" android:text="@string/revision_original"
+                            android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:textColor="@color/coral_oscuro" android:fontFamily="@font/inter_bold"/>
+                        <TextView android:id="@+id/revisionRelato" style="@style/TextoCuerpo"
+                            android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp" android:textColor="@color/texto"/>
+                        <TextView android:id="@+id/revisionLugar" style="@style/TextoCuerpo"
+                            android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp" android:visibility="gone"/>
+                        <ImageView android:id="@+id/revisionFoto" android:layout_width="match_parent"
+                            android:layout_height="wrap_content" android:adjustViewBounds="true" android:maxHeight="320dp"
+                            android:contentDescription="@string/revision_foto" android:visibility="gone" android:layout_marginTop="8dp"/>
+                    </LinearLayout>
+                    <TextView style="@style/TextoTitulo" android:text="@string/revision_publico"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp" android:textSize="17sp" android:labelFor="@id/revisionTexto"/>
+                    <EditText android:id="@+id/revisionTexto" style="@style/CampoFormularioEmergencia"
+                        android:importantForAutofill="no"
+                        android:layout_height="wrap_content" android:minLines="4" android:padding="14dp"
+                        android:inputType="textMultiLine|textCapSentences|textNoSuggestions"
+                        android:gravity="top|start" android:saveEnabled="false" android:maxLength="1000" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="horizontal" android:layout_marginTop="16dp">
+                        <Button android:id="@+id/revisionRechazar" style="@style/BotonWillaricuy"
+                            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                            android:textColor="@color/coral_oscuro" android:background="@drawable/fondo_ocultar"
+                            android:text="@string/revision_rechazar"/>
+                        <Button android:id="@+id/revisionAprobar" style="@style/BotonPrincipalRol"
+                            android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="10dp"
+                            android:text="@string/revision_aprobar"/>
+                    </LinearLayout>
+                </LinearLayout>
+                <Button android:id="@+id/revisionActualizar" style="@style/BotonWillaricuy"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/foro_actualizar" android:textColor="@color/turquesa_oscuro"/>
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+    <include layout="@layout/vista_discreta"/>
+</FrameLayout>

@@ -1,42 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Compartir ubicación en tiempo real hasta 24h, con mapa simulado (sin SDK de mapas). -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/fondo">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/fondo">
+    <LinearLayout android:id="@id/contenidoPantalla" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:orientation="vertical">
 
-    <LinearLayout android:id="@+id/contenidoPantalla" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <include layout="@layout/encabezado" />
 
-        <include layout="@layout/encabezado"/>
-
-        <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/emg_padding_pantalla">
-
-                <TextView style="@style/TextoTitulo" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/titulo_compartir_ubicacion"/>
-                <TextView android:id="@+id/textoCronometroUbicacion" style="@style/TextoCuerpoChico" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:layout_marginBottom="14dp" android:text="00:00"/>
-
-                <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/emg_alto_mapa_simulado" android:layout_marginBottom="16dp" android:background="@drawable/fondo_mapa_simulado">
-                    <ImageView android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="center" android:src="@drawable/ic_pin_mapa" android:importantForAccessibility="no"/>
-                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|start" android:layout_margin="12dp" android:background="@drawable/fondo_pill_segura" android:gravity="center_vertical" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="5dp" android:paddingBottom="5dp">
-                        <View android:id="@+id/puntoEstadoVivo" android:layout_width="7dp" android:layout_height="7dp" android:background="@drawable/fondo_circulo_coral" android:layout_marginEnd="6dp"/>
-                        <TextView android:id="@+id/textoEstadoVivo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/en_vivo" android:textColor="@color/coral_oscuro" android:textSize="11sp" android:fontFamily="@font/inter_bold"/>
-                    </LinearLayout>
-                </FrameLayout>
-
-                <TextView android:id="@+id/textoEstadoGps" style="@style/TextoCuerpoChico" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:text="@string/esperando_ubicacion" android:visibility="gone"/>
-
-                <TextView style="@style/TextoTitulo" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="16sp" android:layout_marginBottom="8dp" android:text="@string/contactos_notificados"/>
-
-                <androidx.recyclerview.widget.RecyclerView android:id="@+id/listaDestinatarios" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/fondo_fila" android:elevation="2dp" android:padding="16dp" android:layout_marginBottom="16dp" android:nestedScrollingEnabled="false"/>
-
-                <TextView android:id="@+id/textoSinContactos" style="@style/TextoCuerpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:padding="16dp" android:text="@string/sin_contactos_para_compartir" android:visibility="gone"/>
-
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/fondo_pill_segura" android:padding="14dp" android:layout_marginBottom="18dp">
-                    <TextView android:id="@+id/textoVigenciaUbicacion" style="@style/TextoCuerpoChico" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/turquesa_oscuro" android:text="@string/vigencia_ubicacion"/>
-                </LinearLayout>
-
-                <Button android:id="@+id/botonDetenerComparticion" style="@style/BotonWillaricuy" android:layout_width="match_parent" android:layout_height="52dp" android:background="@drawable/fondo_boton_detener" android:backgroundTint="@null" android:textColor="@color/turquesa_oscuro" android:text="@string/detener_comparticion"/>
-
+        <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:clipToPadding="false">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="@dimen/emg_padding_pantalla">
+                <TextView style="@style/TextoCuerpo" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="@string/ubicacion_compartir_instrucciones" />
+                <LinearLayout android:id="@+id/listaDestinatarios" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                    android:orientation="vertical" />
+                <TextView android:id="@+id/textoEstadoGps" style="@style/TextoCuerpoChico"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite" />
+                <Button android:id="@+id/botonAgregarContactoUbicacion" style="@style/BotonWillaricuy"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:text="@string/agregar_contacto_btn" />
             </LinearLayout>
         </ScrollView>
     </LinearLayout>
 
-    <include layout="@layout/vista_discreta"/>
+    <include layout="@layout/vista_discreta" />
 </FrameLayout>

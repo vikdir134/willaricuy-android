@@ -2,6 +2,7 @@ package com.example.willaricuy.cuenta
 
 import android.content.Context
 import com.example.willaricuy.BuildConfig
+import com.example.willaricuy.R
 import com.example.willaricuy.contactos.ContactoJson
 import com.example.willaricuy.contactos.ContactoEmergencia
 import com.example.willaricuy.emergencia.EmergenciaPreferences
@@ -15,7 +16,7 @@ class CuentaRepository(private val contexto: Context) {
     private val api: ApiClient
         get() {
             val url = BuildConfig.API_COMUNITARIA_URL
-            require(url.isNotBlank()) { "Configura la URL del backend para usar cuentas." }
+            require(url.isNotBlank()) { contexto.getString(R.string.cuenta_sin_api) }
             return ApiClient(url, permitirHttpLocal = BuildConfig.DEBUG)
         }
 

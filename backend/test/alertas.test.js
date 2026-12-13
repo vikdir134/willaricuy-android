@@ -6,6 +6,7 @@ import test from 'node:test';
 import { GoogleAuth, OAuth2Client } from 'google-auth-library';
 import pg from 'pg';
 import { consultas } from '../src/consultas.js';
+import { decidirPublicacion } from '../src/foro.js';
 
 const secreto = () => randomBytes(32).toString('hex');
 const resumen = (valor) => createHash('sha256').update(valor).digest('hex');
@@ -205,15 +206,18 @@ test('API comunitaria sobre el modelo del equipo', async (t) => {
 
     const perfil = { alias: 'Prueba', correo: 'prueba@example.org', clave: secreto(), respaldoContactos: false };
     let token;
+    let tokenMapa;
     await t.test('migraciones repetibles, cuenta, sesión de foro y respaldo voluntario', async () => {
         for (let i = 0; i < 2; i++) {
-            for (const nombre of ['002_foro_comunitario', '003_cuenta_privacidad', '004_foro_cuenta_unica', '005_cuenta_alertas']) {
+            for (const nombre of ['002_foro_comunitario', '003_cuenta_privacidad', '004_foro_cuenta_unica', '005_cuenta_alertas', '006_roles_ayuda']) {
                 await db.query(await readFile(new URL('../sql/' + nombre + '.sql', import.meta.url), 'utf8'));
             }
         }
         const { rows: [estado] } = await db.query(consultas.verificar);
-        assert.ok(estado.migracion && estado.cuenta && estado.foro_cuenta && estado.cuenta_alertas);
-        const alta = await solicitar('/auth/registro', null, 'POST', perfil, 201);
+        assert.ok(estado.migracion && estado.cuenta && estado.foro_cuenta && estado.cuenta_alertas && estado.roles);
+        const alta = await solicitar('/auth/registro', null, 'POST', { ...perfil, rol: 'APROBADOR', demo: true }, 201);
+        assert.equal(alta.usuario.rol, 'USUARIO');
+        assert.equal(alta.usuario.demo, false);
         token = alta.token;
         assert.equal((await solicitar('/usuarios/me', token)).correo, perfil.correo);
         await solicitar('/foro/distritos', null, 'GET', undefined, 401);
@@ -256,11 +260,110 @@ test('API comunitaria sobre el modelo del equipo', async (t) => {
         const respuesta = await solicitar(alertas + '/' + solicitud.id + '/respuesta', credencial, 'PUT', { respuesta: 'ACEPTADA' });
         assert.equal(respuesta.latitud, -12.05);
         const otro = await solicitar('/auth/login', null, 'POST', perfil);
+        tokenMapa = otro.token;
         await activar('cuenta.' + otro.token, {}, 401);
         await solicitar('/auth/logout', token, 'POST', {}, 204);
         await solicitar('/foro/distritos', token, 'GET', undefined, 401);
         await solicitar(participacion, credencial, 'GET', undefined, 401);
         assert.equal((await db.query('SELECT 1 FROM willaricuy.dispositivo WHERE token_push=$1', [aviso])).rowCount, 0);
         assert.equal((await emitir(randomUUID(), secreto())).destinatarios, 0);
+    });
+
+    await t.test('el mapa cuenta y abre solo avisos aprobados del distrito elegido', async () => {
+        const token = tokenMapa;
+        async function publicar(distrito, tipo = 'AVISO') {
+            const id = randomUUID();
+            await solicitar('/foro/publicaciones', token, 'POST', {
+                id, tipo, distrito, mensaje: 'Texto original', referencia: 'Referencia privada',
+            }, 201);
+            return id;
+        }
+        const aviso = await publicar('miraflores');
+        const segundo = await publicar('miraflores');
+        const pendiente = await publicar('miraflores');
+        const mensaje = await publicar('miraflores', 'MENSAJE');
+        const otroDistrito = await publicar('lima');
+        await decidirPublicacion(db, aviso, 'APROBADA', 'Texto público del aviso');
+        await decidirPublicacion(db, segundo, 'APROBADA', 'Segundo aviso público');
+        await decidirPublicacion(db, mensaje, 'APROBADA');
+        await decidirPublicacion(db, otroDistrito, 'APROBADA');
+        const ruta = '/foro/distritos/miraflores/avisos';
+        await solicitar(ruta, null, 'GET', undefined, 401);
+        const distritos = await solicitar('/foro/distritos', token);
+        const avisos = await solicitar(ruta, token);
+        assert.equal(distritos.find(d => d.id === 'miraflores').reportes, 2);
+        assert.deepEqual(new Set(avisos.map(a => a.id)), new Set([aviso, segundo]));
+        assert.ok(!avisos.some(a => a.id === pendiente || a.id === otroDistrito || a.id === mensaje));
+        const visible = avisos.find(a => a.id === aviso);
+        assert.equal(visible.mensaje, 'Texto público del aviso');
+        assert.deepEqual(Object.keys(visible).sort(), ['fecha', 'id', 'mensaje']);
+    });
+
+    await t.test('roles, revisión sin autoaprobación y chat privado entre dos cuentas', async () => {
+        const crear = async (rol, numero) => {
+            const id = randomUUID(), token = secreto();
+            await db.query(`INSERT INTO willaricuy_cuenta.usuario (id,alias,correo,clave_hash,rol)
+                VALUES ($1, 'Ejemplo', $2, 'sin-login', $3)`, [id, 'cuenta' + numero + '@example.org', rol]);
+            await db.query('INSERT INTO willaricuy_cuenta.sesion(token_hash,usuario_id) VALUES ($1,$2)',
+                [resumen(token), id]);
+            if (rol === 'PROFESIONAL') await db.query(`INSERT INTO willaricuy_cuenta.profesional
+                (cuenta_id,categoria,especialidad) VALUES ($1,'Psicología','Familiar')`, [id]);
+            return { id, token };
+        };
+        const a = await crear('APROBADOR', 1);
+        const p = await crear('PROFESIONAL', 2);
+        const q = await crear('PROFESIONAL', 3);
+        const u = await crear('USUARIO', 4);
+        const ruta = '/foro/revision';
+        await solicitar(ruta, null, 'GET', undefined, 401);
+        await solicitar(ruta, tokenMapa, 'GET', undefined, 403);
+        await solicitar(ruta, p.token, 'GET', undefined, 403);
+        const [item] = await solicitar(ruta, a.token);
+        const detalle = ruta + '/' + item.id;
+        assert.equal((await solicitar(detalle, a.token)).referencia, 'Referencia privada');
+        const decision = { estado: 'APROBADA', texto: 'Texto moderado' };
+        await solicitar(detalle, u.token, 'PUT', decision, 403);
+        await solicitar(detalle, a.token, 'PUT', { ...decision, texto: ' ' }, 400);
+        await solicitar(detalle, a.token, 'PUT', decision);
+        await solicitar(detalle, a.token, 'PUT', decision, 404);
+        const mapa = await solicitar('/foro/distritos/miraflores/avisos', u.token);
+        assert.equal(mapa.find(m => m.id === item.id).mensaje, decision.texto);
+        assert.equal((await db.query('SELECT revisor_id FROM willaricuy_foro.publicaciones WHERE id=$1',
+            [item.id])).rows[0].revisor_id, a.id);
+        for (const autor of [a, u]) {
+            const id = randomUUID();
+            await solicitar('/foro/publicaciones', autor.token, 'POST',
+                { id, tipo: 'MENSAJE', distrito: 'lima', mensaje: 'Privado' }, 201);
+            await solicitar(ruta + '/' + id, a.token, 'PUT', { estado: 'RECHAZADA' }, autor === a ? 404 : 200);
+        }
+        assert.deepEqual(await solicitar(ruta, a.token), []);
+        const inicio = await solicitar('/ayuda', u.token);
+        assert.equal(inicio.profesionales.length, 2);
+        assert.ok(inicio.profesionales.every(it => it.disponible && !it.correo));
+        assert.deepEqual((await solicitar('/ayuda', p.token)).profesionales, []);
+        const hilo = '/ayuda/chats/';
+        const envio = { id: randomUUID(), texto: 'Consulta' };
+        await solicitar(hilo + u.id, p.token, 'POST', envio, 404);
+        await solicitar(hilo + q.id, p.token, 'POST', envio, 404);
+        await solicitar(hilo + p.id, a.token, 'GET', undefined, 403);
+        await solicitar(hilo + p.id, u.token, 'POST', { ...envio, texto: ' ' }, 400);
+        for (let i=0; i<2; i++) await solicitar(hilo + p.id, u.token, 'POST', envio, 204);
+        const primera = await solicitar(hilo + u.id, p.token);
+        assert.equal(primera.length, 1);
+        assert.equal(primera[0].propio, false);
+        assert.equal((await solicitar('/ayuda', p.token)).chats[0].id, u.id);
+        assert.deepEqual((await solicitar('/ayuda', q.token)).chats, []);
+        await solicitar(hilo + u.id, q.token, 'GET', undefined, 404);
+        assert.deepEqual(await solicitar(hilo + p.id, tokenMapa), []);
+        await solicitar(hilo + u.id, p.token, 'POST', { id: randomUUID(), texto: 'Respuesta' }, 204);
+        const nuevos = await solicitar(hilo + p.id + '?desde=' + primera[0].orden, u.token);
+        assert.equal(nuevos.length, 1);
+        assert.equal(nuevos[0].texto, 'Respuesta');
+        assert.equal(nuevos[0].propio, false);
+        await db.query('UPDATE willaricuy_cuenta.usuario SET demo=true WHERE id=$1', [p.id]);
+        process.env.ROLES_DEMO = 'false';
+        await solicitar('/ayuda', p.token, 'GET', undefined, 401);
+        assert.equal((await solicitar('/ayuda', u.token)).profesionales.length, 1);
+        await solicitar(hilo + p.id, u.token, 'GET', undefined, 404);
     });
 });

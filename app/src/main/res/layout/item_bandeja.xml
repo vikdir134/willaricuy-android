@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/FilaConfiguracion" android:background="@drawable/fondo_pildora_faq">
+    <TextView android:id="@+id/inicialFila" style="@style/TextoTitulo"
+        android:layout_width="46dp" android:layout_height="46dp"
+        android:background="@drawable/circulo_azul" android:textColor="@color/blanco"
+        android:gravity="center" android:importantForAccessibility="no"/>
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1"
+        android:layout_height="wrap_content" android:layout_marginStart="12dp"
+        android:layout_marginEnd="8dp" android:orientation="vertical">
+        <TextView android:id="@+id/fechaFila" style="@style/TextoCuerpoChico"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/turquesa_oscuro" android:fontFamily="@font/inter_bold"/>
+        <TextView android:id="@+id/tituloFila" style="@style/TextoTitulo"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="17sp" android:layout_marginTop="3dp"/>
+        <TextView android:id="@+id/resumenFila" style="@style/TextoCuerpo"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:maxLines="3" android:ellipsize="end"/>
+    </LinearLayout>
+    <TextView style="@style/TextoTitulo" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:text="@string/flecha_fila" android:textColor="@color/turquesa_oscuro"
+        android:importantForAccessibility="no" />
+</LinearLayout>

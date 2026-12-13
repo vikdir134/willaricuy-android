@@ -57,7 +57,8 @@
     <string name="foro_mapa_buscar_distrito">Buscar distrito</string>
     <string name="foro_mapa_vacio">Aún no hay avisos aprobados.</string>
     <string name="foro_mapa_sin_resultados">No hay distritos que coincidan con la búsqueda.</string>
-    <string name="foro_mapa_intensidad">El tamaño indica la cantidad de avisos.</string>
+    <string name="foro_mapa_intensidad">Las zonas más grandes e intensas tienen más avisos aprobados. Toca una zona o elige un distrito para leerlos.</string>
+    <string name="foro_mapa_reintentar_base">Volver a cargar el mapa</string>
     <string name="foro_mapa_distrital">Mapa distrital de Lima</string>
     <plurals name="foro_mapa_conteo">
         <item quantity="one">%d aviso aprobado</item>

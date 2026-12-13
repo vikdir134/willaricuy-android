@@ -1,3 +1,4 @@
+import { atenderAyuda } from './ayuda.js';
 import { manejarCuenta, autenticarCuenta } from './cuenta.js';
 import { credencialReceptor } from './receptores.js';
 import { createHash } from 'node:crypto';
@@ -91,6 +92,9 @@ export const servidor = createServer({ requestTimeout: 15000 }, async (solicitud
         }
 
         if (await manejarCuenta(solicitud, respuesta, ruta, metodo, leerJson, responder)) return;
+        if (ruta === '/api/ayuda' || ruta.startsWith('/api/ayuda/')) {
+            return await atenderAyuda(solicitud, respuesta, url, leerJson, responder);
+        }
         if (ruta.startsWith('/api/foro/')) return await atenderForo(solicitud, respuesta, ruta);
 
         const credencial = await obtenerCredencial(solicitud);

@@ -18,12 +18,14 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-data class Usuario(val id: String, val alias: String, val correo: String, val respaldoContactos: Boolean) {
+data class Usuario(val id: String, val alias: String, val correo: String, val respaldoContactos: Boolean,
+                   val rol: String = "USUARIO", val demo: Boolean = false) {
     fun json() = JSONObject().put("id", id).put("alias", alias).put("correo", correo)
-        .put("respaldoContactos", respaldoContactos)
+        .put("respaldoContactos", respaldoContactos).put("rol", rol).put("demo", demo)
     companion object {
         fun desde(json: JSONObject) = Usuario(json.getString("id"), json.getString("alias"),
-            json.getString("correo"), json.getBoolean("respaldoContactos"))
+            json.getString("correo"), json.getBoolean("respaldoContactos"),
+            json.optString("rol", "USUARIO"), json.optBoolean("demo"))
     }
 }
 
