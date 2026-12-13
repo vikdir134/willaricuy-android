@@ -1,5 +1,6 @@
 package com.example.willaricuy.emergencia.red
 
+import com.example.willaricuy.BuildConfig
 import com.example.willaricuy.emergencia.integracion.SesionProvider
 import com.example.willaricuy.emergencia.integracion.TipoSesion
 import org.json.JSONArray
@@ -66,6 +67,11 @@ class ApiClient(
             conexion.connectTimeout = TIEMPO_ESPERA_MS
             conexion.readTimeout = TIEMPO_ESPERA_MS
             conexion.setRequestProperty("Accept", "application/json")
+            if (BuildConfig.DEMO_ACCESS_KEY.isNotEmpty() &&
+                urlBase == BuildConfig.API_COMUNITARIA_URL && conexion.url.protocol == "https"
+            ) {
+                conexion.setRequestProperty("X-Willaricuy-Demo", BuildConfig.DEMO_ACCESS_KEY)
+            }
             aplicarIdentidad(conexion, token)
             if (cuerpo != null) {
                 conexion.doOutput = true

@@ -46,11 +46,15 @@ test('API comunitaria sobre el modelo del equipo', async (t) => {
     servidor.listen(0, '127.0.0.1');
     await once(servidor, 'listening');
 
-    async function solicitar(ruta, token, metodo = 'GET', cuerpo, codigo = 200) {
+    async function solicitar(ruta, token, metodo = 'GET', cuerpo, codigo = 200, claveDemo) {
         const base = 'http://127.0.0.1:' + servidor.address().port;
         const respuesta = await fetch(base + (ruta.startsWith('/v1/') ? ruta : '/api' + ruta), {
             method: metodo, body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(5000),
-            headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token && { Authorization: 'Bearer ' + token }),
+                ...(claveDemo && { 'X-Willaricuy-Demo': claveDemo }),
+            },
         });
         const datos = respuesta.status === 204 ? null : await respuesta.json();
         assert.equal(respuesta.status, codigo, metodo + ' ' + ruta + ' ' + JSON.stringify(datos));
@@ -404,5 +408,29 @@ test('API comunitaria sobre el modelo del equipo', async (t) => {
         await solicitar('/ayuda', p.token, 'GET', undefined, 401);
         assert.equal((await solicitar('/ayuda', u.token)).profesionales.length, 1);
         await solicitar(hilo + p.id, u.token, 'GET', undefined, 404);
+
+        // El mismo profesional conserva su sesión y chat cuando una compilación
+        // autorizada se conecta a la demostración remota.
+        const anterior = { ...process.env };
+        try {
+            process.env.NODE_ENV = 'production';
+            process.env.ROLES_DEMO = 'true';
+            delete process.env.DEMO_ACCESS_KEY;
+            await solicitar('/ayuda', p.token, 'GET', undefined, 403);
+
+            const clave = secreto();
+            process.env.DEMO_ACCESS_KEY = clave;
+            await solicitar('/ayuda', p.token, 'GET', undefined, 403);
+            await solicitar('/ayuda', p.token, 'GET', undefined, 403, secreto());
+            await solicitar('/salud', null);
+            assert.equal((await solicitar('/ayuda', u.token, 'GET', undefined, 200, clave)).profesionales.length, 2);
+            const remoto = await solicitar(hilo + u.id, p.token, 'GET', undefined, 200, clave);
+            assert.equal(remoto.length, 2);
+        } finally {
+            for (const nombre of ['NODE_ENV', 'ROLES_DEMO', 'DEMO_ACCESS_KEY']) {
+                if (anterior[nombre] === undefined) delete process.env[nombre];
+                else process.env[nombre] = anterior[nombre];
+            }
+        }
     });
 });

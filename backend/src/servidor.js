@@ -1,3 +1,4 @@
+import { autorizarDemo, requiereClaveDemo, tieneClaveDemo } from './acceso-demo.js';
 import { atenderAyuda } from './ayuda.js';
 import { manejarCuenta, autenticarCuenta } from './cuenta.js';
 import { credencialReceptor } from './receptores.js';
@@ -89,6 +90,10 @@ export const servidor = createServer({ requestTimeout: 15000 }, async (solicitud
             const { rows } = await db.query(consultas.verificar);
             const { migracion, foro } = rows[0];
             return responder(respuesta, migracion ? 200 : 503, { baseDatos: true, migracion, foro });
+        }
+
+        if (!autorizarDemo(solicitud.headers['x-willaricuy-demo'])) {
+            return responder(respuesta, 403, { mensaje: 'Esta demostración requiere una compilación autorizada.' });
         }
 
         if (await manejarCuenta(solicitud, respuesta, ruta, metodo, leerJson, responder)) return;
@@ -196,6 +201,11 @@ function ejecutarPeriodicamente(operacion, intervalo, mensaje) {
 
 // Al importar el servidor para las pruebas no se inicia la limpieza ni se envía FCM.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    if (requiereClaveDemo() && !tieneClaveDemo()) {
+        console.error('Para habilitar cuentas de demostración fuera del equipo, configura DEMO_ACCESS_KEY.');
+        process.exit(1);
+    }
+
     const puerto = Number(process.env.PORT || 3000);
     const host = process.env.HOST || '127.0.0.1';
 

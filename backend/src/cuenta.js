@@ -3,12 +3,10 @@ import { db, transaccion } from './db.js';
 import { ErrorApi } from './servicio.js';
 import { prepararVerificacion, vincularReceptor } from './receptores.js';
 import { hashToken, crearToken, hashClave, verificarClave, correoNormalizado, aliasValido, claveValida, contactosValidos } from './cuenta-seguridad.js';
+import { permitirDemo } from './acceso-demo.js';
 
 const esquema = 'willaricuy_cuenta';
 const campos = 'id, alias, correo, rol, demo, respaldo_contactos AS "respaldoContactos"';
-// Las cuentas de clase quedan deshabilitadas por defecto, incluso con una sesión previa.
-export const permitirDemo = () => process.env.ROLES_DEMO === 'true' &&
-    (process.env.HOST || '127.0.0.1') === '127.0.0.1' && process.env.NODE_ENV !== 'production';
 const intentos = new Map();
 let derivaciones = 0;
 function limitar(ip) {

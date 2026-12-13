@@ -95,6 +95,14 @@ npm.cmd run foro:revisar -- rechazar <id>
 
 Para publicar el relato tal como se envió, omite `texto-publico.txt` al aprobar. Revisa que el texto público no identifique a personas ni revele direcciones. La referencia del lugar y la foto se guardan para el equipo revisor y quedan fuera de la API pública. Las zonas de calor corresponden al centro de cada distrito y no revelan la ubicación exacta del envío.
 
+## Demostración privada en Render
+
+El modo de demostración remoto conserva las cuentas de clase con sus roles y contraseñas. En el servicio de Render usa `HOST=0.0.0.0`, `NODE_ENV=production`, `ROLES_DEMO=true` y `DEMO_ACCESS_KEY`. La clave debe contener 64 caracteres hexadecimales en minúsculas. Sin una clave válida, la API rechaza iniciar en ese modo.
+
+Copia la misma `DEMO_ACCESS_KEY` y la URL HTTPS de Render como `API_COMUNITARIA_URL` en `willaricuy.local.properties` y compila un APK de depuración. La API requiere esa clave en las solicitudes de la app y conserva la autenticación y los permisos de cada cuenta. La ruta `/api/salud` sigue disponible para la comprobación de Render.
+
+Distribuye el APK de depuración solo a quienes participan en la clase, ya que contiene la clave compartida de la demostración. Usa datos ficticios. Al terminar puedes suspender el servicio o cambiar la clave e invalidar los APK de prueba. Para una instalación pública, configura `ROLES_DEMO=false` y usa cuentas individuales.
+
 ## Equipo y conversaciones
 
 [006](sql/006_roles_ayuda.sql) agrega los roles y el historial de chat a las cuentas que realmente inician sesión en la app. Esta parte funciona sin la vinculación de Google para alertas. El registro público siempre crea un `USUARIO`. El servidor comprueba la sesión y el rol en cada solicitud.

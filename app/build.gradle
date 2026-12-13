@@ -9,16 +9,16 @@ if (file('google-services.json').isFile()) {
     apply plugin: 'com.google.gms.google-services'
 }
 
-def apiComunitariaLocal = providers.fileContents(
+def propiedadesLocales = providers.fileContents(
     rootProject.layout.projectDirectory.file('willaricuy.local.properties')
 ).asText.map { contenido ->
     def propiedades = new Properties()
     propiedades.load(new StringReader(contenido))
-    propiedades.getProperty('API_COMUNITARIA_URL', '')
+    propiedades
 }
 def apiComunitaria = providers.gradleProperty('API_COMUNITARIA_URL')
     .orElse(providers.environmentVariable('API_COMUNITARIA_URL'))
-    .orElse(apiComunitariaLocal)
+    .orElse(propiedadesLocales.map { it.getProperty('API_COMUNITARIA_URL', '') })
     .getOrElse('').trim()
 def urlComunitaria = apiComunitaria ? new URI(apiComunitaria) : null
 def esApiSegura = urlComunitaria?.scheme == 'https' && urlComunitaria?.host &&
@@ -27,6 +27,14 @@ def esApiLocal = urlComunitaria?.scheme == 'http' && urlComunitaria?.host in ['1
     !urlComunitaria.rawUserInfo && urlComunitaria.rawQuery == null && urlComunitaria.rawFragment == null
 if (apiComunitaria && !esApiSegura && !esApiLocal) {
     throw new GradleException('API_COMUNITARIA_URL debe usar HTTPS o la dirección local de pruebas.')
+}
+
+def claveDemo = providers.gradleProperty('DEMO_ACCESS_KEY')
+    .orElse(providers.environmentVariable('DEMO_ACCESS_KEY'))
+    .orElse(propiedadesLocales.map { it.getProperty('DEMO_ACCESS_KEY', '') })
+    .getOrElse('').trim()
+if (claveDemo && (!(claveDemo ==~ /[a-f0-9]{64}/) || !esApiSegura)) {
+    throw new GradleException('DEMO_ACCESS_KEY requiere 64 caracteres hexadecimales y API_COMUNITARIA_URL con HTTPS.')
 }
 
 android {
@@ -46,7 +54,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField 'String', 'DEMO_ACCESS_KEY', groovy.json.JsonOutput.toJson(claveDemo)
+        }
         release {
+            buildConfigField 'String', 'DEMO_ACCESS_KEY', '""'
             if (esApiLocal) {
                 // Las direcciones especiales del emulador solo funcionan en depuración.
                 buildConfigField 'String', 'API_COMUNITARIA_URL', '""'

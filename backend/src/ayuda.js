@@ -1,5 +1,6 @@
 import { db } from './db.js';
-import { autenticarCuenta, permitirDemo } from './cuenta.js';
+import { autenticarCuenta } from './cuenta.js';
+import { permitirDemo } from './acceso-demo.js';
 import { ErrorApi } from './servicio.js';
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
