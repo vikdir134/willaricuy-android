@@ -2,7 +2,7 @@
 <resources>
     <string name="guia">Guía</string>
     <string name="inicio_alertas_comunitarias">Alertas comunitarias</string>
-    <string name="inicio_emergencia_desc">Llama al 105 para pedir ayuda inmediata.</string>
+    <string name="inicio_emergencia_desc">Abre el 105 y avisa a la comunidad. Quienes acepten compartir GPS verán tu ubicación.</string>
     <string name="inicio_pedir_ayuda">PEDIR AYUDA</string>
     <string name="inicio_pedir_ayuda_desc">Contacta a alguien de confianza, comparte tu ubicación o activa una alerta.</string>
 

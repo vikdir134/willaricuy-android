@@ -29,7 +29,10 @@ class ChatProfesionalActivity : PantallaPrivada() {
         preparar(R.layout.activity_chat_profesional, R.string.ayuda_chats, savedInstanceState)
         findViewById<TextView>(R.id.nombreChat).text = intent.getStringExtra("nombre")
         val prueba = intent.getBooleanExtra("demo", false) || sesiones.cuenta()?.usuario?.demo == true
-        findViewById<TextView>(R.id.avisoChat).setText(if (prueba) R.string.ayuda_demo else R.string.ayuda_alias)
+        findViewById<TextView>(R.id.avisoChat).apply {
+            visibility = if (prueba) View.GONE else View.VISIBLE
+            setText(R.string.ayuda_alias)
+        }
         lista.layoutManager = LinearLayoutManager(this).apply { stackFromEnd = true }
         lista.adapter = AdaptadorMensajes()
         enviar.isEnabled = false

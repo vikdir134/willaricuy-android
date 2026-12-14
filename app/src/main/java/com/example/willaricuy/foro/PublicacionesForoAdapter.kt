@@ -44,6 +44,7 @@ internal class PublicacionesForoAdapter(
         holder.estado.visibility = if (etiqueta == null) View.GONE else View.VISIBLE
         holder.acciones.visibility = if (publicacion.estado == EstadoForo.APROBADA) View.VISIBLE else View.GONE
         holder.abrazo.isSelected = publicacion.abrazoEnviado
+        holder.abrazo.paint.isFakeBoldText = publicacion.abrazoEnviado
         holder.abrazo.text = if (publicacion.abrazoEnviado) contexto.getString(R.string.foro_abrazo_enviado, publicacion.abrazos)
             else contexto.getString(R.string.foro_abrazo, publicacion.abrazos)
         holder.abrazo.setOnClickListener { alDarAbrazo(publicacion) }

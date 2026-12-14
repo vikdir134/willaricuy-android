@@ -29,7 +29,6 @@
     <string name="ayuda_disponible">Disponible 24/7</string>
     <string name="ayuda_abrir">Abrir chat</string>
     <string name="ayuda_tu_mensaje">Tú · %1$s</string>
-    <string name="ayuda_demo">Directorio académico. El chat muestra tu alias y guarda tus mensajes. Evita compartir datos personales.</string>
     <string name="ayuda_categoria">%1$s %2$s</string>
     <string name="ayuda_alias">Se compartirá tu alias. Los mensajes se guardan en el servidor.</string>
     <string name="ayuda_mensaje">Escribe un mensaje</string>

@@ -60,7 +60,7 @@ class Alerta(
         ): Alerta {
             val ahora = System.currentTimeMillis()
             val horas = when (tipo) {
-                TipoAlerta.COMUNITARIA -> DURACION_COMUNITARIA_HORAS
+                TipoAlerta.COMUNITARIA, TipoAlerta.EMERGENCIA -> DURACION_COMUNITARIA_HORAS
                 else -> DURACION_MAXIMA_HORAS
             }
             return Alerta(

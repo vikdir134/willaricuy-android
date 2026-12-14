@@ -16,11 +16,11 @@
 
                 <TextView style="@style/TextoCuerpo" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:text="@string/foro_mapa_subtitulo" />
-                <androidx.appcompat.widget.SearchView android:id="@+id/foroBuscarDistritoMapa"
+                <Spinner android:id="@+id/foroBuscarDistritoMapa"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:minHeight="48dp"
-                    android:background="@drawable/fondo_fila" app:iconifiedByDefault="false"
-                    app:queryBackground="@null" app:queryHint="@string/foro_mapa_buscar_distrito" />
+                    android:saveEnabled="false" android:spinnerMode="dropdown"
+                    android:contentDescription="@string/foro_mapa_buscar_distrito" />
                 <com.example.willaricuy.foro.MapaDistritosForoView android:id="@+id/foroMapaDistritos"
                     android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
                     android:contentDescription="@string/foro_mapa_distrital" />

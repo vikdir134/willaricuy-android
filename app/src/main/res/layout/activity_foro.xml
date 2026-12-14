@@ -24,7 +24,7 @@
             android:layout_marginBottom="12dp"
             android:background="@drawable/fondo_pill_segura"
             android:padding="12dp"
-            android:text="@string/foro_version_local"
+            android:visibility="gone"
             android:textColor="@color/texto" />
 
         <LinearLayout
@@ -101,15 +101,16 @@
                 android:text="@string/foro_mis_publicaciones" />
         </LinearLayout>
 
-        <Button
+        <Spinner
             android:id="@+id/foroCambiarDistrito"
-            style="@style/BotonWillaricuy"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="18dp"
-            android:text="@string/foro_elegir_distrito"
-            android:textColor="@color/turquesa_oscuro"
-            android:visibility="gone" />
+            android:layout_marginEnd="18dp"
+            android:minHeight="48dp"
+            android:saveEnabled="false"
+            android:spinnerMode="dropdown"
+            android:contentDescription="@string/foro_mapa_buscar_distrito" />
 
         <LinearLayout android:id="@+id/foroAccionesCuenta" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginStart="18dp"

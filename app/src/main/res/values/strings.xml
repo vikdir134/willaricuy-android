@@ -142,7 +142,7 @@
     <string name="subtitulo_menu_emergencia">Selecciona la acción que necesitas.</string>
     <string name="aviso_acciones_silenciosas">Todas las acciones son silenciosas y rápidas</string>
     <string name="opcion_llamar_emergencias">Llamar a emergencias</string>
-    <string name="opcion_llamar_emergencias_desc">Contacta directamente con los servicios de emergencia.</string>
+    <string name="opcion_llamar_emergencias_desc">Abre el 105 y envía una alerta cercana. Quienes acepten compartir GPS verán tu ubicación.</string>
     <string name="opcion_compartir_ubicacion">Compartir mi ubicación</string>
     <string name="opcion_compartir_ubicacion_desc">Comparte tu posición actual por WhatsApp o SMS.</string>
     <string name="opcion_contactar_confianza">Contactar persona de confianza</string>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="emergencia_preparando">Buscando una ubicación precisa para enviar la alerta…</string>
+    <string name="emergencia_enviando">Enviando la alerta a la comunidad…</string>
+    <string name="emergencia_permiso">La alerta no se ha enviado. Permite la ubicación precisa para buscar personas cercanas.</string>
+    <string name="emergencia_sin_gps">La alerta no se ha enviado. Activa la ubicación y vuelve a intentarlo.</string>
+    <string name="emergencia_sin_confirmar">No se pudo confirmar la alerta. Revisa tu conexión y reintenta.</string>
+    <string name="emergencia_reintentar">Reintentar alerta</string>
+    <string name="emergencia_servicio">Envío de ayuda</string>
+    <string name="emergencia_proceso">Procesando tu solicitud…</string>
+</resources>

@@ -7,7 +7,6 @@ import android.text.InputType
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.Button
 import android.widget.EditText
@@ -33,7 +32,8 @@ class ForoActivity : AppCompatActivity() {
     private lateinit var buscador: SearchView
     private lateinit var lista: RecyclerView
     private lateinit var vacio: TextView
-    private lateinit var botonDistrito: Button
+    private lateinit var selectorDistrito: Spinner
+    private var distritos = emptyList<DistritoForo>()
     private lateinit var botonesFiltro: Map<FiltroForo, Button>
     private lateinit var informacion: TextView
     private lateinit var actualizar: Button
@@ -73,9 +73,8 @@ class ForoActivity : AppCompatActivity() {
         adaptador.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
         lista.adapter = adaptador
         vacio = findViewById(R.id.foroVacio)
-        botonDistrito = findViewById<Button>(R.id.foroCambiarDistrito).apply {
-            setOnClickListener { elegirDistrito() }
-        }
+        selectorDistrito = findViewById(R.id.foroCambiarDistrito)
+        configurarSelector()
 
         configurarFiltros()
         configurarBusqueda(savedInstanceState?.getString("consulta").orEmpty())
@@ -131,7 +130,7 @@ class ForoActivity : AppCompatActivity() {
         }
     }
 
-    private fun cargarPublicaciones() {
+    private fun cargarPublicaciones(mostrarProgreso: Boolean = true) {
         if (!verificarCuenta()) return
         val carga = ++versionCarga
         val usuarioSolicitante = foro.usuario
@@ -141,7 +140,10 @@ class ForoActivity : AppCompatActivity() {
             mostrarPublicaciones()
         }
         actualizar.isEnabled = false
-        informacion.setText(R.string.foro_cargando)
+        if (mostrarProgreso) {
+            informacion.visibility = View.VISIBLE
+            informacion.setText(R.string.foro_cargando)
+        }
         tareas.ejecutar(foro::publicaciones) { resultado ->
             if (carga != versionCarga || !verificarCuenta()) return@ejecutar
             if (usuarioSolicitante != foro.usuario) {
@@ -152,10 +154,16 @@ class ForoActivity : AppCompatActivity() {
             resultado.onSuccess {
                 compartidas = it
                 usuarioMostrado = usuarioSolicitante
-                informacion.setText(R.string.foro_consultar)
+                if (distritos.isEmpty()) cargarDistritos()
+                informacion.visibility = View.GONE
                 mostrarPublicaciones()
-            }.onFailure { informacion.text = it.mensajeForo(this) }
+            }.onFailure { mostrarError(it) }
         }
+    }
+
+    private fun mostrarError(error: Throwable) {
+        informacion.text = error.mensajeForo(this)
+        informacion.visibility = View.VISIBLE
     }
 
     private fun configurarEncabezado() {
@@ -183,7 +191,10 @@ class ForoActivity : AppCompatActivity() {
                 buscador.clearFocus()
                 filtro = opcion
                 mostrarPublicaciones(volverAlInicio = true)
-                if (opcion == FiltroForo.MI_DISTRITO && repositorio.miDistrito.isBlank()) elegirDistrito()
+                configurarSelector()
+                if (opcion == FiltroForo.MI_DISTRITO && selectorDistrito.selectedItemPosition <= 0) {
+                    if (distritos.isEmpty()) cargarDistritos() else selectorDistrito.performClick()
+                }
             }
         }
     }
@@ -212,12 +223,6 @@ class ForoActivity : AppCompatActivity() {
         val publicaciones = repositorio.publicaciones(filtro, consulta, compartidas.takeIf { foro.configurado })
 
         botonesFiltro.forEach { (opcion, boton) -> boton.isSelected = opcion == filtro }
-        botonDistrito.visibility = if (filtro == FiltroForo.MI_DISTRITO) View.VISIBLE else View.GONE
-        botonDistrito.text = if (distrito.isBlank()) {
-            getString(R.string.foro_elegir_distrito)
-        } else {
-            getString(R.string.foro_cambiar_distrito, distrito)
-        }
 
         adaptador.submitList(publicaciones) {
             if (volverAlInicio && publicaciones.isNotEmpty()) lista.scrollToPosition(0)
@@ -246,8 +251,18 @@ class ForoActivity : AppCompatActivity() {
         tareas.ejecutar({ foro.abrazo(publicacion.id, !publicacion.abrazoEnviado) }) { resultado ->
             enviandoAbrazo.remove(publicacion.id)
             if (!verificarCuenta()) return@ejecutar
-            resultado.onSuccess { cargarPublicaciones() }
-                .onFailure { informacion.text = it.mensajeForo(this) }
+            resultado.onSuccess {
+                // Mostrar el abrazo confirmado sin desplazar la tarjeta durante la recarga.
+                val activo = !publicacion.abrazoEnviado
+                compartidas = compartidas.map {
+                    if (it.id != publicacion.id || it.abrazoEnviado == activo) it
+                    else it.copy(abrazoEnviado = activo,
+                        abrazos = (it.abrazos + if (activo) 1 else -1).coerceAtLeast(0))
+                }
+                mostrarPublicaciones()
+                cargarPublicaciones(mostrarProgreso = false)
+            }
+                .onFailure { mostrarError(it) }
         }
     }
 
@@ -256,37 +271,41 @@ class ForoActivity : AppCompatActivity() {
         val usuario = foro.usuario ?: return
         if (abriendo) return
         abriendo = true
+        informacion.visibility = View.VISIBLE
         informacion.setText(R.string.foro_cargando)
         tareas.ejecutar(operacion) { resultado ->
             abriendo = false
             if (!verificarCuenta() || foro.usuario != usuario) return@ejecutar
-            informacion.setText(R.string.foro_consultar)
+            informacion.visibility = View.GONE
             if (vistaDiscreta.estaVisible() || !hasWindowFocus()) return@ejecutar
-            resultado.onSuccess(mostrar).onFailure { informacion.text = it.mensajeForo(this) }
+            resultado.onSuccess(mostrar).onFailure { mostrarError(it) }
         }
     }
 
-    private fun elegirDistrito() = cargarDialogo(foro::distritos) { distritos ->
-        if (distritos.isEmpty()) {
-            informacion.setText(R.string.foro_mapa_sin_resultados)
-            return@cargarDialogo
-        }
-        val opciones = distritos.sortedBy { normalizarBusquedaForo(it.nombre) }
-        val selector = Spinner(this, Spinner.MODE_DROPDOWN).apply {
-            adapter = ArrayAdapter(this@ForoActivity, android.R.layout.simple_spinner_item, opciones).apply {
-                setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+    private fun cargarDistritos() {
+        tareas.ejecutar(foro::distritos) { resultado ->
+            if (!verificarCuenta()) return@ejecutar
+            resultado.onSuccess {
+                distritos = it
+                configurarSelector()
+            }.onFailure {
+                informacion.visibility = View.VISIBLE
+                informacion.text = it.mensajeForo(this)
             }
-            setSelection(opciones.indexOfFirst { it.nombre == repositorio.miDistrito }.coerceAtLeast(0))
         }
-        AlertDialog.Builder(this)
-            .setTitle(R.string.foro_elegir_distrito)
-            .setMessage(R.string.foro_distrito_ayuda)
-            .setView(conMargen(selector))
-            .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.foro_guardar) { _, _ ->
-                repositorio.miDistrito = opciones[selector.selectedItemPosition].nombre
-                mostrarPublicaciones(volverAlInicio = true)
-            }.show()
+    }
+
+    private fun configurarSelector() {
+        val actual = if (filtro == FiltroForo.MI_DISTRITO) repositorio.miDistrito else ""
+        selectorDistrito.configurarDistritos(distritos, actual) { nombre ->
+            if (nombre.isBlank()) filtro = FiltroForo.TODOS
+            else {
+                repositorio.miDistrito = nombre
+                filtro = FiltroForo.MI_DISTRITO
+            }
+            buscador.clearFocus()
+            mostrarPublicaciones(volverAlInicio = true)
+        }
     }
 
     private fun abrirComentarios(publicacion: PublicacionForo) =

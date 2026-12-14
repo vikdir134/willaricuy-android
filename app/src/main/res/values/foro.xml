@@ -2,7 +2,7 @@
 <resources>
     <string name="foro_titulo">Foro</string>
     <string name="foro_volver_guia">Volver a Guía</string>
-    <string name="foro_buscar">Buscar por distrito o palabra clave</string>
+    <string name="foro_buscar">Buscar por palabra clave</string>
     <string name="foro_todos">Todos</string>
     <string name="foro_recientes">Recientes</string>
     <string name="foro_mi_distrito">Mi distrito</string>
@@ -49,7 +49,6 @@
     <string name="foro_sin_servidor">El foro compartido requiere una conexión con el servidor.</string>
     <string name="foro_error_servidor">No se pudo cargar el foro. Intenta de nuevo.</string>
     <string name="foro_actualizar">Actualizar</string>
-    <string name="foro_consultar">Publicaciones anónimas revisadas por el equipo.</string>
     <string name="foro_volver">Volver al foro</string>
     <string name="foro_cargando">Cargando…</string>
     <string name="foro_mapa_calor">Mapa de calor</string>
@@ -83,8 +82,8 @@
     <string name="foro_vacio_sin_distrito">Elige tu distrito para ver sus publicaciones.</string>
     <string name="foro_vacio_propias">Tus publicaciones aparecerán aquí.</string>
     <string name="foro_vacio">Aún no hay publicaciones.</string>
-    <string name="foro_abrazo">Abrazo · %1$d</string>
-    <string name="foro_abrazo_enviado">Abrazo enviado · %1$d</string>
+    <string name="foro_abrazo">🤗 Abrazo · %1$d</string>
+    <string name="foro_abrazo_enviado">🤗 Abrazo enviado · %1$d</string>
     <string name="foro_comentarios">Comentarios</string>
     <string name="foro_comentarios_vacios">Aún no hay comentarios.</string>
     <string name="foro_comentar">Comentar</string>
@@ -105,4 +104,5 @@
         <item name="android:paddingEnd">8dp</item>
         <item name="android:textSize">13sp</item>
     </style>
+    <string name="foro_todos_distritos">Todos los distritos</string>
 </resources>

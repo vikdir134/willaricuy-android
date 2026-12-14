@@ -125,7 +125,7 @@ abstract class PantallaAlertasActivity : AppCompatActivity() {
 
     protected abstract fun mostrarDetalle(alerta: AlertaComunitaria)
 
-    private fun consultar(conIndicador: Boolean = false) {
+    protected open fun consultar(conIndicador: Boolean = false) {
         val indicador = if (conIndicador) R.string.alerta_abriendo else null
         val id = idAlerta
         if (id == null) {
@@ -231,7 +231,7 @@ abstract class PantallaAlertasActivity : AppCompatActivity() {
         startActivity(Intent(this, MapaEmergenciaActivity::class.java).putExtra(ExtrasAlerta.ID, id).putExtra("actualizarGps", actualizarGps))
     }
 
-    private fun mostrarMensaje(recurso: Int) {
+    protected fun mostrarMensaje(recurso: Int) {
         mensaje.setText(recurso)
         mensaje.visibility = View.VISIBLE
     }

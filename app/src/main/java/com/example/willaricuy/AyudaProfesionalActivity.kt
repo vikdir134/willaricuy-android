@@ -108,11 +108,8 @@ class AyudaProfesionalActivity : PantallaPrivada() {
         findViewById<View>(R.id.filtrosAyuda).visibility = if (verChats) View.GONE else View.VISIBLE
         directorio.isSelected = !verChats
         bandeja.isSelected = verChats
-        aviso.setText(when {
-            profesional -> R.string.ayuda_pro_info
-            perfiles.any { it.demo } -> R.string.ayuda_demo
-            else -> R.string.banner_confidencialidad
-        })
+        aviso.visibility = if (profesional || perfiles.none { it.demo }) View.VISIBLE else View.GONE
+        aviso.setText(if (profesional) R.string.ayuda_pro_info else R.string.banner_confidencialidad)
         contenedorProfesionales.removeAllViews()
         if (verChats) {
             for (i in 0 until chats.length()) agregarChat(chats.getJSONObject(i))

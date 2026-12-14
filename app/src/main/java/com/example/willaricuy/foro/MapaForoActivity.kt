@@ -7,7 +7,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.ScrollView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.SearchView
+import android.widget.Spinner
 import com.example.willaricuy.R
 import com.example.willaricuy.VistaDiscreta
 import com.example.willaricuy.alertas.ImagenMapaEmergencia
@@ -21,12 +21,12 @@ class MapaForoActivity : AppCompatActivity() {
     private val tareasMapa = TareasForo(this)
     private lateinit var mapa: MapaDistritosForoView
     private lateinit var lista: LinearLayout
-    private lateinit var buscador: SearchView
+    private lateinit var buscador: Spinner
+    private var filtroDistrito = ""
     private lateinit var estado: TextView
     private lateinit var actualizar: Button
     private var distritos = emptyList<DistritoForo>()
     private var seleccionado: String? = null
-    private var cargado = false
     private val panel by lazy { findViewById<View>(R.id.mapaPanel) }
     private val contenido by lazy { findViewById<View>(R.id.mapaContenido) }
     private var solicitud = 0
@@ -53,19 +53,8 @@ class MapaForoActivity : AppCompatActivity() {
             contentDescription = getString(R.string.volver_inicio)
             setOnClickListener { if (!cerrarPanel()) finish() }
         }
-        buscador.setQuery(savedInstanceState?.getString("consulta").orEmpty(), false)
-        buscador.clearFocus()
-        buscador.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-            override fun onQueryTextChange(consulta: String): Boolean {
-                if (cargado) mostrarDistritos()
-                return true
-            }
-
-            override fun onQueryTextSubmit(consulta: String): Boolean {
-                buscador.clearFocus()
-                return true
-            }
-        })
+        filtroDistrito = savedInstanceState?.getString("consulta").orEmpty()
+        buscador.isEnabled = false
         actualizar.setOnClickListener { cargarDistritos() }
         if (foro.configurado) cargarDistritos() else estado.setText(R.string.foro_sin_servidor)
         findViewById<Button>(R.id.foroReintentarBase).setOnClickListener { cargarBase() }
@@ -78,7 +67,7 @@ class MapaForoActivity : AppCompatActivity() {
         acercar.setOnClickListener { mapa.cambiarZoom(2f) }
         alejar.setOnClickListener { mapa.cambiarZoom(.5f) }
         findViewById<Button>(R.id.mapaCentrar).setOnClickListener {
-            buscador.setQuery("", false)
+            buscador.setSelection(0)
             buscador.clearFocus()
             mapa.cambiarZoom(.25f)
         }
@@ -125,7 +114,12 @@ class MapaForoActivity : AppCompatActivity() {
             actualizar.visibility = View.VISIBLE
             resultado.onSuccess {
                 distritos = it
-                cargado = true
+                if (distritos.none { d -> d.nombre == filtroDistrito }) filtroDistrito = ""
+                buscador.configurarDistritos(distritos, filtroDistrito) { nombre ->
+                    filtroDistrito = nombre
+                    seleccionado = null
+                    mostrarDistritos()
+                }
                 mostrarDistritos()
             }.onFailure {
                 if (it is ErrorForo && it.codigo == 401) { finish(); return@ejecutar }
@@ -135,8 +129,7 @@ class MapaForoActivity : AppCompatActivity() {
     }
 
     private fun mostrarDistritos() {
-        val consulta = normalizarBusquedaForo(buscador.query.toString())
-        val visibles = distritos.filter { normalizarBusquedaForo(it.nombre).contains(consulta) }
+        val visibles = distritos.filter { filtroDistrito.isBlank() || it.nombre == filtroDistrito }
         mapa.mostrar(visibles, seleccionado, distritos.maxOfOrNull { it.reportes } ?: 0)
         lista.removeAllViews()
         estado.setText(when {
@@ -204,7 +197,7 @@ class MapaForoActivity : AppCompatActivity() {
         val abierto = panel.visibility == View.VISIBLE
         panel.visibility = View.GONE
         contenido.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
-        if (cargado) mostrarDistritos()
+        if (distritos.isNotEmpty()) mostrarDistritos()
         return abierto
     }
 
@@ -218,7 +211,7 @@ class MapaForoActivity : AppCompatActivity() {
         outState.putBoolean("pantallaOculta", discreta?.estaVisible() == true)
         if (!::buscador.isInitialized) return
         outState.putString("seleccionado", seleccionado)
-        outState.putString("consulta", buscador.query.toString())
+        outState.putString("consulta", filtroDistrito)
     }
 
     @Deprecated("Mantiene la vista discreta al volver.")

@@ -12,6 +12,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.willaricuy.contactos.ContactoRepository
+import com.example.willaricuy.alertas.ExtrasAlerta
 import com.example.willaricuy.emergencia.Alerta
 import com.example.willaricuy.emergencia.AlertaRepository
 import com.example.willaricuy.emergencia.DestinatarioAlerta
@@ -63,6 +64,15 @@ class LlamadaEmergenciaActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        if (modo == MODO_EMERGENCIA && alertaActual != null) {
+            // El detalle queda debajo del marcador para mostrar el mapa al volver.
+            startActivity(Intent(this, AlertaEmitidaActivity::class.java).apply {
+                putExtra(ExtrasAlerta.ID, alertaActual!!.id)
+                putExtra(AlertaEmitidaActivity.DESDE_EMERGENCIA, true)
+            })
+            finish()
+            return
+        }
         renderEstado()
         if (pendienteAbrirMarcador) {
             pendienteAbrirMarcador = false
@@ -103,7 +113,9 @@ class LlamadaEmergenciaActivity : AppCompatActivity() {
 
         // Si ya hay una alerta vigente se reutiliza: el cronómetro sigue calculándose desde su creadaEn.
         val esNueva = intent.getBooleanExtra(EXTRA_ES_NUEVA, false)
-        val existente = alertasVigentes().firstOrNull()
+        val existente = alertasVigentes().firstOrNull {
+            modo != MODO_EMERGENCIA || System.currentTimeMillis() - it.creadaEn < 3_600_000L
+        }
         alertaActual = existente ?: if (esNueva && !esRecreacion) crearAlerta() else null
         pendienteAbrirMarcador = esNueva && !esRecreacion && alertaActual != null
     }

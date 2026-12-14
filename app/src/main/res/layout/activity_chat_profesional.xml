@@ -17,7 +17,7 @@
             android:background="@drawable/cuadro_turquesa">
             <TextView android:id="@+id/nombreChat" style="@style/TextoTitulo"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="18sp"/>
-            <TextView android:id="@+id/avisoChat" style="@style/TextoCuerpoChico"
+            <TextView android:id="@+id/avisoChat" android:visibility="gone" style="@style/TextoCuerpoChico"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="4dp" android:textColor="@color/texto"/>
         </LinearLayout>
